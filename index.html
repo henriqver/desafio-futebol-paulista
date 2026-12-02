@@ -46,7 +46,7 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
   padding:16px 14px; text-align:left; color:var(--branco); display:flex; flex-direction:column; gap:12px; min-height:150px; transition:transform .15s, border-color .15s, background .15s}
 .card:hover{border-color:var(--laranja); background:rgba(0,0,130,.6); transform:translateY(-2px)}
 .card:active{transform:scale(.98)}
-.card svg{width:40px; height:40px; color:var(--laranja)}
+.card svg{width:60px; height:60px; color:var(--laranja)}
 .card h3{font-size:17px; font-weight:800; margin-top:auto}
 
 /* PÁGINAS */
@@ -128,7 +128,7 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .como{display:flex; flex-direction:column; gap:16px}
 .como .desc{font-size:18px}
 .exemplo{position:relative; border:2px solid var(--laranja); border-radius:16px; padding:24px 12px 12px; background:rgba(0,0,40,.35); box-shadow:0 0 0 4px rgba(255,90,10,.14), 0 10px 28px rgba(255,90,10,.18)}
-.tag-ex{position:absolute; top:-11px; left:14px; background:var(--laranja); color:#fff; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:4px 10px; border-radius:999px}
+.tag-ex{position:absolute; top:-11px; left:50%; transform:translateX(-50%); background:var(--laranja); color:#fff; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:4px 10px; border-radius:999px}
 .legenda{margin:10px 0 0; font-size:12px; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap}
 .legenda .pt{display:inline-block; width:10px; height:10px; border-radius:3px; font-style:normal}
 .legenda .pt.certa{background:var(--ciano)} .legenda .pt.errada{background:var(--rosa); margin-left:8px}
@@ -139,6 +139,9 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .config{border-top:1px solid var(--vidro-borda); border-bottom:1px solid var(--vidro-borda)}
 .config summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 2px; cursor:pointer; font-weight:700}
 .config summary::-webkit-details-marker{display:none}
+.config .tit-cfg{display:flex; align-items:center; gap:12px; font-size:17px}
+.config .tit-cfg .ic-cfg{width:38px; height:38px; border-radius:11px; background:rgba(255,90,10,.18); color:var(--laranja); display:grid; place-items:center; flex:none}
+.config .tit-cfg .ic-cfg svg{width:22px; height:22px}
 .config summary .res{font-size:13px; font-weight:500; color:var(--muted); text-align:right}
 .config summary::after{content:""; width:9px; height:9px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg) translateY(-3px); flex:none; transition:transform .2s}
 .config[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
@@ -378,7 +381,7 @@ function rodadasIntruso(){
   const clubes=shuffle([...DB.porClube.entries()].filter(([,l])=>l.length>=5).map(([c])=>c));
   if(!clubes.length) return [];
   return Array.from({length:10},(_,i)=>{
-    const c=clubes[i%clubes.length], jogaram=shuffle(DB.porClube.get(c)).slice(0,5).map(j=>j.nome);
+    const c=clubes[i%clubes.length], jogaram=shuffle(DB.porClube.get(c)).slice(0,3).map(j=>j.nome);
     const fora=DB.jogadores.filter(j=>!j.paulistas.includes(c)&&!j.carreira.includes(c)), parecidos=fora.filter(j=>j.paulistas.some(p=>GRANDES.includes(p)));
     const intr=shuffle(parecidos.length?parecidos:fora)[0].nome;
     return {prompt:`Quem nunca jogou ${artigo(c)} ${c}?`, clube:c, opcoes:shuffle([...jogaram,intr]), avatares:true, certa:intr, fala:`Quem nunca jogou ${artigo(c)} ${pronuncia(c)}?`, falaSeg:[`Quem nunca jogou ${artigo(c)}`, c], falaCurta:pronuncia(c), falaSegCurta:[c]};
@@ -416,7 +419,7 @@ function montarRodadas(id){
     if(err.length<3) err=err.concat(shuffle((DB.porClube.get(e.time)||[]).map(j=>j.nome).filter(n=>fora(n)&&!err.includes(n))).slice(0,3-err.length));
     if(err.length<3) err=err.concat(shuffle(DB.jogadores.map(j=>j.nome).filter(n=>fora(n)&&!err.includes(n))).slice(0,3-err.length));
     const art=artigo(e.time);
-    return {prompt:`Quem falta ${art} ${e.time} campeão de ${e.ano}?`, clube:e.time, campo:{slots:e.slots, titulares:e.titulares, posicoes:e.posicoes, falta:k, time:e.time, jogo:e.jogo||''}, opcoes:shuffle([certa,...err]), avatares:false, certa, respKey:'jogador:'+slug(certa),
+    return {prompt:`Quem falta ${art} ${e.time} campeão de ${e.ano}?`, clube:e.time, campo:{slots:e.slots, titulares:e.titulares, posicoes:e.posicoes, numeros:e.numeros||[], falta:k, time:e.time, jogo:e.jogo||''}, opcoes:shuffle([certa,...err]), avatares:false, certa, respKey:'jogador:'+slug(certa),
       fala:`Quem falta ${art} ${pronuncia(e.time)} campeão de ${e.ano}?`, falaSeg:[`Quem falta ${art}`, e.time, `campeão de ${e.ano}`],
       falaCurta:`${pronuncia(e.time)}, campeão de ${e.ano}`, falaSegCurta:[e.time, `campeão de ${e.ano}`]};
   });
@@ -589,12 +592,12 @@ function tabelaRanking(lista, voce){
 }
 
 const INTRO={
-  carreira:{desc:'Os escudos aparecem na ordem em que o jogador passou pelos clubes. Descubra quem é.', rot:'A carreira', qtd:()=>poolCarreira().length+' jogadores'},
-  'dois-clubes':{desc:'Dois clubes, um jogador em comum. Descubra quem vestiu as duas camisas.', rot:'Os clubes', qtd:()=>DB.porClube.size+' times paulistas'},
-  intruso:{desc:'Seis jogadores e um clube. Só um deles nunca jogou lá: encontre o intruso.', rot:'O elenco', qtd:()=>[...DB.porClube.values()].filter(l=>l.length>=5).length+' clubes'},
-  escudo:{desc:'Só a silhueta do escudo. Descubra qual é o clube paulista.', rot:'O escudo', qtd:()=>(POOL.escudo?POOL.escudo.length:Object.keys(DB.parecidos).length)+' clubes paulistas'},
-  escalacao:{desc:'A escalação de um campeão paulista com um titular faltando. Complete o time.', rot:'A escalação', qtd:()=>DB.escalacoes.length+' campeões'},
-  quiz:{desc:'Perguntas sobre a história do futebol paulista. Responda rápido para somar mais pontos.', rot:'O quiz', qtd:()=>DB.quiz.length+' perguntas'}
+  carreira:{desc:'Veja os clubes da carreira, em ordem, e diga quem é o jogador.', rot:'A carreira', qtd:()=>poolCarreira().length+' jogadores'},
+  'dois-clubes':{desc:'Descubra quem jogou nos dois clubes.', rot:'Os clubes', qtd:()=>DB.porClube.size+' times paulistas'},
+  intruso:{desc:'Três jogaram no clube, um nunca jogou. Ache o intruso.', rot:'O elenco', qtd:()=>[...DB.porClube.values()].filter(l=>l.length>=5).length+' clubes'},
+  escudo:{desc:'Adivinhe o clube paulista pela silhueta do escudo.', rot:'O escudo', qtd:()=>(POOL.escudo?POOL.escudo.length:Object.keys(DB.parecidos).length)+' clubes paulistas'},
+  escalacao:{desc:'Descubra quem falta na escalação do campeão paulista.', rot:'A escalação', qtd:()=>DB.escalacoes.length+' campeões'},
+  quiz:{desc:'Perguntas sobre o futebol paulista. Quanto mais rápido, mais pontos.', rot:'O quiz', qtd:()=>DB.quiz.length+' perguntas'}
 };
 /* "explicação visual": uma rodada de exemplo de cada jogo, já respondida (certa em verde, uma errada em rosa) */
 const escMini = (c,cls='') => `<span class="esc ${cls}" data-clube="${esc(c)}"><b>${esc(iniciais(c))}</b><img alt=""></span>`;
@@ -610,7 +613,7 @@ function exemploHTML(id){
     const r=montarRodadas(id)[0]; if(!r) return '';
     if(id==='carreira') return `<div class="lin">${r.badges.slice(0,5).map((c,k)=>(k?'<i>›</i>':'')+escMini(c)).join('')}</div>${opcoesMini(r)}`;
     if(id==='dois-clubes') return `<div class="lin">${escMini(r.badges[0],'grande')}<i>+</i>${escMini(r.badges[1],'grande')}</div>${opcoesMini(r)}`;
-    if(id==='intruso') return `<div class="lin">${escMini(r.clube,'grande')}</div><div class="ops tres">${r.opcoes.map(o=>`<span class="op ${o===r.certa?'certa':''}">${esc(o)}</span>`).join('')}</div>`;
+    if(id==='intruso') return `<div class="lin">${escMini(r.clube,'grande')}</div><div class="ops">${r.opcoes.map(o=>`<span class="op ${o===r.certa?'certa':''}">${esc(o)}</span>`).join('')}</div>`;
     if(id==='escalacao'){ const C2=r.campo, curto=n=>{ const p=n.split(' '); return p.length>1&&p[p.length-1].length>2?p[p.length-1]:n };
       return `<div class="campo-mini"><i class="meio"></i><i class="circ"></i><i class="area"></i>${C2.slots.map((q,k)=>`<span class="${k===C2.falta?'falta':''}" style="left:${(8+84*q.px).toFixed(1)}%;top:${(100-(6+88*(q.py-.1)/.82)).toFixed(1)}%"><b>${k===C2.falta?'?':''}</b><em>${k===C2.falta?'':esc(curto(C2.titulares[k]))}</em></span>`).join('')}</div>${opcoesMini(r)}` }
     if(id==='quiz') return `<p class="perg">${esc(r.prompt)}</p>${opcoesMini(r)}`;
@@ -626,6 +629,7 @@ function hidratarEscudos(raiz){
   });
 }
 const ICO_CFG={
+  eng:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
   som:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   nar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
@@ -638,14 +642,13 @@ function renderIntro(){
     <section class="como entra" style="--d:.06s" aria-label="Como jogar">
       <p class="desc">${info.desc}</p>
       <div class="exemplo">
-        <span class="tag-ex">Exemplo de rodada</span>
+        <span class="tag-ex">Exemplo</span>
         <div class="mini">${exemploHTML(g.id)}</div>
         <p class="legenda"><i class="pt certa"></i>resposta certa <i class="pt errada"></i>resposta errada</p>
       </div>
-      <ul class="fatos"><li><b>10</b> rodadas</li><li><b>${g.tempo} s</b> por rodada</li><li><b>${n}</b> ${rest.join(' ')}</li></ul>
     </section>
     <details class="config entra" style="--d:.12s">
-      <summary><span>Ajustes</span><span class="res" id="cfg-res"></span></summary>
+      <summary><span class="tit-cfg"><span class="ic-cfg">${ICO_CFG.eng}</span>Ajustes</span><span class="res" id="cfg-res"></span></summary>
       <div class="itens">
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cam}</span><span class="t">Câmera<small>Grava você jogando para compartilhar</small></span><input type="checkbox" id="cam" ${S.usarCamera!==false?'checked':''}></label>
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.som}</span><span class="t">Som<small>Trilha e efeitos</small></span><input type="checkbox" id="som" ${S.som?'checked':''}></label>
@@ -653,17 +656,17 @@ function renderIntro(){
       </div>
     </details>
     <div class="box entra" style="--d:.18s"><h3>Ranking${rk[0]?.ficticio?'<span class="selo">ilustrativo</span>':''}</h3>${tabelaRanking(rk)}</div>
-    <div class="cta"><button class="btn grande" id="comecar">Começar</button><p class="dica" id="cta-dica"></p></div>
+    <div class="cta"><button class="btn grande" id="comecar">Começar</button></div>
   </div>`;
   hidratarEscudos(app);
   document.getElementById('voltar').onclick=()=>go('home');
   const cam=document.getElementById('cam'), nsub=document.getElementById('nar-sub');
   const som=document.getElementById('som'), nar=document.getElementById('nar');
-  const res=document.getElementById('cfg-res'), dica=document.getElementById('cta-dica');
+  const res=document.getElementById('cfg-res');
   const atualiza=()=>{ S.usarCamera=cam.checked; S.som=som.checked; S.narracao=nar.checked;
     nsub.textContent = cam.checked ? 'Com câmera, lê só o nome do desafio' : 'Lê as perguntas e as respostas';
     res.textContent = [cam.checked&&'Câmera', som.checked&&'Som', nar.checked&&'Narração'].filter(Boolean).join(' · ') || 'Tudo desligado';
-    dica.textContent = cam.checked ? 'Vamos pedir acesso à câmera para gravar você jogando.' : 'Sem câmera, o vídeo grava só a tela do jogo.' };
+  };
   cam.onchange=atualiza; som.onchange=atualiza; nar.onchange=atualiza; atualiza();
   const bts=[document.getElementById('comecar')];
   bts[0].onclick=()=>iniciar(cam.checked);
@@ -815,30 +818,78 @@ function setF(size,w=700,fam='Montserrat'){ g.font=`${w} ${size}px "${fam}", "Ar
 function largMax(ls,size,w=700,fam='Montserrat'){ setF(size,w,fam); return Math.max(0,...ls.map(l=>g.measureText(l).width)) }
 function quebrar(t,max,size,w=700,fam='Montserrat'){ setF(size,w,fam); const ls=[]; let l=''; for(const p of String(t).split(' ')){ const s=l?l+' '+p:p; if(g.measureText(s).width>max&&l){ls.push(l); l=p} else l=s } if(l) ls.push(l); return ls }
 /* com câmera, o conteúdo fica no terço final; o campinho da escalação precisa de mais espaço */
-function zona(r){ const top=S.camOk?Math.round(H*(r&&(r.campo||r.lista)?.45:.6)):150; return {top, bot:H-36} }
+function zona(r){ const top=S.camOk?Math.round(H*(r&&(r.campo||r.lista)?.45:.6)):262; return {top, bot:H-24} }
 
 function calcularLayout(r){
   if(!r) return null;
   const z=zona(r), alt=z.bot-z.top;
   let L=null;
-  for(let k=1.4;k>=.55;k-=.05){ L=montarLayout(r,k); if(L.h<=alt&&L.okLinhas) break }
-  const sobra=Math.max(0,alt-L.h);
-  if(S.camOk) L.y0=z.top+sobra;
-  else {
-    /* sem câmera: pergunta no alto e respostas ancoradas na base, ao alcance do polegar */
-    L.y0=z.top+sobra*.2;
-    const desce=sobra*.8; L.opts.forEach(o=>o.y+=desce); L.h+=desce;
+  if(S.camOk){
+    for(let k=1.4;k>=.55;k-=.05){ L=montarLayout(r,k); if(L.h<=alt&&L.okLinhas&&L.okOpc!==false) break }
+    L.y0=z.top+Math.max(0,alt-L.h); return L;
   }
+  /* sem câmera: medidas fixas, iguais em todos os jogos — cartão da pergunta com a mesma altura,
+     respiro fixo e respostas com a mesma altura; o conteúdo se ajusta (k) para caber no cartão */
+  const m=28, resp=Math.round(alt*.045), gap=14, rowH=Math.round(Math.min(200, alt*.15)), area=2*rowH+gap;
+  const cardH=alt-2*m-resp-area;
+  for(let k=1.75;k>=.55;k-=.05){ L=montarLayout(r,k); if(L.card.h<=cardH && L.okLinhas) break }
+  distribuir(L, cardH-L.card.h, r);
+  L.card.h=cardH;
+  /* respostas: sempre 2 colunas x 2 linhas, mesma altura e mesmo tamanho de letra em todos os jogos
+     (a letra só diminui se algum nome não couber em 2 linhas) */
+  const X=30, CW=W-60, ow=(CW-gap)/2, av=!!r.avatares&&MOSTRAR_AVATAR, avW=av?Math.round(rowH*.48):0;
+  const larg=ow-(av?avW+44:40);
+  const caber2=o=>{ let f=av?32:36, l; for(;f>=20;f--){ l=quebrar(o,larg,f,600,'Montserrat'); if(l.length<=2&&largMax(l,f,600)<=larg) break } return {f,l} };
+  L.opts=r.opcoes.map((o,i)=>{ const {f,l}=caber2(o); return {o, x:X+(i%2)*(ow+gap), y:cardH+resp+Math.floor(i/2)*(rowH+gap), w:ow, h:rowH, linhas:l, fs:f, av:avW} });
+  L.h=cardH+resp+area; L.y0=z.top+m;
   return L;
+}
+/* espaço que sobra dentro do cartão: os blocos (escudo/imagem, pergunta, escudos da carreira, campinho)
+   ficam com espaçamentos iguais entre o relógio, cada bloco e a base do cartão.
+   Nos jogos de escudo, parte do espaço também aumenta o próprio escudo */
+function distribuir(L, d, r){
+  if(d<=0) return;
+  const k=L.k, pad=Math.max(16,26*k), cardH=L.card.h+d;
+  let cresce=0;
+  if(L.img){ cresce=Math.max(0,Math.min(d*.45, L.card.w-130-L.img.s)); L.img.s+=cresce; L.img.x-=cresce/2; L.prompt.y+=cresce }
+  else if(L.clube&&!L.campo){ cresce=Math.max(0,Math.min(d*.3, 200-L.clube.s)); L.clube.s+=cresce; L.prompt.y+=cresce }
+  /* escalação: o espaço que sobra vai quase todo para o campinho (mais alto, camisas maiores) */
+  if(L.campo){ const F=L.campo, novo=F.h+d*.85, f=novo/F.h; F.pos.forEach(q=>q.cy=F.y+(q.cy-F.y)*f); F.h=novo; F.sh=Math.min(F.w*.135, Math.max(F.sh, novo*.12)) }
+  const B=[];
+  if(L.prompt.junto){ const P=L.prompt, t=Math.min(L.clube.y, P.y-P.size*.85), f=Math.max(L.clube.y+L.clube.s, P.y-P.size*.85+(P.lines.length-1)*P.lh+P.size*1.05);
+    B.push({ini:t, h:f-t, mover:v=>{ L.clube.y+=v; P.y+=v }}) }
+  else if(L.clube) B.push({ini:L.clube.y, h:L.clube.s, mover:v=>L.clube.y+=v});
+  if(L.img) B.push({ini:L.img.y, h:L.img.s, mover:v=>L.img.y+=v});
+  const P=L.prompt; if(!P.junto) B.push({ini:P.y-P.size*.85, h:(P.lines.length-1)*P.lh+P.size*1.05, mover:v=>P.y+=v});
+  if(L.lista){ const it=L.lista.itens; B.push({ini:it[0].y, h:it.at(-1).y+it.at(-1).h-it[0].y+(L.lista.jogoY?L.lista.fs*1.4:0), mover:v=>{ it.forEach(i=>i.y+=v); if(L.lista.jogoY) L.lista.jogoY+=v }}) }
+  if(L.campo) B.push({ini:L.campo.y, h:L.campo.h, mover:v=>{ L.campo.y+=v; L.campo.pos.forEach(q=>q.cy+=v) }});
+  if(L.badges&&L.badges.length){ const t=Math.min(...L.badges.map(b=>b.y)), f=Math.max(...L.badges.map(b=>b.y+b.b+12*k+b.lab*1.15*b.linhas.length));
+    B.push({ini:t, h:f-t, mover:v=>{ L.badges.forEach(b=>b.y+=v); (L.seps||[]).forEach(q=>q.y+=v) }}) }
+  B.sort((a,b)=>a.ini-b.ini);
+  const topo=L.timer.y+22, base=cardH-pad*.7, total=B.reduce((a,b)=>a+b.h,0), gap=Math.max(8*k,(base-topo-total)/(B.length+1));
+  let y=topo+gap; B.forEach(b=>{ b.mover(y-b.ini); y+=b.h+gap });
 }
 function montarLayout(r,k){
   const X=30, CW=W-60, pad=Math.max(16,26*k), IW=CW-2*pad; const L={k, card:{x:X,w:CW}, okLinhas:true};
   let y=pad;
-  L.timer={x:X+pad, y:y+8, w:IW-80}; y+=28+8*k;
+  L.timer={x:X+pad, y:y+6, w:IW-70}; y+=36+8*k;
+  if(r.campo&&r.clube){
+    /* escalação: escudo à esquerda e pergunta à direita dele, alinhada à esquerda */
+    const s=100, gx=22, ps=38, tw=IW-s-gx;
+    const lines=quebrar(r.prompt,tw,ps); if(lines.length>3||largMax(lines,ps,700)>tw) L.okLinhas=false;
+    const ht=(lines.length-1)*ps*1.08+ps*1.05, hb=Math.max(s,ht);
+    L.clube={cx:X+pad+s/2, y:y+(hb-s)/2, s};
+    L.prompt={lines, x:X+pad+s+gx, align:'left', y:y+(hb-ht)/2+ps*.85, size:ps, lh:ps*1.08, junto:true};
+    y+=hb+6;
+  } else {
   if(r.clube){ const s=Math.min(150,96*k); L.clube={cx:W/2, y, s}; y+=s+12*k }
   if(r.imgKey){ const s=Math.min(IW, 300*k); L.img={x:W/2-s/2, y, s}; y+=s+12*k }
-  const ps=Math.round(42*k); const lines=quebrar(r.prompt,IW,ps); if(lines.length>4||largMax(lines,ps,700)>IW) L.okLinhas=false;
+  /* "Quem é o jogador?" (carreira): sempre em uma linha e sempre do mesmo tamanho */
+  let ps=Math.round(42*k);
+  if(r.seq){ ps=52; while(ps>24&&(setF(ps,700),g.measureText(r.prompt).width>IW)) ps-- }
+  const lines=quebrar(r.prompt,IW,ps); if(lines.length>4||largMax(lines,ps,700)>IW) L.okLinhas=false;
   L.prompt={lines, y:y+ps*.85, size:ps, lh:ps*1.08}; y+=lines.length*ps*1.08+6;
+  }
   y+=6*k;
   if(r.lista){
     /* escalação em lista, um nome por linha, na ordem do CSV; o jogador que falta aparece como "?" */
@@ -853,16 +904,16 @@ function montarLayout(r,k){
   }
   if(r.campo){
     /* coordenadas do campinho (x da esquerda para a direita, y do próprio gol ao ataque, de 0 a 100) */
-    const sl=r.campo.slots, fw=IW, fh=Math.min(fw*1.18, 680*k);
-    const sh=Math.min(fw*.105, fh*.085);
-    let lab=Math.max(11,Math.round(18*k));
+    const sl=r.campo.slots, fw=IW, fh=Math.min(fw*1.05, 620*k);
+    const sh=Math.min(fw*.15, fh*.14);
+    let lab=Math.max(12,Math.round(21*k));
     const colW=fw*.2;
     const ls=f=>r.campo.titulares.map(nm=>quebrar(nm,colW,f,700));
     while(lab>11 && ls(lab).some(l=>l.length>2||largMax(l,lab,700)>colW)) lab--;
     const linhas=ls(lab);
-    const mx=fw*.08, myT=sh*.6, myB=sh*.6+lab*2.4;
+    const mx=fw*.05, myT=sh*.6, myB=sh*.6+lab*2.4, abre=px=>Math.min(1,Math.max(0,.5+(px-.5)*1.3));   /* espalha os jogadores para as laterais */
     const caixas=sl.map((q,idx)=>{ const w=Math.max(sh*1.1, largMax(linhas[idx],lab,700)+6), h=sh+lab*1.12*linhas[idx].length+4;
-      return {cx:X+pad+mx+(fw-2*mx)*q.px, cy:y+myT+(fh-myT-myB)*(1-(q.py-.1)/.82), w, h, idx} });
+      return {cx:X+pad+mx+(fw-2*mx)*abre(q.px), cy:y+myT+(fh-myT-myB)*(1-(q.py-.1)/.82), w, h, idx} });
     /* afasta camisas e nomes que se sobrepõem (posições muito próximas): cada jogador ocupa uma caixa (camisa + nome) */
     const topo=c=>c.cy-sh*.55, base=c=>topo(c)+c.h;
     const limita=c=>{ c.cx=Math.min(X+pad+fw-c.w/2-2, Math.max(X+pad+c.w/2+2, c.cx)); const t=Math.min(y+fh-c.h-2, Math.max(y+2, topo(c))); c.cy=t+sh*.55 };
@@ -879,11 +930,11 @@ function montarLayout(r,k){
       if(!mexeu) break; }
     const pos=caixas.map(c=>({cx:c.cx, cy:c.cy, nome:r.campo.titulares[c.idx], linhas:linhas[c.idx], i:c.idx}));
     L.campo={x:X+pad, y, w:fw, h:fh, sh, lab, pos};
-    if(sh<30) L.okLinhas=false;
+    if(sh<34) L.okLinhas=false;
     y+=fh+10*k;
   }
   if(r.badges){
-    const n=r.badges.length, porLinha=n<=4?n:Math.ceil(n/2), sep=34*k;
+    const n=r.badges.length, porLinha=n<=3?n:n<=6?Math.ceil(n/2):Math.ceil(n/3), sep=34*k;
     const b=Math.min((n<=2?170:n<=3?140:110)*k, (IW-(porLinha-1)*sep)/porLinha-22*k), slot=b+22*k, labW=slot+(porLinha<=2?sep*.8:0);
     /* um único tamanho de fonte para todos os nomes da rodada, em até 2 linhas */
     let lab=Math.max(14,Math.round(22*k));
@@ -904,7 +955,7 @@ function montarLayout(r,k){
     const cols=(!av&&r.opcoes.some(o=>o.length>30))?1:2, gap=12*k, ow=(CW-(cols-1)*gap)/cols, fs=Math.round((av?27:28)*k);
     const larg=ow-(av?(68*k+44*k):36*k);
     const linhas=r.opcoes.map(o=>quebrar(o, larg, fs, 600, 'Montserrat'));
-    const maxL=Math.max(...linhas.map(l=>l.length)); if(maxL>2||linhas.some(ls=>largMax(ls,fs,600)>larg)) L.okLinhas=false;
+    const maxL=Math.max(...linhas.map(l=>l.length)); if(maxL>2||linhas.some(ls=>largMax(ls,fs,600)>larg)) L.okOpc=false;
     const oh=Math.max(av?104*k:0, 26*k+maxL*fs*1.15);
     L.opts=r.opcoes.map((o,i)=>({o, x:X+(i%cols)*(ow+gap), y:ay+Math.floor(i/cols)*(oh+gap), w:ow, h:oh, linhas:linhas[i], fs, av:av?68*k:0}));
     L.h=ay+Math.ceil(n/cols)*(oh+gap)-gap;
@@ -979,15 +1030,41 @@ function hud(now){
 }
 
 /* camisa genérica com o escudo do clube no peito */
-function camisa(cx,cy,s,{time,falta=false,certo=false,errado=false}={}){
-  const P=[[-.18,-.46],[-.5,-.3],[-.4,-.04],[-.29,-.12],[-.29,.46],[.29,.46],[.29,-.12],[.4,-.04],[.5,-.3],[.18,-.46]];
-  g.beginPath(); g.moveTo(cx+P[0][0]*s,cy+P[0][1]*s); P.slice(1).forEach(([x,y])=>g.lineTo(cx+x*s,cy+y*s)); g.quadraticCurveTo(cx,cy-.28*s,cx-.18*s,cy-.46*s); g.closePath();
-  g.fillStyle = falta ? C.placar : certo ? C.acerto : errado ? C.erro : 'rgba(255,255,255,.95)'; g.fill();
-  g.lineWidth=2; g.strokeStyle = falta ? '#fff' : 'rgba(0,0,60,.35)'; g.stroke();
-  if(falta){ txt('?',cx,cy+.04*s,s*.5,{w:900,align:'center',base:'middle',cor:'#fff'}); return }
+const CAMISA=new Path2D('m124.508 52.188-6.72-25.587c-2.013-7.721-7.32-14.106-14.534-17.547l-18.52-8.801c-.613-.28-1.307-.333-1.96-.12-1.214.2-16.774 7.613-37.307.093-.546-.28-1.454-.333-2.227.027l-18.52 8.8c-7.2 3.44-12.494 9.826-14.507 17.547l-6.72 25.588c-.307 1.16.213 2.387 1.254 2.986l21.001 12.093v45.547c0 4.693 3 8.827 7.453 10.28 19.667 6.413 41.134 6.667 61.601 0 4.453-1.454 7.453-5.587 7.453-10.28v-45.547l21.001-12.094c1.037-.599 1.558-1.826 1.252-2.985zm-60.521-32.801c-7.854 0-14.467-5.466-16.253-12.8 13.053 3.56 21.72 2.693 32.507 0-1.787 7.333-8.414 12.8-16.254 12.8z');
+/* camisa de cada campeão: cor de fundo, cor de detalhe e padrão */
+const UNIFORMES={
+  'palmeiras':{base:'#006B3F', det:'#fff', borda:'rgba(255,255,255,.5)'},
+  'corinthians':{base:'#fff', det:'#111', borda:'rgba(0,0,0,.35)'},
+  'sao-paulo':{base:'#fff', faixa:['#D0101B','#fff','#111'], borda:'rgba(0,0,0,.3)'},
+  'santos':{base:'#fff', det:'#111', borda:'rgba(0,0,0,.35)'},
+  'ituano':{base:'#C8102E', listras:'#111', borda:'rgba(255,255,255,.45)'},
+  'sao-caetano':{base:'#0047AB', det:'#fff', borda:'rgba(255,255,255,.5)'}
+};
+function camisa(cx,cy,s,{time,num='',falta=false,certo=false,errado=false}={}){
+  const U=UNIFORMES[slug(time||'')]||{base:'#fff', borda:'rgba(0,0,60,.25)'};
+  if(!falta&&!certo&&!errado){
+    g.save(); g.translate(cx-s/2,cy-s/2); g.scale(s/128,s/128);
+    g.fillStyle=U.base; g.fill(CAMISA,'evenodd');
+    g.save(); g.clip(CAMISA,'evenodd');
+    if(U.listras){ g.fillStyle=U.listras; for(let x=8;x<128;x+=24) g.fillRect(x,0,12,128) }
+    if(U.faixa){ const h=9; U.faixa.forEach((c,i)=>{ g.fillStyle=c; g.fillRect(0,58+i*h,128,h) }) }
+    g.restore();
+    g.lineWidth=128/s*1.5; g.strokeStyle=U.borda; g.stroke(CAMISA);
+    g.restore();
+    /* com número cadastrado ("#10" no escalacoes.csv), a camisa mostra o número; sem número, o escudo */
+    if(num){ const cn=U.base==='#fff'?'#111':'#fff'; txt(String(num),cx,(U.faixa?cy-.1*s:cy+.06*s),s*.36,{w:900,align:'center',base:'middle',cor:cn}); return }
+    const im=imgDe('clube:'+slug(time));
+    if(im){ const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, t=s*(im.gab?.36:.26), sc=Math.min(t/iw,t/ih), yy=U.faixa?cy-.08*s:cy+.04*s; g.drawImage(im,cx-iw*sc/2,yy-ih*sc/2,iw*sc,ih*sc) }
+    return;
+  }
+  g.save(); g.translate(cx-s/2,cy-s/2); g.scale(s/128,s/128);
+  g.fillStyle = falta ? C.placar : certo ? C.acerto : errado ? C.erro : '#fff'; g.fill(CAMISA,'evenodd');
+  g.lineWidth=128/s*1.5; g.strokeStyle = falta ? 'rgba(255,255,255,.9)' : 'rgba(0,0,60,.25)'; g.stroke(CAMISA);
+  g.restore();
+  if(falta){ txt('?',cx,cy+.1*s,s*.5,{w:900,align:'center',base:'middle',cor:'#fff'}); return }
   const im=imgDe('clube:'+slug(time));
-  if(im){ const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, t=s*(im.gab?.44:.3), sc=Math.min(t/iw,t/ih); g.drawImage(im,cx-iw*sc/2,cy-.1*s-ih*sc/2,iw*sc,ih*sc) }
-  else txt(iniciais(time),cx,cy-.08*s,s*.2,{w:800,align:'center',base:'middle',cor:C.campo});
+  if(im){ const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, t=s*(im.gab?.42:.3), sc=Math.min(t/iw,t/ih); g.drawImage(im,cx-iw*sc/2,cy+.06*s-ih*sc/2,iw*sc,ih*sc) }
+  else txt(iniciais(time),cx,cy+.06*s,s*.2,{w:800,align:'center',base:'middle',cor:C.campo});
 }
 function escudo(nome,cx,y,b,{silh=false,alpha=1}={}){
   const key='clube:'+slug(nome), im=silh?silhuetaDe(key):imgDe(key);
@@ -1027,10 +1104,10 @@ function rodada(now){
   g.lineWidth=fb?5:2; g.strokeStyle=fb?({ok:C.acerto,retry:C.placar,miss:C.erro})[fb.k]:C.linha; g.stroke();
   // relógio
   const left=restante(), frac=left/S.game.tempo, T=L.timer;
-  rr(T.x,T.y,T.w,12,6); g.fillStyle='rgba(255,255,255,.16)'; g.fill();
-  if(frac>0){ rr(T.x,T.y,Math.max(12,T.w*frac),12,6); g.fillStyle=left<=3?C.erro:C.placar; g.fill() }
+  rr(T.x,T.y,T.w,22,11); g.fillStyle='rgba(255,255,255,.16)'; g.fill();
+  if(frac>0){ rr(T.x,T.y,Math.max(22,T.w*frac),22,11); g.fillStyle=left<=3?C.erro:C.placar; g.fill() }
   const pulso = left<=3&&left>0&&!RM ? 1+.12*Math.max(0,1-((left%1)/.3)) : 1;
-  txt(Math.ceil(left)+'s', T.x+T.w+70, T.y+8, 40*pulso, {w:800, cor:left<=3?C.erro:C.placar, align:'right', base:'middle'});
+  txt(String(Math.ceil(left)), T.x+T.w+60, T.y+11, 44*pulso, {w:800, cor:left<=3?C.erro:C.placar, align:'right', base:'middle'});
   // clube do intruso
   if(L.clube){ const p=easeBack((te-80)/420); if(p>0){ g.save(); g.translate(L.clube.cx,L.clube.y+L.clube.s/2); g.scale(p,p); escudo(r.clube,0,-L.clube.s/2,L.clube.s); g.restore() } }
   // imagem (escudo/silhueta)
@@ -1044,7 +1121,7 @@ function rodada(now){
     g.restore();
   }
   // pergunta
-  const P=L.prompt; P.lines.forEach((l,i)=>{ const a=clamp01((te-120-i*60)/300); g.globalAlpha=RM?1:a; txt(l,W/2,P.y+i*P.lh+(RM?0:(1-ease(a))*14),P.size,{w:700,align:'center'}) }); g.globalAlpha=1;
+  const P=L.prompt; P.lines.forEach((l,i)=>{ const a=clamp01((te-120-i*60)/300); g.globalAlpha=RM?1:a; txt(l,P.x||W/2,P.y+i*P.lh+(RM?0:(1-ease(a))*14),P.size,{w:700,align:P.align||'center'}) }); g.globalAlpha=1;
   // escalação em lista
   if(L.lista){
     if(L.lista.jogoY) txt('Final: '+r.lista.jogo.replace(/\s-\s/,' × '),W/2,L.lista.jogoY,Math.round(L.lista.fs*.68),{w:600,align:'center',base:'middle',cor:C.sub});
@@ -1076,7 +1153,7 @@ function rodada(now){
       const p=RM?1:easeBack((te-250-pp.i*55)/360); if(p<=0) return;
       const falta = pp.i===r.campo.falta, mostrar = falta && revela;
       g.save(); g.translate(pp.cx,pp.cy); g.scale(p,p);
-      camisa(0,0,F.sh,{time:r.campo.time, falta: falta && !revela, certo: mostrar && fb.k==='ok', errado: mostrar && fb.k==='miss'});
+      camisa(0,0,F.sh,{time:r.campo.time, num:(r.campo.numeros||[])[pp.i]||'', falta: falta && !revela, certo: mostrar && fb.k==='ok', errado: mostrar && fb.k==='miss'});
       g.restore();
       const ls = falta ? (revela ? quebrar(r.certa, F.w/5, F.lab, 700) : ['?']) : pp.linhas;
       g.globalAlpha=clamp01(p);
