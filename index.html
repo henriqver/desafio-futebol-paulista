@@ -902,11 +902,11 @@ function montarLayout(r,k){
   {
     const n=r.opcoes.length, av=!!r.avatares&&MOSTRAR_AVATAR, longa=r.opcoes.some(o=>o.length>20);
     const cols=(!av&&r.opcoes.some(o=>o.length>30))?1:2, gap=12*k, ow=(CW-(cols-1)*gap)/cols, fs=Math.round((av?27:28)*k);
-    const larg=ow-(av?(60*k+44*k):36*k);
+    const larg=ow-(av?(68*k+44*k):36*k);
     const linhas=r.opcoes.map(o=>quebrar(o, larg, fs, 600, 'Montserrat'));
     const maxL=Math.max(...linhas.map(l=>l.length)); if(maxL>2||linhas.some(ls=>largMax(ls,fs,600)>larg)) L.okLinhas=false;
-    const oh=Math.max(av?84*k:0, 26*k+maxL*fs*1.15);
-    L.opts=r.opcoes.map((o,i)=>({o, x:X+(i%cols)*(ow+gap), y:ay+Math.floor(i/cols)*(oh+gap), w:ow, h:oh, linhas:linhas[i], fs, av:av?60*k:0}));
+    const oh=Math.max(av?104*k:0, 26*k+maxL*fs*1.15);
+    L.opts=r.opcoes.map((o,i)=>({o, x:X+(i%cols)*(ow+gap), y:ay+Math.floor(i/cols)*(oh+gap), w:ow, h:oh, linhas:linhas[i], fs, av:av?68*k:0}));
     L.h=ay+Math.ceil(n/cols)*(oh+gap)-gap;
   }
   return L;
@@ -1002,12 +1002,14 @@ function escudo(nome,cx,y,b,{silh=false,alpha=1}={}){
   }
   g.restore();
 }
-function avatar(nome,cx,cy,d){
-  const im=imgDe('jogador:'+slug(nome));
-  g.save(); g.beginPath(); g.arc(cx,cy,d/2,0,Math.PI*2); g.fillStyle=im?'#DDE6E0':corDe(nome); g.fill(); g.clip();
-  if(im){ const iw=im.naturalWidth, ih=im.naturalHeight, sc=Math.max(d/iw,d/ih); g.drawImage(im,cx-iw*sc/2,cy-d/2,iw*sc,ih*sc) }
-  else txt(iniciais(nome),cx,cy+1,d*.38,{w:800,align:'center',base:'middle'});
+/* foto do jogador: retângulo de cantos arredondados (proporção 4:5), com a foto inteira ajustada pela largura e alinhada ao topo */
+function avatar(nome,cx,cy,w,h){
+  h=h||w*1.25; const im=imgDe('jogador:'+slug(nome)), x=cx-w/2, y=cy-h/2, rad=Math.min(w,h)*.16;
+  g.save(); rr(x,y,w,h,rad); g.fillStyle=im?'#E9EEF5':corDe(nome); g.fill(); g.clip();
+  if(im){ const iw=im.naturalWidth, ih=im.naturalHeight, sc=Math.max(w/iw,h/ih); g.drawImage(im,cx-iw*sc/2,y,iw*sc,ih*sc) }
+  else txt(iniciais(nome),cx,cy+1,w*.38,{w:800,align:'center',base:'middle'});
   g.restore();
+  g.save(); rr(x,y,w,h,rad); g.lineWidth=2; g.strokeStyle='rgba(255,255,255,.35)'; g.stroke(); g.restore();
 }
 
 function rodada(now){
@@ -1037,7 +1039,7 @@ function rodada(now){
     g.save(); g.translate(I.x+I.s/2, I.y+I.s/2); g.scale(p,p);
     const real=revela?imgDe(key):silhuetaDe(key);
     if(real){ const iw=real.naturalWidth||real.width, ih=real.naturalHeight||real.height, sc=Math.min(I.s/iw,I.s/ih)*((real.gab||(imgDe(key)||{}).gab)?1.15:1); g.drawImage(real,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc) }
-    else if(revela){ if(r.generico==='escudo') escudo(r.certa,0,-I.s*.4,I.s*.8); else avatar(r.certa,0,0,I.s*.8) }
+    else if(revela){ if(r.generico==='escudo') escudo(r.certa,0,-I.s*.4,I.s*.8); else avatar(r.certa,0,0,I.s*.64,I.s*.8) }
     else generica(r.generico, r.certa, I.s);
     g.restore();
   }
@@ -1096,7 +1098,7 @@ function rodada(now){
       const fora=S.desabilitadas.includes(o.o), certa=revela&&o.o===r.certa;
       g.save(); g.translate(o.x+o.w/2,o.y+o.h/2); g.scale(p,p); g.translate(-o.w/2,-o.h/2);
       rr(0,0,o.w,o.h,18); g.fillStyle=certa?C.acerto:fora?'rgba(229,72,77,.38)':'rgba(0,0,100,.55)'; g.fill(); g.lineWidth=2.5; g.strokeStyle=certa?C.acerto:fora?C.erro:'rgba(255,255,255,.4)'; g.stroke();
-      let tx=18; if(o.av){ avatar(o.o, 14+o.av/2, o.h/2, o.av); tx=28+o.av }
+      let tx=18; if(o.av){ const ah=Math.min(o.av*1.25,o.h-16); avatar(o.o, 12+o.av/2, o.h/2, o.av, ah); tx=26+o.av }
       const cor=certa?C.escuro:fora?'rgba(255,255,255,.55)':C.giz, lh=o.fs*1.15, y0=o.h/2-(o.linhas.length-1)*lh/2;
       o.linhas.forEach((l,j)=>txt(l, o.av?tx:o.w/2, y0+j*lh+1, o.fs, {w:600,fam:'Montserrat',cor,align:o.av?'left':'center',base:'middle'}));
       if(fora){ g.strokeStyle=C.erro; g.lineWidth=3; g.beginPath(); g.moveTo(tx-6,o.h/2); g.lineTo(o.w-14,o.h/2); g.stroke() }
@@ -1131,7 +1133,7 @@ function faixa(fb,now,cx,cy,r){
   setF(40,800); const tw=g.measureText(t).width+(comFoto?84:0)+56, w=Math.min(W-60,tw), h=76;
   g.save(); g.translate(cx,cy); g.scale(p,p);
   rr(-w/2,-h/2,w,h,38); g.fillStyle=cor; g.fill();
-  let x=-w/2+28; if(comFoto){ if(r.respKey.startsWith('clube:')) escudo(r.certa,x+30,-30,60); else avatar(r.certa,x+30,0,60); x+=84 }
+  let x=-w/2+28; if(comFoto){ if(r.respKey.startsWith('clube:')) escudo(r.certa,x+30,-30,60); else avatar(r.certa,x+26,0,52,64); x+=80 }
   const fs=caber(t,w-(x+w/2)-24,40,800); txt(t, comFoto?x:0, 3, fs, {w:800, cor:fb.k==='ok'?C.escuro:'#fff', align:comFoto?'left':'center', base:'middle'});
   g.restore();
 }
