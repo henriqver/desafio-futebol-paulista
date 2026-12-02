@@ -10,6 +10,7 @@ const CONFIG = {
   ranking:   'dados/ranking.csv',     // Jogo, Nome, Pontos, Link do vídeo
   escudos:   'dados/escudos.csv',     // (opcional) Clube, Arquivo — para usar nomes de arquivo diferentes do padrão
   clubes:    'dados/clubes.csv',      // Clube, País, Estado — usado para montar alternativas erradas parecidas
+  parecidos: 'dados/escudos-parecidos.csv', // Clube; Parecidos (escudos de silhueta parecida, separados por |) — jogo "Adivinhe o escudo"
   escalacoes:'dados/escalacoes.csv',  // Ano; Time; Escalação (11 titulares, do goleiro ao ataque); Substitutos; Esquema (opcional, ex.: 4-3-3)
   pastaEscudos: 'escudos/',           // padrão: escudos/<nome-do-clube>.png   (ex.: escudos/sao-paulo.png)
   pastaFotos:   'jogadores/',         // padrão: jogadores/<nome-do-jogador>.png (ex.: jogadores/ademir-da-guia.png)
@@ -52,10 +53,11 @@ async function baixar(url, obrigatorio){
 }
 
 /* base carregada */
-const DB = {jogadores:[], porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], problemas:[]};
+const DB = {jogadores:[], porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, problemas:[]};
 let RANKING_FIXO = {};
 async function carregarDados(){
-  const [jog, quiz, rank, esc, clu, escal] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes)]);
+  const [jog, quiz, rank, esc, clu, escal, par] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos)]);
+  par.forEach(r=>{ const c=clubeOk(col(r,'Clube')); if(c) DB.parecidos[c]=String(col(r,'Parecidos')||'').split('|').map(x=>clubeOk(x.trim())).filter(Boolean) });
   escal.forEach((r,i)=>{ const time=clubeOk(col(r,'Time')), ano=col(r,'Ano'), tit=lista(col(r,'Escalação','Escalacao','Titulares')), res=lista(col(r,'Substitutos','Reservas'));
     if(!time||!ano) return;
     if(tit.length!==11){ DB.problemas.push(`Escalações, linha ${i+2} (${time} ${ano}): ${tit.length} titulares (o certo são 11).`); return }
@@ -67,7 +69,8 @@ async function carregarDados(){
     });
     const nomeLimpo = t => t.replace(/\s*\[.*\]\s*$/,'').replace(/^[A-Za-z]{2,4}\s*:\s*/,'').trim();
     const esqTxt=(col(r,'Formação','Formacao','Esquema')||'').match(/\d(-\d)+/), esq=esqTxt?esqTxt[0].split('-').map(Number):[];
-    DB.escalacoes.push({ano, time, jogo:col(r,'Jogo'), titulares:itens.map(x=>x.nome), reservas:res.map(nomeLimpo).filter(Boolean),
+    const codRes = t => ((t.match(/\[\s*([A-Za-z]{2,4})\b/)||[])[1]||'').toUpperCase();
+    DB.escalacoes.push({ano, time, jogo:col(r,'Jogo'), titulares:itens.map(x=>x.nome), posicoes:itens.map(x=>x.cod||''), reservas:res.map(nomeLimpo).filter(Boolean), posReservas:res.filter(t=>nomeLimpo(t)).map(codRes),
       slots: itens.every(x=>x.x!=null) ? itens.map(x=>({px:x.x/100, py:x.y/100})) : posicoesEscalacao(itens, esq.reduce((a,b)=>a+b,0)===10 ? [1,...esq] : [1,4,3,3])}) });
   clu.forEach(r=>{ const c=col(r,'Clube'); if(c) DB.clubeInfo[slug(clubeOk(c))]={pais:col(r,'País','Pais'), uf:col(r,'Estado','UF')} });
   const vistos=new Set();
@@ -115,7 +118,8 @@ function carregarImagem(key){
     for(const u of candidatos(key)){
       const im = /\.svg$/i.test(u) ? await carregarSVG(u) : await new Promise(res=>{ const i=new Image(); const t=setTimeout(()=>res(null),8000);
         i.onload=()=>{clearTimeout(t); res(i)}; i.onerror=()=>{clearTimeout(t); res(null)}; i.src=u });
-      if(im) return {im, url:u};
+      /* escudos da Central de Marcas (fpf-*.png) vêm no gabarito: quadro com margem, corpo em 547/800 */
+      if(im){ im.gab=/\/fpf-/.test(u); return {im, url:u} }
     }
     /* falhou (arquivo ausente ou rede instável): permite nova tentativa depois de 20 s */
     setTimeout(()=>IMGS.delete(key),20000);
