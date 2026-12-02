@@ -101,7 +101,7 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .mini .esc.com img{display:block} .mini .esc.com b{display:none}
 .mini .esc.grande{width:64px; height:64px}
 .mini .esc.silh{background:transparent; width:84px; height:84px}
-.mini .esc.silh img{filter:brightness(0) invert(1); inset:0; width:100%; height:100%}
+.mini .esc.silh img{ inset:0; width:100%; height:100%}
 .mini .esc.silh b{color:#fff}
 .mini .ops{display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%}
 .mini .ops.tres{grid-template-columns:1fr 1fr 1fr}
@@ -112,7 +112,39 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .mini .lista span{font-size:11px; font-weight:700; text-align:center; padding:2px 6px; border-radius:999px; background:rgba(255,255,255,.1)}
 .mini .lista span.falta{background:var(--laranja)}
 .mini .lista em{font-style:normal; text-align:center; color:var(--muted); line-height:.8}
+.mini .lista span{position:relative} .mini .lista em.ps{position:absolute; left:8px; top:50%; transform:translateY(-50%); font-size:9px; font-weight:800; color:var(--laranja)} .mini .lista span.falta em.ps{color:#fff}
 .mini .perg{margin:0; font-size:15px; font-weight:800; text-align:center; line-height:1.25}
+/* tela de cada jogo: explicação + exemplo num mesmo bloco; opções e início em outro */
+.como{background:var(--vidro); border:1px solid var(--vidro-borda); border-radius:22px; padding:18px; display:flex; flex-direction:column; gap:14px}
+.como .desc{font-size:18px}
+.exemplo{position:relative; border:2px solid var(--laranja); border-radius:16px; padding:24px 12px 12px; background:rgba(0,0,40,.35); box-shadow:0 0 0 4px rgba(255,90,10,.14), 0 10px 28px rgba(255,90,10,.18)}
+.tag-ex{position:absolute; top:-11px; left:14px; background:var(--laranja); color:#fff; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:4px 10px; border-radius:999px}
+.legenda{margin:10px 0 0; font-size:12px; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap}
+.legenda .pt{display:inline-block; width:10px; height:10px; border-radius:3px; font-style:normal}
+.legenda .pt.certa{background:var(--ciano)} .legenda .pt.errada{background:var(--rosa); margin-left:8px}
+.fatos{list-style:none; margin:0; padding:0; display:flex; gap:8px; flex-wrap:wrap}
+.fatos li{font-size:13px; color:rgba(255,255,255,.85); background:rgba(255,255,255,.08); border-radius:999px; padding:6px 12px}
+.fatos b{color:var(--laranja); font-weight:900}
+.config{background:var(--vidro); border:1px solid var(--vidro-borda); border-radius:22px; padding:16px; display:flex; flex-direction:column; gap:4px}
+.config h3{font-size:13px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:2px 4px 8px}
+.op-cfg{display:flex; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px solid var(--vidro-borda); cursor:pointer}
+.op-cfg:last-of-type{border-bottom:0}
+.op-cfg .ic-cfg{width:38px; height:38px; border-radius:11px; background:rgba(255,255,255,.1); display:grid; place-items:center; flex:none}
+.op-cfg .ic-cfg svg{width:20px; height:20px}
+.op-cfg .t{flex:1; font-weight:700; font-size:16px; display:flex; flex-direction:column}
+.op-cfg .t small{font-weight:500; font-size:12px; color:var(--muted)}
+.op-cfg input{appearance:none; width:50px; height:30px; border-radius:15px; background:rgba(255,255,255,.25); position:relative; cursor:pointer; flex:none; margin:0; transition:background .2s}
+.op-cfg input::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .2s}
+.op-cfg input:checked{background:var(--laranja)}
+.op-cfg input:checked::after{transform:translateX(20px)}
+.op-cfg input:focus-visible{outline:2px solid #fff; outline-offset:2px}
+.config .btn{margin-top:10px; width:100%}
+/* redes sociais (página inicial) */
+.redes{display:flex; justify-content:center; gap:12px; padding:26px 20px 34px}
+.redes a{width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); display:grid; place-items:center; color:#fff}
+.redes a:hover{background:var(--laranja)}
+.redes svg{width:20px; height:20px}
+.redes-tit{text-align:center; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:18px}
 /* tela de cada jogo */
 .back.ic{width:44px; height:44px; border:1.5px solid rgba(255,255,255,.35); border-radius:12px; display:grid; place-items:center; color:#fff; font-size:22px; line-height:1}
 .titulo-jogo{font-size:clamp(38px,11vw,52px); font-weight:900; line-height:1; letter-spacing:-.02em}
@@ -131,6 +163,8 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .esc-rank b{font-size:11px; font-weight:900; color:var(--noite)}
 .esc-rank img{position:absolute; inset:16%; width:68%; height:68%; object-fit:contain; display:none}
 .esc-rank.com img{display:block} .esc-rank.com b{display:none}
+.esc-rank.gab img,.mini .esc.gab img{inset:2%; width:96%; height:96%}
+.mini .esc.silh.gab img{inset:-12%; width:124%; height:124%}
 .censura{display:inline-block; width:120px; height:14px; border-radius:4px; background:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 6px,rgba(255,255,255,.3) 6px 12px); vertical-align:middle}
 .rank td:last-child{white-space:nowrap}
 .rank .pts{vertical-align:middle}
@@ -162,7 +196,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <body>
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
-<script src="js/dados.js?v=2026-10-31"></script>
+<script src="js/dados.js?v=2026-12-01"></script>
 <script>
 
 /* =========================================================
@@ -186,16 +220,17 @@ const GAMES = [
   {id:'quiz', nome:'Quiz do futebol paulista', tempo:20}
 ];
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* PONTUAÇÃO: até 10 por rodada (0 a 100 na partida). Acerto: 5 + até 5 pela rapidez (a curva valoriza quem responde logo).
+/* PONTUAÇÃO: até 100 por rodada (0 a 1000 na partida). Acerto: 50 + até 50 pela rapidez (a curva valoriza quem responde logo).
    Erro: 0. Com SEGUNDA_CHANCE = true, o acerto na segunda tentativa vale PONTOS_2A_TENTATIVA. */
 const SEGUNDA_CHANCE = false;
 /* fotos/iniciais dos jogadores nas alternativas (desligado enquanto não houver fotos) */
 const MOSTRAR_AVATAR = false;
 /* narração completa só sem câmera; com câmera ligada, o narrador diz apenas o nome do jogo */
 const narracaoReduzida = () => !!S.camOk;
-const PONTOS_2A_TENTATIVA = 1.5;
-const pontosAcerto = (restanteSeg,total) => Math.round((5+5*Math.pow(Math.max(0,restanteSeg)/total,1.5))*10)/10;
-const fmtPts = n => (Math.round(n*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:1, maximumFractionDigits:1});
+const PONTOS_2A_TENTATIVA = 15;
+/* até 100 por rodada (0 a 1000 na partida), sempre inteiro: 50 pelo acerto + até 50 pela rapidez */
+const pontosAcerto = (restanteSeg,total) => Math.round(50+50*Math.pow(Math.max(0,restanteSeg)/total,1.5));
+const fmtPts = n => Math.round(n).toLocaleString('pt-BR');
 
 /* utilidades */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -223,18 +258,62 @@ function imgDe(key){
   carregarImagem(key).then(r=>{ if(r){ BANCO.imgs.set(key,r.im); S.relayout=true } else setTimeout(()=>{ if(BANCO.imgs.get(key)===null) BANCO.imgs.delete(key) },20000) });
   return null;
 }
+/* silhueta do jogo "Adivinhe o escudo": monocromática, em baixíssima resolução e desfocada (some com letras e
+   detalhes finos, ficam o formato e as faixas). Nos escudos da Central (gabarito), tudo o que está acima ou abaixo
+   do corpo do escudo (estrelas, coroas, datas, textos) é cortado. Se existir "fpf-<clube>-limpo.png" (versão sem
+   textos, feita à mão), ela é usada no lugar do escudo original. */
+function desfocar(a,w,h,r){
+  const t=new Float32Array(a.length), n=2*r+1;
+  for(let y=0;y<h;y++) for(let c=0;c<4;c++){ let acc=0; for(let k=-r;k<=r;k++){ const xx=Math.min(w-1,Math.max(0,k)); acc+=a[(y*w+xx)*4+c] }
+    for(let x0=0;x0<w;x0++){ t[(y*w+x0)*4+c]=acc/n; const o=Math.max(0,x0-r), i2=Math.min(w-1,x0+r+1); acc+=a[(y*w+i2)*4+c]-a[(y*w+o)*4+c] } }
+  for(let x0=0;x0<w;x0++) for(let c=0;c<4;c++){ let acc=0; for(let k=-r;k<=r;k++){ const yy=Math.min(h-1,Math.max(0,k)); acc+=t[(yy*w+x0)*4+c] }
+    for(let y=0;y<h;y++){ a[(y*w+x0)*4+c]=acc/n; const o=Math.max(0,y-r), i2=Math.min(h-1,y+r+1); acc+=t[(i2*w+x0)*4+c]-t[(o*w+x0)*4+c] } }
+}
+function silhuetaCanvas(im){
+  const W0=im.naturalWidth||im.width, H0=im.naturalHeight||im.height;
+  const c=document.createElement('canvas'); c.width=W0; c.height=H0; const x=c.getContext('2d');
+  try{
+    const n=26, p=document.createElement('canvas'); p.width=n; p.height=Math.max(1,Math.round(n*H0/W0)); const px=p.getContext('2d');
+    px.drawImage(im,0,0,p.width,p.height);
+    if(im.gab){ const t=Math.round(p.height*.16), b=Math.round(p.height*.84); px.clearRect(0,0,p.width,t); px.clearRect(0,b,p.width,p.height-b) }
+    const d=px.getImageData(0,0,p.width,p.height), a=d.data;
+    for(let k=0;k<a.length;k+=4){ const L=(.3*a[k]+.59*a[k+1]+.11*a[k+2])/255, v=L>.5?244:150;
+      a[k]=v; a[k+1]=v+3; a[k+2]=Math.min(255,v+(L>.5?-2:60)) }
+    px.putImageData(d,0,0);
+    /* ampliação + desfoque próprio (caixa, 3 passadas): funciona igual em qualquer navegador */
+    const M=4, q=document.createElement('canvas'); q.width=p.width*M; q.height=p.height*M; const qx=q.getContext('2d');
+    qx.imageSmoothingEnabled=true; qx.imageSmoothingQuality='high'; qx.drawImage(p,0,0,q.width,q.height);
+    const g=qx.getImageData(0,0,q.width,q.height); desfocar(g.data,q.width,q.height,3); desfocar(g.data,q.width,q.height,3); desfocar(g.data,q.width,q.height,2);
+    qx.putImageData(g,0,0); const src=q;
+    x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+    x.drawImage(src,0,0,W0,H0);
+  }catch(e){ x.drawImage(im,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#F4F7F2'; x.fillRect(0,0,W0,H0) }
+  c.gab=im.gab; return c;
+}
 function silhuetaDe(key){
   const im=imgDe(key); if(!im) return null;
   if(BANCO.silh.has(key)) return BANCO.silh.get(key);
-  const c=document.createElement('canvas'); c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height;
-  const x=c.getContext('2d'); x.drawImage(im,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#F4F7F2'; x.fillRect(0,0,c.width,c.height);
-  BANCO.silh.set(key,c); return c;
+  const lim=BANCO.limpo&&BANCO.limpo.get(key); if(lim) lim.gab=true;
+  const c=silhuetaCanvas(lim||im); BANCO.silh.set(key,c); return c;
+}
+/* versão sem textos, opcional: escudos/fpf-<clube>-limpo.png, desde que o clube esteja listado em dados/escudos-sem-texto.csv */
+async function carregarLimpo(nome){
+  BANCO.limpo=BANCO.limpo||new Map(); const key='clube:'+slug(nome);
+  if(BANCO.limpo.has(key)) return BANCO.limpo.get(key);
+  if(!BANCO.listaLimpos) BANCO.listaLimpos=fetch('dados/escudos-sem-texto.csv?v='+Date.now()).then(x=>x.ok?x.text():'').catch(()=>'')
+    .then(t=>new Set(t.split(/\r?\n/).slice(1).map(l=>l.split(/[;,]/)[0].trim()).filter(Boolean).map(slug)));
+  const lista=await BANCO.listaLimpos; if(!lista.has(slug(nome))){ BANCO.limpo.set(key,null); return null }
+  const r=await carregarImagem(key); let res=null;
+  if(r&&/\/fpf-[^/]+\.png$/i.test(r.url)) res=await new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=r.url.replace(/\.png$/i,'-limpo.png') });
+  BANCO.limpo.set(key,res); return res;
 }
 
 /* =========================================================
    RODADAS
    ========================================================= */
 const outros = (pool,certo,n=3) => shuffle(pool.filter(x=>x!==certo)).slice(0,n);
+/* alternativas do jogo do escudo: 3 sorteados entre os 5 escudos de silhueta mais parecida */
+function parecidosEscudo(n,pool){ const viz=(DB.parecidos[n]||[]).filter(x=>x!==n&&pool.includes(x)).slice(0,5); const esc=shuffle(viz).slice(0,3); return esc.length<3 ? esc.concat(outros(pool.filter(x=>!esc.includes(x)),n,3-esc.length)) : esc }
 const GRANDES=['Corinthians','Palmeiras','Santos','São Paulo'];
 const artigo = c => ARTIGO_NA.includes(c)?'na':'no';
 const POOL = {escudo:null, silhueta:null};
@@ -286,13 +365,10 @@ function rodadasIntruso(){
 async function prepararPool(id){
   if(POOL[id]) return POOL[id];
   if(id==='escudo'){
-    /* só clubes de São Paulo: arquivo registrado em escudos.csv terminando em " - SP" */
-    const deSP = nome => (DB.mapaEscudos[slug(nome)]||'').split('|').some(f=>/\s-\s*SP\s*(\(\d+\))?(\.[a-z]+)?$/i.test(f.trim()));
-    /* clubes que usam o mesmo arquivo de escudo (ex.: Red Bull Brasil e Red Bull Bragantino) entram uma vez só, com o primeiro nome do escudos.csv */
-    const vistoArq=new Set();
-    const paulistas=[...new Set(DB.clubesComEscudo)].filter(deSP).filter(c=>{ const a=(DB.mapaEscudos[slug(c)]||'').split('|')[0].trim().toLowerCase(); if(vistoArq.has(a)) return false; vistoArq.add(a); return true });
-    const ok=await filtrarComImagem('clube',paulistas);
-    POOL.escudo = ok.length>=4 ? ok : [...DB.porClube.keys()];
+    /* só os escudos agrupados em dados/escudos-parecidos.csv (escudos muito diferentes de todos ficam de fora) */
+    const lista=Object.keys(DB.parecidos), ok=await filtrarComImagem('clube',lista);
+    await Promise.all(ok.map(carregarLimpo));
+    POOL.escudo = ok;
   } else {
     const nomes=DB.jogadores.map(j=>j.nome), ok=await filtrarComImagem('jogador',nomes);
     POOL.silhueta = ok.length>=4 ? ok : nomes;
@@ -305,15 +381,20 @@ function montarRodadas(id){
   if(id==='dois-clubes') return rodadasDois();
   if(id==='intruso') return rodadasIntruso();
   if(id==='quiz') return shuffle(DB.quiz).slice(0,10).map(c=>({prompt:c.q, opcoes:shuffle(c.opcoes), certa:c.certa, fala:c.q, falaSeg:[c.q]}));
-  if(id==='escudo'){ const P=POOL.escudo||[]; return shuffle(P).slice(0,10).map(n=>({prompt:'De qual clube é este escudo?', imgKey:'clube:'+slug(n), generico:'escudo', opcoes:shuffle([n,...outros(P,n)]), certa:n, respKey:'clube:'+slug(n), fala:'De qual clube é este escudo?', falaSeg:['De qual clube é este escudo?'], falaCurta:'', falaSegCurta:[]})) }
+  if(id==='escudo'){ const P=POOL.escudo||[]; return shuffle(P).slice(0,10).map(n=>({prompt:'De qual clube é este escudo?', imgKey:'clube:'+slug(n), generico:'escudo', opcoes:shuffle([n,...parecidosEscudo(n,P)]), certa:n, respKey:'clube:'+slug(n), fala:'De qual clube é este escudo?', falaSeg:['De qual clube é este escudo?'], falaCurta:'', falaSegCurta:[]})) }
   if(id==='escalacao') return shuffle(DB.escalacoes).slice(0,10).map(e=>{
-    const k=Math.random()*11|0, certa=e.titulares[k];
+    /* o goleiro nunca é o jogador que falta; as alternativas erradas são, de preferência, reservas da mesma faixa do campo */
+    const linha=c=>/^(GOL|GK)$/.test(c)?'gol':/^(LD|LE|ZAG|ZAD|ZAE|LAD|LAE|ZC|DEF)$/.test(c)?'def':/^(PD|PE|CA|ATA|SA|PTA)$/.test(c)?'ata':c?'mei':'';
+    const cand=e.titulares.map((n,i)=>i).filter(i=>linha(e.posicoes[i])!=='gol' && !(i===0&&!e.posicoes[i]));
+    const k=cand[Math.random()*cand.length|0], certa=e.titulares[k], lc=linha(e.posicoes[k]);
     const fora=n=>!e.titulares.includes(n)&&n!==certa;
-    let err=shuffle(e.reservas.filter(fora)).slice(0,3);
+    const res=e.reservas.map((n,i)=>({n,l:linha(e.posReservas[i]||'')})).filter(x=>x.l!=='gol'&&fora(x.n));
+    let err=shuffle(res.filter(x=>lc&&x.l===lc)).map(x=>x.n).slice(0,3);
+    if(err.length<3) err=err.concat(shuffle(res.filter(x=>!err.includes(x.n))).map(x=>x.n).slice(0,3-err.length));
     if(err.length<3) err=err.concat(shuffle((DB.porClube.get(e.time)||[]).map(j=>j.nome).filter(n=>fora(n)&&!err.includes(n))).slice(0,3-err.length));
     if(err.length<3) err=err.concat(shuffle(DB.jogadores.map(j=>j.nome).filter(n=>fora(n)&&!err.includes(n))).slice(0,3-err.length));
     const art=artigo(e.time);
-    return {prompt:`Quem falta ${art} ${e.time} campeão de ${e.ano}?`, clube:e.time, lista:{titulares:e.titulares, falta:k}, opcoes:shuffle([certa,...err]), avatares:true, certa, respKey:'jogador:'+slug(certa),
+    return {prompt:`Quem falta ${art} ${e.time} campeão de ${e.ano}?`, clube:e.time, lista:{titulares:e.titulares, posicoes:e.posicoes, falta:k, jogo:e.jogo||''}, opcoes:shuffle([certa,...err]), avatares:true, certa, respKey:'jogador:'+slug(certa),
       fala:`Quem falta ${art} ${pronuncia(e.time)} campeão de ${e.ano}?`, falaSeg:[`Quem falta ${art}`, e.time, `campeão de ${e.ano}`],
       falaCurta:`${pronuncia(e.time)}, campeão de ${e.ano}`, falaSegCurta:[e.time, `campeão de ${e.ano}`]};
   });
@@ -422,13 +503,21 @@ function falarNavegador(t,id){
 /* =========================================================
    TELAS DOM
    ========================================================= */
+/* perfis oficiais do Paulistão (Central de Marcas) */
+const REDES=[
+  ['Instagram','https://www.instagram.com/paulistao/','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'],
+  ['X','https://x.com/Paulistao','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>'],
+  ['TikTok','https://www.tiktok.com/@paulistao','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3c.3 2.3 1.8 3.9 4.1 4.1v3.1c-1.5.1-2.9-.4-4.1-1.2v6.2A6 6 0 1 1 10.6 9v3.2a2.9 2.9 0 1 0 2.9 2.9V3z"/></svg>'],
+  ['YouTube','https://www.youtube.com/paulistao','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12a31 31 0 0 0 .4 3.8 3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .4-3.8 31 31 0 0 0-.4-3.8zM10 15.2V8.8l5.2 3.2z"/></svg>']];
 function renderHome(){
   app.innerHTML = `
-  <header class="hero"><img class="logo entra" src="img/logo-paulistao-branco.svg" alt="Paulistão 2027">
+  <header class="hero"><img class="logo entra" src="img/logo-paulistao-sil.png" alt="Paulistão Sil 2027">
   <h1 class="entra" style="--d:.08s">Desafio Futebol Paulista</h1></header>
   <div class="grid">${GAMES.map((g,k)=>`
     <button class="card pop" style="--d:${.1+k*.06}s" data-g="${g.id}">${ICONS[g.id]}<h3>${g.nome}</h3></button>`).join('')}
-  </div>`;
+  </div>
+  <p class="redes-tit">Siga o Paulistão</p>
+  <nav class="redes" aria-label="Redes sociais do Paulistão">${REDES.map(([n,u,ic])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${ic}</a>`).join('')}</nav>`;
   app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{S.game=GAMES.find(g=>g.id===b.dataset.g); go('intro')});
 }
 /* RANKING FICTÍCIO (ilustrativo): usado enquanto o ranking.csv não tiver participantes daquele jogo */
@@ -437,8 +526,8 @@ const NOMES_FICT=[['Bruno Tavares','Ex-atleta'],['Camila Rocha','Torcedora'],['D
 function hashTxt(t){ let h=2166136261; for(const c of t){ h^=c.charCodeAt(0); h=Math.imul(h,16777619)>>>0 } return h }
 function rankingFicticio(id){
   let x=hashTxt(id)||1; const rnd=()=>{ x^=x<<13; x>>>=0; x^=x>>17; x^=x<<5; x>>>=0; return x/4294967296 };
-  let p=86+rnd()*10; const ordem=[...NOMES_FICT].sort(()=>rnd()-.5);
-  return ordem.map(([nome,perfil])=>{ const r={nome, perfil, pontos:Math.round(p*10)/10, ficticio:true}; p-=2+rnd()*6; return r });
+  let p=860+rnd()*100; const ordem=[...NOMES_FICT].sort(()=>rnd()-.5);
+  return ordem.map(([nome,perfil])=>{ const r={nome, perfil, pontos:Math.round(p), ficticio:true}; p-=20+rnd()*60; return r });
 }
 const rankingDe = id => (RANKING_FIXO[id]&&RANKING_FIXO[id].length) ? RANKING_FIXO[id] : rankingFicticio(id);
 /* "foto" fictícia: ilustração gerada a partir do nome */
@@ -481,7 +570,7 @@ const INTRO={
   carreira:{desc:'Os escudos aparecem na ordem em que o jogador passou pelos clubes. Descubra quem é.', rot:'A carreira', qtd:()=>poolCarreira().length+' jogadores'},
   'dois-clubes':{desc:'Dois clubes, um jogador em comum. Descubra quem vestiu as duas camisas.', rot:'Os clubes', qtd:()=>DB.porClube.size+' times paulistas'},
   intruso:{desc:'Seis jogadores e um clube. Só um deles nunca jogou lá: encontre o intruso.', rot:'O elenco', qtd:()=>[...DB.porClube.values()].filter(l=>l.length>=5).length+' clubes'},
-  escudo:{desc:'Só a silhueta do escudo. Descubra qual é o clube paulista.', rot:'O escudo', qtd:()=>(POOL.escudo?POOL.escudo.length:[...new Set(DB.clubesComEscudo)].filter(c=>/-\s*SP/i.test(DB.mapaEscudos[slug(c)]||'')).length)+' clubes paulistas'},
+  escudo:{desc:'Só a silhueta do escudo. Descubra qual é o clube paulista.', rot:'O escudo', qtd:()=>(POOL.escudo?POOL.escudo.length:Object.keys(DB.parecidos).length)+' clubes paulistas'},
   escalacao:{desc:'A escalação de um campeão paulista com um titular faltando. Complete o time.', rot:'A escalação', qtd:()=>DB.escalacoes.length+' campeões'},
   quiz:{desc:'Perguntas sobre a história do futebol paulista. Responda rápido para somar mais pontos.', rot:'O quiz', qtd:()=>DB.quiz.length+' perguntas'}
 };
@@ -492,8 +581,8 @@ function opcoesMini(r){ const errada=r.opcoes.find(o=>o!==r.certa);
 function exemploHTML(id){
   try{
     if(id==='escudo'){
-      const P=POOL.escudo||[...new Set(DB.clubesComEscudo)].filter(c=>/-\s*SP/i.test(DB.mapaEscudos[slug(c)]||'')); if(P.length<4) return '';
-      const c=P[Math.random()*P.length|0], ops=shuffle([c,...outros(P,c)]);
+      const P=POOL.escudo||Object.keys(DB.parecidos); if(P.length<4) return '';
+      const c=P[Math.random()*P.length|0], ops=shuffle([c,...parecidosEscudo(c,P)]);
       return `<div class="lin">${escMini(c,'grande silh')}</div>${opcoesMini({opcoes:ops,certa:c})}`;
     }
     const r=montarRodadas(id)[0]; if(!r) return '';
@@ -508,30 +597,49 @@ function exemploHTML(id){
 }
 function hidratarEscudos(raiz){
   raiz.querySelectorAll('.esc[data-clube], .esc-rank[data-clube]').forEach(el=>{ if(!el.dataset.clube) return;
-    carregarImagem('clube:'+slug(el.dataset.clube)).then(r=>{ if(r){ el.querySelector('img').src=r.url; el.classList.add('com') } });
+    carregarImagem('clube:'+slug(el.dataset.clube)).then(async r=>{ if(!r) return; const img=el.querySelector('img');
+      if(el.classList.contains('silh')){ const lim=await carregarLimpo(el.dataset.clube); if(lim) lim.gab=true; try{ img.src=silhuetaCanvas(lim||r.im).toDataURL() }catch(e){ img.src=r.url } }
+      else img.src=r.url;
+      el.classList.add('com'); if(/fpf-/.test(r.url)) el.classList.add('gab') });
   });
 }
+const ICO_CFG={
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
+  som:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  nar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
 function renderIntro(){
   const g=S.game, info=INTRO[g.id]||{desc:'',rot:'',qtd:()=>''}, rk=rankingDe(g.id);
   const [n,...rest]=String(info.qtd()).split(' ');
   app.innerHTML = `<div class="page">
     <button class="back ic" id="voltar" aria-label="Voltar aos desafios">‹</button>
     <h2 class="titulo-jogo entra">${g.nome}</h2>
-    <p class="desc entra" style="--d:.05s">${info.desc}</p>
-    <p class="note entra" style="--d:.08s; margin:-4px 0 0">10 rodadas · ${g.tempo} s por rodada · até 100 pontos</p>
-    <div class="box previa2 entra" style="--d:.1s"><div class="cab"><span class="rot">${info.rot}</span><span class="num"><b>${n}</b> ${rest.join(' ')}</span></div><div class="mini">${exemploHTML(g.id)}</div></div>
-    <div class="acoes entra" style="--d:.15s"><button class="btn" id="comecar">Jogar com câmera</button><button class="btn sec" id="semcam">Jogar sem câmera</button></div>
-    <div class="filtros entra" style="--d:.2s">
-      <label class="tg">Som<input type="checkbox" id="som" ${S.som?'checked':''}></label>
-      <label class="tg">Narração<input type="checkbox" id="nar" ${S.narracao?'checked':''}></label></div>
-    <div class="box entra" style="--d:.25s"><h3>Ranking${rk[0]?.ficticio?'<span class="selo">ilustrativo</span>':''}</h3>${tabelaRanking(rk)}</div>
+    <section class="como entra" style="--d:.06s" aria-label="Como jogar">
+      <p class="desc">${info.desc}</p>
+      <div class="exemplo">
+        <span class="tag-ex">Exemplo de rodada</span>
+        <div class="mini">${exemploHTML(g.id)}</div>
+        <p class="legenda"><i class="pt certa"></i>resposta certa <i class="pt errada"></i>resposta errada</p>
+      </div>
+      <ul class="fatos"><li><b>10</b> rodadas</li><li><b>${g.tempo} s</b> por rodada</li><li><b>${n}</b> ${rest.join(' ')}</li></ul>
+    </section>
+    <section class="config entra" style="--d:.12s" aria-label="Como você quer jogar">
+      <h3>Como você quer jogar?</h3>
+      <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cam}</span><span class="t">Câmera<small>Grava você jogando</small></span><input type="checkbox" id="cam" ${S.usarCamera!==false?'checked':''}></label>
+      <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.som}</span><span class="t">Som<small>Trilha e efeitos</small></span><input type="checkbox" id="som" ${S.som?'checked':''}></label>
+      <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.nar}</span><span class="t">Narração<small id="nar-sub"></small></span><input type="checkbox" id="nar" ${S.narracao?'checked':''}></label>
+      <button class="btn grande" id="comecar">Começar</button>
+    </section>
+    <div class="box entra" style="--d:.18s"><h3>Ranking${rk[0]?.ficticio?'<span class="selo">ilustrativo</span>':''}</h3>${tabelaRanking(rk)}</div>
   </div>`;
   hidratarEscudos(app);
   document.getElementById('voltar').onclick=()=>go('home');
+  const cam=document.getElementById('cam'), nsub=document.getElementById('nar-sub');
+  const atualiza=()=>{ S.usarCamera=cam.checked; nsub.textContent = cam.checked ? 'Só o nome do jogo' : 'Perguntas e respostas' };
+  cam.onchange=atualiza; atualiza();
   document.getElementById('som').onchange=e=>S.som=e.target.checked;
   document.getElementById('nar').onchange=e=>S.narracao=e.target.checked;
-  const bts=[document.getElementById('comecar'),document.getElementById('semcam')];
-  bts[0].onclick=()=>iniciar(true); bts[1].onclick=()=>iniciar(false);
+  const bts=[document.getElementById('comecar')];
+  bts[0].onclick=()=>iniciar(cam.checked);
   const checar=()=>{ if(montarRodadas(g.id).length<4){ bts.forEach(b=>b.disabled=true); bts[0].textContent='Sem dados suficientes' } };
   if(g.id==='escudo'||g.id==='silhueta'){
     if(!POOL[g.id]){ bts.forEach(b=>b.disabled=true); const t=bts[0].textContent; bts[0].textContent='Preparando…';
@@ -701,12 +809,14 @@ function montarLayout(r,k){
   y+=6*k;
   if(r.lista){
     /* escalação em lista, um nome por linha, na ordem do CSV; o jogador que falta aparece como "?" */
-    const fs=Math.round(23*k), hh=fs*1.5, gap=4*k, padX=fs*.9;
+    const fs=Math.round(23*k), hh=fs*1.5, gap=4*k, padX=fs*.9, tagW=fs*2.6;
     setF(fs,700); const larg=Math.min(IW, Math.max(...r.lista.titulares.map(n=>g.measureText(n).width))+padX*2);
     if(larg>=IW) L.okLinhas=false;
     const itens=r.lista.titulares.map((n,i)=>({i, x:X+pad+(IW-larg)/2, y:y+i*(hh+gap), w:larg, h:hh}));
-    L.lista={itens, fs};
-    y+=itens.length*(hh+gap)-gap+12*k;
+    L.lista={itens, fs, tagW};
+    y+=itens.length*(hh+gap)-gap+10*k;
+    if(r.lista.jogo){ L.lista.jogoY=y+fs*.7; y+=fs*1.4 }
+    y+=6*k;
   }
   if(r.campo){
     /* coordenadas do campinho (x da esquerda para a direita, y do próprio gol ao ataque, de 0 a 100) */
@@ -791,8 +901,8 @@ const mini=document.createElement('canvas'); mini.width=24; mini.height=48; cons
 /* fundos da marca (mesh gradients), logo e textura granulada */
 const FUNDOS={};
 function imgFundo(id){ if(!FUNDOS[id]){ const im=new Image(); im.src=`img/fundo-${id}.jpg`; FUNDOS[id]=im } return FUNDOS[id] }
-const LOGO=new Image(); LOGO.src='img/logo-paulistao-branco.svg';
-const LOGO_PROP=696.96/82.3;
+const LOGO=new Image(); LOGO.src='img/logo-paulistao-sil.png';
+const LOGO_PROP=1200/134;
 let GRAO=null;
 function grao(){
   if(GRAO) return GRAO;
@@ -843,7 +953,7 @@ function camisa(cx,cy,s,{time,falta=false,certo=false,errado=false}={}){
   g.lineWidth=2; g.strokeStyle = falta ? '#fff' : 'rgba(0,0,60,.35)'; g.stroke();
   if(falta){ txt('?',cx,cy+.04*s,s*.5,{w:900,align:'center',base:'middle',cor:'#fff'}); return }
   const im=imgDe('clube:'+slug(time));
-  if(im){ const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, t=s*.3, sc=Math.min(t/iw,t/ih); g.drawImage(im,cx-iw*sc/2,cy-.1*s-ih*sc/2,iw*sc,ih*sc) }
+  if(im){ const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, t=s*(im.gab?.44:.3), sc=Math.min(t/iw,t/ih); g.drawImage(im,cx-iw*sc/2,cy-.1*s-ih*sc/2,iw*sc,ih*sc) }
   else txt(iniciais(time),cx,cy-.08*s,s*.2,{w:800,align:'center',base:'middle',cor:C.campo});
 }
 function escudo(nome,cx,y,b,{silh=false,alpha=1}={}){
@@ -851,7 +961,7 @@ function escudo(nome,cx,y,b,{silh=false,alpha=1}={}){
   g.save(); g.globalAlpha*=alpha;
   if(im){
     if(!silh){ g.beginPath(); g.arc(cx,y+b/2,b/2,0,Math.PI*2); g.fillStyle='rgba(255,255,255,.94)'; g.fill() }
-    const s=silh?b:b*.64, iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, sc=Math.min(s/iw,s/ih);
+    const s=silh?b:(im.gab?b*.94:b*.64), iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, sc=Math.min(s/iw,s/ih);
     g.drawImage(im,cx-iw*sc/2,y+b/2-ih*sc/2,iw*sc,ih*sc);
   } else {
     g.beginPath(); g.arc(cx,y+b/2,b/2,0,Math.PI*2); g.fillStyle=corDe(nome); g.fill(); g.lineWidth=4; g.strokeStyle='rgba(255,255,255,.55)'; g.stroke();
@@ -893,7 +1003,7 @@ function rodada(now){
     const I=L.img, key=r.imgKey, p=RM?1:easeBack((te-60)/480);
     g.save(); g.translate(I.x+I.s/2, I.y+I.s/2); g.scale(p,p);
     const real=revela?imgDe(key):silhuetaDe(key);
-    if(real){ const iw=real.naturalWidth||real.width, ih=real.naturalHeight||real.height, sc=Math.min(I.s/iw,I.s/ih); g.drawImage(real,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc) }
+    if(real){ const iw=real.naturalWidth||real.width, ih=real.naturalHeight||real.height, sc=Math.min(I.s/iw,I.s/ih)*((real.gab||(imgDe(key)||{}).gab)?1.15:1); g.drawImage(real,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc) }
     else if(revela){ if(r.generico==='escudo') escudo(r.certa,0,-I.s*.4,I.s*.8); else avatar(r.certa,0,0,I.s*.8) }
     else generica(r.generico, r.certa, I.s);
     g.restore();
@@ -902,6 +1012,7 @@ function rodada(now){
   const P=L.prompt; P.lines.forEach((l,i)=>{ const a=clamp01((te-120-i*60)/300); g.globalAlpha=RM?1:a; txt(l,W/2,P.y+i*P.lh+(RM?0:(1-ease(a))*14),P.size,{w:700,align:'center'}) }); g.globalAlpha=1;
   // escalação em lista
   if(L.lista){
+    if(L.lista.jogoY) txt('Final: '+r.lista.jogo.replace(/\s-\s/,' × '),W/2,L.lista.jogoY,Math.round(L.lista.fs*.68),{w:600,align:'center',base:'middle',cor:C.sub});
     /* o "?" é desenhado por último: na revelação ele cresce até caber o nome inteiro, por cima dos vizinhos */
     [...L.lista.itens].sort((a,b)=>(a.i===r.lista.falta)-(b.i===r.lista.falta)).forEach(c=>{
       const p=RM?1:easeBack((te-220-c.i*45)/320); if(p<=0) return;
@@ -911,8 +1022,9 @@ function rodada(now){
       rr(-cw/2,-c.h/2,cw,c.h,c.h/2);
       if(falta){ g.fillStyle = revela ? (fb.k==='ok'?C.acerto:C.erro) : C.placar; g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke() }
       else { g.fillStyle='rgba(255,255,255,.12)'; g.fill(); g.lineWidth=1.5; g.strokeStyle='rgba(255,255,255,.35)'; g.stroke() }
-      const t = falta ? (revela ? nome : '?') : nome, fs=L.lista.fs;
-      txt(t,0,1,fs,{w:falta?800:700,align:'center',base:'middle',cor: falta&&revela&&fb.k==='ok' ? C.escuro : '#fff'});
+      const t = falta ? (revela ? nome : '?') : nome, fs=L.lista.fs, tw=L.lista.tagW, pos=(r.lista.posicoes||[])[c.i]||'';
+      const corTxt = falta&&revela&&fb.k==='ok' ? C.escuro : '#fff';
+      txt(t,0,1,fs,{w:falta?800:700,align:'center',base:'middle',cor:corTxt});
       g.restore();
     });
   }
@@ -1007,11 +1119,12 @@ function linhasRankingFinal(){
   return pos<6 ? out.slice(0,6) : [...out.slice(0,5), out[pos]];
 }
 /* endereço do jogo no fim do vídeo (é o próprio endereço em que o jogo está publicado) */
-const LINK_JOGO = (location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'');
+/* endereço provisório (fictício) até a definição do domínio */
+const LINK_JOGO = 'desafio.fpf.org.br';
 function finalQuadro(now){
   const t=(now-S.finalAt)/1000, top=S.camOk?Math.round(H*.5):170, bot=H-110;
   if(t>1.2){ g.globalAlpha=clamp01((t-1.2)/.5); rr(36,H-96,W-72,64,32); g.fillStyle=C.placar; g.fill();
-    txt('Jogue também:',W/2,H-76,20,{w:700,align:'center',base:'middle',cor:'#fff'});
+    txt('Desafie seus amigos em',W/2,H-76,20,{w:700,align:'center',base:'middle',cor:'#fff'});
     txt(LINK_JOGO,W/2,H-52,caber(LINK_JOGO,W-120,26,800),{w:800,align:'center',base:'middle',cor:'#fff'}); g.globalAlpha=1 }
   const p0=RM?1:easeBack(t/.5);
   g.save(); g.translate(W/2,top+50); g.scale(p0,p0); txt('FIM DE JOGO!',0,0,54,{w:900,align:'center',base:'middle'}); g.restore();
@@ -1042,7 +1155,7 @@ function confete(){ if(RM) return; const L=S.layout; const cy=L?L.y0+40:H/2; for
 function desenhar(now,dt){
   g.setTransform(ESC,0,0,ESC,0,0);
   fundo(now);
-  S.disp+=(S.pontos-S.disp)*Math.min(1,dt*7); if(Math.abs(S.pontos-S.disp)<.05) S.disp=S.pontos;
+  S.disp+=(S.pontos-S.disp)*Math.min(1,dt*7); if(Math.abs(S.pontos-S.disp)<.5) S.disp=S.pontos;
   hud(now);
   if(S.final) finalQuadro(now); else if(S.contagemAt) contagem(now); else rodada(now);
   if(S.pop){ const p=(now-S.pop.at)/1100; if(p<1){ const L=S.layout; const y=(L?L.y0:H/2)-30-ease(p)*90; g.globalAlpha=1-Math.max(0,(p-.6)/.4); txt(S.pop.t,W/2,y,78*(RM?1:(.8+easeBack(p*2.5)*.2)),{w:800,cor:C.placar,align:'center',base:'middle'}); g.globalAlpha=1 } else S.pop=null }
