@@ -8,12 +8,12 @@ De qual clube é este escudo?,,narracao/de-qual-clube-e-este-escudo.mp3,ok
 Quem falta no,,narracao/quem-falta-no.mp3,ok
 Quem falta na,,narracao/quem-falta-na.mp3,ok
 Fim de jogo!,,narracao/fim-de-jogo.mp3,ok
-Adivinhe pela carreira,,narracao/adivinhe-pela-carreira.mp3,faltando
-Jogou em todos,,narracao/jogou-em-todos.mp3,faltando
-Quem é o intruso?,,narracao/quem-e-o-intruso.mp3,faltando
-Adivinhe o escudo,,narracao/adivinhe-o-escudo.mp3,faltando
-Escalação campeã,,narracao/escalacao-campea.mp3,faltando
-Quiz do futebol paulista,,narracao/quiz-do-futebol-paulista.mp3,faltando
+Adivinhe pela carreira,,narracao/adivinhe-pela-carreira.mp3,ok
+Jogou em todos,,narracao/jogou-em-todos.mp3,ok
+Quem é o intruso?,,narracao/quem-e-o-intruso.mp3,ok
+Adivinhe o escudo,,narracao/adivinhe-o-escudo.mp3,ok
+Escalação campeã,,narracao/escalacao-campea.mp3,ok
+Quiz do futebol paulista,,narracao/quiz-do-futebol-paulista.mp3,ok
 Ademir da Guia,,narracao/ademir-da-guia.mp3,ok
 Palmeiras,,narracao/palmeiras.mp3,ok
 Bangu,,narracao/bangu.mp3,ok
@@ -37,16 +37,6 @@ Defensa y Justicia,,narracao/defensa-y-justicia.mp3,ok
 Independiente,,narracao/independiente.mp3,ok
 Libertad,,narracao/libertad.mp3,ok
 Botafogo,,narracao/botafogo.mp3,ok
-Allan,,narracao/allan.mp3,ok
-Corinthians,,narracao/corinthians.mp3,ok
-Internacional,,narracao/internacional.mp3,ok
-Sint-Truiden,,narracao/sint-truiden.mp3,ok
-Apollon Limassol,,narracao/apollon-limassol.mp3,ok
-Eintracht Frankfurt,,narracao/eintracht-frankfurt.mp3,ok
-Hertha Berlin,,narracao/hertha-berlin.mp3,ok
-Napoli,,narracao/napoli.mp3,ok
-Everton,,narracao/everton.mp3,ok
-Al-Wahda,,narracao/al-wahda.mp3,ok
 Aloísio Chulapa,,narracao/aloisio-chulapa.mp3,ok
 Guarani,,narracao/guarani.mp3,ok
 São Paulo,,narracao/sao-paulo.mp3,ok
@@ -69,6 +59,7 @@ Comercial-MS,,narracao/comercial-ms.mp3,ok
 Nova Conquista,,narracao/nova-conquista.mp3,ok
 Grêmio Maringá,,narracao/gremio-maringa.mp3,ok
 Amoroso,,narracao/amoroso.mp3,ok
+Corinthians,,narracao/corinthians.mp3,ok
 Tokyo Verdy,,narracao/tokyo-verdy.mp3,ok
 Udinese,,narracao/udinese.mp3,ok
 Borussia Dortmund,,narracao/borussia-dortmund.mp3,ok
@@ -76,6 +67,12 @@ Málaga,,narracao/malaga.mp3,ok
 Milan,,narracao/milan.mp3,ok
 Grêmio,,narracao/gremio.mp3,ok
 Aris,,narracao/aris.mp3,ok
+Andreas Pereira,,narracao/andreas-pereira.mp3,ok
+Manchester United,,narracao/manchester-united.mp3,ok
+Granada,,narracao/granada.mp3,ok
+Valencia,,narracao/valencia.mp3,ok
+Lazio,,narracao/lazio.mp3,ok
+Fulham,,narracao/fulham.mp3,ok
 André Carrillo,,narracao/andre-carrillo.mp3,ok
 Alianza Lima,,narracao/alianza-lima.mp3,ok
 Sporting,,narracao/sporting.mp3,ok
@@ -89,12 +86,6 @@ Red Bull Salzburg,,narracao/red-bull-salzburg.mp3,ok
 Bayer Leverkusen,,narracao/bayer-leverkusen.mp3,ok
 Mainz,,narracao/mainz.mp3,ok
 PSV,P S V,narracao/psv.mp3,ok
-Andreas Pereira,,narracao/andreas-pereira.mp3,ok
-Manchester United,,narracao/manchester-united.mp3,ok
-Granada,,narracao/granada.mp3,ok
-Valencia,,narracao/valencia.mp3,ok
-Lazio,,narracao/lazio.mp3,ok
-Fulham,,narracao/fulham.mp3,ok
 Antony,,narracao/antony.mp3,ok
 Ajax,,narracao/ajax.mp3,ok
 Real Betis,,narracao/real-betis.mp3,ok
@@ -120,13 +111,16 @@ Sevilla,,narracao/sevilla.mp3,ok
 Paraná,,narracao/parana.mp3,ok
 Cerezo Osaka,,narracao/cerezo-osaka.mp3,ok
 Pelotas,,narracao/pelotas.mp3,ok
+Ángel Romero,,narracao/angel-romero.mp3,ok
+Cerro Porteño,,narracao/cerro-porteno.mp3,ok
+Cruz Azul,,narracao/cruz-azul.mp3,ok
+Boca Juniors,,narracao/boca-juniors.mp3,ok
 Basílio,,narracao/basilio.mp3,ok
 Portuguesa,,narracao/portuguesa.mp3,ok
 Juventus-SP,Juventus da Mooca,narracao/juventus-sp.mp3,ok
 Belletti,,narracao/belletti.mp3,ok
 Villarreal,,narracao/villarreal.mp3,ok
 Chelsea,,narracao/chelsea.mp3,ok
-Bellini,,narracao/bellini.mp3,ok
 Biro-Biro,,narracao/biro-biro.mp3,ok
 Paulista,,narracao/paulista.mp3,ok
 Sport,,narracao/sport.mp3,ok
@@ -147,12 +141,10 @@ Cafu,,narracao/cafu.mp3,ok
 Real Zaragoza,,narracao/real-zaragoza.mp3,ok
 Juventude,,narracao/juventude.mp3,ok
 Roma,,narracao/roma.mp3,ok
-Canhoteiro,,narracao/canhoteiro.mp3,ok
-Taubaté,,narracao/taubate.mp3,ok
-Paysandu,,narracao/paysandu.mp3,ok
 Careca,,narracao/careca.mp3,ok
 Campinas,,narracao/campinas.mp3,ok
 São José,,narracao/sao-jose.mp3,ok
+Napoli,,narracao/napoli.mp3,ok
 Kashiwa Reysol,,narracao/kashiwa-reysol.mp3,ok
 Carlos Alberto Torres,,narracao/carlos-alberto-torres.mp3,ok
 New York Cosmos,,narracao/new-york-cosmos.mp3,ok
@@ -163,6 +155,7 @@ Liefering,,narracao/liefering.mp3,ok
 Philadelphia Union,,narracao/philadelphia-union.mp3,ok
 New York Red Bulls,,narracao/new-york-red-bulls.mp3,ok
 Carlos Miguel,,narracao/carlos-miguel.mp3,ok
+Internacional,,narracao/internacional.mp3,ok
 Santa Cruz,,narracao/santa-cruz.mp3,ok
 Boa Esporte,,narracao/boa-esporte.mp3,ok
 Nottingham Forest,,narracao/nottingham-forest.mp3,ok
@@ -174,7 +167,6 @@ Monterrey,,narracao/monterrey.mp3,ok
 Puebla,,narracao/puebla.mp3,ok
 Peñarol,,narracao/penarol.mp3,ok
 Carlos Tévez,,narracao/carlos-tevez.mp3,ok
-Boca Juniors,,narracao/boca-juniors.mp3,ok
 West Ham,,narracao/west-ham.mp3,ok
 Manchester City,,narracao/manchester-city.mp3,ok
 Shanghai Shenhua,,narracao/shanghai-shenhua.mp3,ok
@@ -185,12 +177,11 @@ LDU Quito,,narracao/ldu-quito.mp3,ok
 Casemiro,,narracao/casemiro.mp3,ok
 Real Madrid,,narracao/real-madrid.mp3,ok
 Inter Miami,,narracao/inter-miami.mp3,ok
-Cássio,,narracao/cassio.mp3,ok
-Sparta Rotterdam,,narracao/sparta-rotterdam.mp3,ok
 Cauly,,narracao/cauly.mp3,ok
 MSV Duisburg,,narracao/msv-duisburg.mp3,ok
 Paderborn,,narracao/paderborn.mp3,ok
-César Maluco,,narracao/cesar-maluco.mp3,ok
+Cássio,,narracao/cassio.mp3,ok
+Sparta Rotterdam,,narracao/sparta-rotterdam.mp3,ok
 César Sampaio,,narracao/cesar-sampaio.mp3,ok
 Yokohama Flügels,,narracao/yokohama-flugels.mp3,ok
 Deportivo La Coruña,,narracao/deportivo-la-coruna.mp3,ok
@@ -206,12 +197,14 @@ Sivasspor,,narracao/sivasspor.mp3,ok
 Clebão,,narracao/clebao.mp3,ok
 Yverdon-Sport,,narracao/yverdon-sport.mp3,ok
 Damián Bobadilla,,narracao/damian-bobadilla.mp3,ok
-Cerro Porteño,,narracao/cerro-porteno.mp3,ok
 Danilo,,narracao/danilo.mp3,ok
 Goianésia,,narracao/goianesia.mp3,ok
 Kashima Antlers,,narracao/kashima-antlers.mp3,ok
 Vila Nova,,narracao/vila-nova.mp3,ok
 Danilo Luiz,,narracao/danilo-luiz.mp3,ok
+David Braz,,narracao/david-braz.mp3,ok
+Mirassol,,narracao/mirassol.mp3,ok
+Panathinaikos,,narracao/panathinaikos.mp3,ok
 Deco,,narracao/deco.mp3,ok
 Nacional-SP,Nacional,narracao/nacional-sp.mp3,ok
 Alverca,,narracao/alverca.mp3,ok
@@ -245,8 +238,6 @@ Ulsan,,narracao/ulsan.mp3,ok
 Oita Trinita,,narracao/oita-trinita.mp3,ok
 Al-Ain,,narracao/al-ain.mp3,ok
 Barra da Tijuca,,narracao/barra-da-tijuca.mp3,ok
-Domingos,,narracao/domingos.mp3,ok
-Domingos da Guia,,narracao/domingos-da-guia.mp3,ok
 Domingos Duarte,,narracao/domingos-duarte.mp3,ok
 Estoril,,narracao/estoril.mp3,ok
 Belenenses,,narracao/belenenses.mp3,ok
@@ -265,7 +256,6 @@ Confiança,,narracao/confianca.mp3,ok
 Unibol,,narracao/unibol.mp3,ok
 Botafogo-PB,,narracao/botafogo-pb.mp3,ok
 Brasil de Pelotas,,narracao/brasil-de-pelotas.mp3,ok
-Éder Militão,,narracao/eder-militao.mp3,ok
 Edílson,,narracao/edilson.mp3,ok
 Tanabi,,narracao/tanabi.mp3,ok
 São Caetano,,narracao/sao-caetano.mp3,ok
@@ -292,18 +282,14 @@ Kawasaki Frontale,,narracao/kawasaki-frontale.mp3,ok
 Al-Sadd,,narracao/al-sadd.mp3,ok
 Rennes,,narracao/rennes.mp3,ok
 Emiliano Martínez,,narracao/emiliano-martinez.mp3,ok
-Arsenal,,narracao/arsenal.mp3,ok
-Oxford United,,narracao/oxford-united.mp3,ok
-Sheffield Wednesday,,narracao/sheffield-wednesday.mp3,ok
-Rotherham United,,narracao/rotherham-united.mp3,ok
-Wolverhampton,,narracao/wolverhampton.mp3,ok
-Reading,,narracao/reading.mp3,ok
-Aston Villa,,narracao/aston-villa.mp3,ok
+Midtjylland,,narracao/midtjylland.mp3,faltando
+Endrick,,narracao/endrick.mp3,ok
 Evair,,narracao/evair.mp3,ok
 Atalanta,,narracao/atalanta.mp3,ok
 Everton Cebolinha,,narracao/everton-cebolinha.mp3,ok
 Everton Ribeiro,,narracao/everton-ribeiro.mp3,ok
-Al-Ahli Dubai,,narracao/al-ahli-dubai.mp3,faltando
+Al-Ahli Dubai,,narracao/al-ahli-dubai.mp3,ok
+Éder Militão,,narracao/eder-militao.mp3,ok
 Fabão,,narracao/fabao.mp3,ok
 Lavras,,narracao/lavras.mp3,ok
 Henan Jianye,,narracao/henan-jianye.mp3,ok
@@ -313,10 +299,6 @@ Cerro Porteño PF,,narracao/cerro-porteno-pf.mp3,ok
 Rubio Ñu,,narracao/rubio-nu.mp3,ok
 Nacional (PAR),,narracao/nacional-par.mp3,ok
 Dynamo Moscou,,narracao/dynamo-moscou.mp3,ok
-Fábio Costa,,narracao/fabio-costa.mp3,ok
-Fábio Santos,,narracao/fabio-santos.mp3,ok
-Monaco,,narracao/monaco.mp3,ok
-Cruz Azul,,narracao/cruz-azul.mp3,ok
 Fagner,,narracao/fagner.mp3,ok
 Falcão,,narracao/falcao.mp3,ok
 Faustino Asprilla,,narracao/faustino-asprilla.mp3,ok
@@ -327,6 +309,9 @@ Atlante,,narracao/atlante.mp3,ok
 Universidad de Chile,,narracao/universidad-de-chile.mp3,ok
 Cortuluá,,narracao/cortulua.mp3,ok
 Estudiantes,,narracao/estudiantes.mp3,ok
+Fábio Costa,,narracao/fabio-costa.mp3,ok
+Fábio Santos,,narracao/fabio-santos.mp3,ok
+Monaco,,narracao/monaco.mp3,ok
 Felipe Anderson,,narracao/felipe-anderson.mp3,ok
 Felipe Melo,,narracao/felipe-melo.mp3,ok
 Mallorca,,narracao/mallorca.mp3,ok
@@ -343,10 +328,10 @@ Aimoré,,narracao/aimore.mp3,ok
 Flaco López,,narracao/flaco-lopez.mp3,ok
 Lanús,,narracao/lanus.mp3,ok
 Colegiales,,narracao/colegiales.mp3,ok
-França,,narracao/franca.mp3,ok
-XV de Jaú,,narracao/xv-de-jau.mp3,ok
 Francisco Arce,,narracao/francisco-arce.mp3,ok
 Gamba Osaka,,narracao/gamba-osaka.mp3,ok
+França,,narracao/franca.mp3,ok
+XV de Jaú,,narracao/xv-de-jau.mp3,ok
 Freddy Rincón,,narracao/freddy-rincon.mp3,ok
 Atlético Buenaventura,,narracao/atletico-buenaventura.mp3,ok
 Deportes Tolima,,narracao/deportes-tolima.mp3,ok
@@ -354,18 +339,26 @@ Independiente Santa Fe,,narracao/independiente-santa-fe.mp3,ok
 América de Cali,,narracao/america-de-cali.mp3,ok
 Gabriel Barbosa,,narracao/gabriel-barbosa.mp3,ok
 Gabriel Jesus,,narracao/gabriel-jesus.mp3,ok
+Arsenal,,narracao/arsenal.mp3,ok
 Gabriel Martinelli,,narracao/gabriel-martinelli.mp3,ok
 Ituano,,narracao/ituano.mp3,ok
 Gabriel Menino,,narracao/gabriel-menino.mp3,ok
 Gabriel Paulista,,narracao/gabriel-paulista.mp3,ok
+Gabriel Sara,,narracao/gabriel-sara.mp3,ok
+Norwich City,,narracao/norwich-city.mp3,faltando
 Galeano,,narracao/galeano.mp3,ok
 Sertãozinho,,narracao/sertaozinho.mp3,ok
 Fortaleza,,narracao/fortaleza.mp3,ok
 Gamarra,,narracao/gamarra.mp3,ok
 AEK Atenas,,narracao/aek-atenas.mp3,ok
 Olimpia,,narracao/olimpia.mp3,ok
+Ganso,,narracao/ganso.mp3,ok
+Amiens,,narracao/amiens.mp3,ok
 Gérson,,narracao/gerson.mp3,ok
-Gil Baloi,,narracao/gil-baloi.mp3,faltando
+Gil,,narracao/gil.mp3,ok
+Gimnàstic,,narracao/gimnastic.mp3,ok
+ABC,,narracao/abc.mp3,ok
+Gil Baloi,,narracao/gil-baloi.mp3,ok
 Americano,,narracao/americano.mp3,ok
 Jaguaré,,narracao/jaguare.mp3,ok
 Atlético Goianiense,,narracao/atletico-goianiense.mp3,ok
@@ -373,20 +366,20 @@ Valenciennes,,narracao/valenciennes.mp3,ok
 Shandong Luneng,,narracao/shandong-luneng.mp3,ok
 Gilmar,,narracao/gilmar.mp3,ok
 Jabaquara,,narracao/jabaquara.mp3,ok
-Gil,,narracao/gil.mp3,ok
-Gimnàstic,,narracao/gimnastic.mp3,ok
-ABC,,narracao/abc.mp3,ok
 Giovanni,,narracao/giovanni.mp3,ok
 Sãocarlense,,narracao/saocarlense.mp3,ok
 Tuna Luso,,narracao/tuna-luso.mp3,ok
+Paysandu,,narracao/paysandu.mp3,ok
 Ethnikos Piraeus,,narracao/ethnikos-piraeus.mp3,ok
 Grafite,,narracao/grafite.mp3,ok
 Matonense,,narracao/matonense.mp3,ok
 Ferroviária,,narracao/ferroviaria.mp3,ok
 Le Mans,,narracao/le-mans.mp3,ok
+Guilherme Arana,,narracao/guilherme-arana.mp3,ok
 Gustavo Gómez,,narracao/gustavo-gomez.mp3,ok
 Gustavo Henrique,,narracao/gustavo-henrique.mp3,ok
 Real Valladolid,,narracao/real-valladolid.mp3,ok
+Gustavo Scarpa,,narracao/gustavo-scarpa.mp3,ok
 Hernanes,,narracao/hernanes.mp3,ok
 Santo André,,narracao/santo-andre.mp3,ok
 Hebei China Fortune,,narracao/hebei-china-fortune.mp3,ok
@@ -408,17 +401,12 @@ Derby County,,narracao/derby-county.mp3,ok
 FC Seoul,,narracao/fc-seoul.mp3,ok
 Jhon Arias,,narracao/jhon-arias.mp3,ok
 Patriotas,,narracao/patriotas.mp3,ok
-Jô,,narracao/jo.mp3,ok
-CSKA Moscou,CSKA de Moscou,narracao/cska-moscou.mp3,ok
-Al-Shabab Dubai,,narracao/al-shabab-dubai.mp3,faltando
-Jiangsu Suning,,narracao/jiangsu-suning.mp3,ok
-Al-Jabalain,,narracao/al-jabalain.mp3,ok
-Amazonas,,narracao/amazonas.mp3,ok
+Wolverhampton,,narracao/wolverhampton.mp3,ok
+Joaquín Piquerez,,narracao/joaquin-piquerez.mp3,ok
 João Paulo,,narracao/joao-paulo.mp3,ok
 João Schmidt,,narracao/joao-schmidt.mp3,ok
 Vitória de Setúbal,,narracao/vitoria-de-setubal.mp3,ok
 Rio Ave,,narracao/rio-ave.mp3,ok
-Joaquín Piquerez,,narracao/joaquin-piquerez.mp3,ok
 Jonathan Calleri,,narracao/jonathan-calleri.mp3,ok
 All Boys,,narracao/all-boys.mp3,ok
 Las Palmas,,narracao/las-palmas.mp3,ok
@@ -426,49 +414,54 @@ Alavés,,narracao/alaves.mp3,ok
 Espanyol,,narracao/espanyol.mp3,ok
 Osasuna,,narracao/osasuna.mp3,ok
 Josué,,narracao/josue.mp3,ok
+Jô,,narracao/jo.mp3,ok
+CSKA Moscou,CSKA de Moscou,narracao/cska-moscou.mp3,ok
+Everton,,narracao/everton.mp3,ok
+Al-Shabab Dubai,,narracao/al-shabab-dubai.mp3,ok
+Jiangsu Suning,,narracao/jiangsu-suning.mp3,ok
+Al-Jabalain,,narracao/al-jabalain.mp3,ok
+Amazonas,,narracao/amazonas.mp3,ok
 Júlio Baptista,,narracao/julio-baptista.mp3,ok
 Orlando City,,narracao/orlando-city.mp3,ok
 CFR Cluj,,narracao/cfr-cluj.mp3,ok
-Juninho Fonseca,,narracao/juninho-fonseca.mp3,ok
-XV de Piracicaba,,narracao/xv-de-piracicaba.mp3,ok
 Kaká,,narracao/kaka.mp3,ok
 Leivinha,,narracao/leivinha.mp3,ok
-Léo,,narracao/leo.mp3,ok
 Leonardo,,narracao/leonardo.mp3,ok
-Leônidas da Silva,,narracao/leonidas-da-silva.mp3,ok
-Bonsucesso,,narracao/bonsucesso.mp3,ok
+Léo,,narracao/leo.mp3,ok
 Liedson,,narracao/liedson.mp3,ok
 Poções,,narracao/pocoes.mp3,ok
 Prudentópolis,,narracao/prudentopolis.mp3,ok
 Inter de Santa Maria,,narracao/inter-de-santa-maria.mp3,ok
-Liminha,,narracao/liminha.mp3,ok
-Ypiranga-SP,,narracao/ypiranga-sp.mp3,ok
 Luan Peres,,narracao/luan-peres.mp3,ok
 Brugge,,narracao/brugge.mp3,ok
 Olympique de Marseille,,narracao/olympique-de-marseille.mp3,ok
 Lucas Evangelista,,narracao/lucas-evangelista.mp3,ok
-Panathinaikos,,narracao/panathinaikos.mp3,ok
 Nantes,,narracao/nantes.mp3,ok
 Vitória de Guimarães,,narracao/vitoria-de-guimaraes.mp3,ok
+Lucas Lima,,narracao/lucas-lima.mp3,ok
 Lucas Moura,,narracao/lucas-moura.mp3,ok
 Tottenham,,narracao/tottenham.mp3,ok
 Lucas Veríssimo,,narracao/lucas-verissimo.mp3,ok
 Luciano,,narracao/luciano.mp3,ok
 Avaí,,narracao/avai.mp3,ok
 Leganés,,narracao/leganes.mp3,ok
-Lúcio,,narracao/lucio.mp3,ok
-Bayern de Munique,,narracao/bayern-de-munique.mp3,ok
-FC Goa,,narracao/fc-goa.mp3,ok
+Luisão,,narracao/luisao.mp3,ok
+Luiz Adriano,,narracao/luiz-adriano.mp3,ok
+Spartak Moscou,,narracao/spartak-moscou.mp3,faltando
+Antalyaspor,,narracao/antalyaspor.mp3,faltando
+Luizão,,narracao/luizao.mp3,ok
+Guaratinguetá,,narracao/guaratingueta.mp3,ok
+Rio Branco-SP,Rio Branco de Americana,narracao/rio-branco-sp.mp3,ok
+Hertha Berlin,,narracao/hertha-berlin.mp3,ok
 Luís Fabiano,,narracao/luis-fabiano.mp3,ok
 Tianjin Quanjian,,narracao/tianjin-quanjian.mp3,ok
 Luís Pereira,,narracao/luis-pereira.mp3,ok
 São Bento,,narracao/sao-bento.mp3,ok
 São Bernardo,,narracao/sao-bernardo.mp3,ok
 Central,,narracao/central.mp3,ok
-Luisão,,narracao/luisao.mp3,ok
-Luizão,,narracao/luizao.mp3,ok
-Guaratinguetá,,narracao/guaratingueta.mp3,ok
-Rio Branco-SP,Rio Branco de Americana,narracao/rio-branco-sp.mp3,ok
+Lúcio,,narracao/lucio.mp3,ok
+Bayern de Munique,,narracao/bayern-de-munique.mp3,ok
+FC Goa,,narracao/fc-goa.mp3,ok
 Marcelinho Carioca,,narracao/marcelinho-carioca.mp3,ok
 Ajaccio,,narracao/ajaccio.mp3,ok
 Marcos,,narracao/marcos.mp3,ok
@@ -483,29 +476,21 @@ Marinho,,narracao/marinho.mp3,ok
 Caxias,,narracao/caxias.mp3,ok
 Náutico,,narracao/nautico.mp3,ok
 Changchun Yatai,,narracao/changchun-yatai.mp3,ok
-Mário Fernandes,,narracao/mario-fernandes.mp3,ok
 Marlon Freitas,,narracao/marlon-freitas.mp3,ok
 STK Samorín,,narracao/stk-samorin.mp3,ok
 Marquinhos,,narracao/marquinhos.mp3,ok
 Matheus Bidu,,narracao/matheus-bidu.mp3,ok
-Matheus Pereira,,narracao/matheus-pereira.mp3,ok
-Empoli,,narracao/empoli.mp3,ok
-Dijon,,narracao/dijon.mp3,ok
-Eibar,,narracao/eibar.mp3,ok
 Matheuzinho,,narracao/matheuzinho.mp3,ok
 Matías Viña,,narracao/matias-vina.mp3,ok
 Bournemouth,,narracao/bournemouth.mp3,ok
 Sassuolo,,narracao/sassuolo.mp3,ok
-Mauro Ramos,,narracao/mauro-ramos.mp3,ok
-Sanjoanense,,narracao/sanjoanense.mp3,ok
-Toluca,,narracao/toluca.mp3,ok
 Mauro Silva,,narracao/mauro-silva.mp3,ok
 Mazinho,,narracao/mazinho.mp3,ok
 Lecce,,narracao/lecce.mp3,ok
 Celta de Vigo,,narracao/celta-de-vigo.mp3,ok
 Elche,,narracao/elche.mp3,ok
+Mário Fernandes,,narracao/mario-fernandes.mp3,ok
 Memphis Depay,,narracao/memphis-depay.mp3,ok
-Mengálvio,,narracao/mengalvio.mp3,ok
 Michel Bastos,,narracao/michel-bastos.mp3,ok
 Feyenoord,,narracao/feyenoord.mp3,ok
 Excelsior,,narracao/excelsior.mp3,ok
@@ -520,13 +505,13 @@ Mineiro,,narracao/mineiro.mp3,ok
 TuS Koblenz,,narracao/tus-koblenz.mp3,ok
 Miranda,,narracao/miranda.mp3,ok
 Sochaux,,narracao/sochaux.mp3,ok
+Murilo,,narracao/murilo.mp3,ok
+Lokomotiv Moscou,,narracao/lokomotiv-moscou.mp3,ok
 Müller,,narracao/muller.mp3,ok
 Fernandópolis,,narracao/fernandopolis.mp3,ok
 Perugia,,narracao/perugia.mp3,ok
 Tupi,,narracao/tupi.mp3,ok
 Ipatinga,,narracao/ipatinga.mp3,ok
-Murilo,,narracao/murilo.mp3,ok
-Lokomotiv Moscou,,narracao/lokomotiv-moscou.mp3,ok
 Neto,,narracao/neto.mp3,ok
 Araçatuba,,narracao/aracatuba.mp3,ok
 Millonarios,,narracao/millonarios.mp3,ok
@@ -547,12 +532,10 @@ Vilnius,,narracao/vilnius.mp3,ok
 ŁKS Łódź,,narracao/ks-odz.mp3,ok
 Guangzhou Evergrande,,narracao/guangzhou-evergrande.mp3,ok
 Al-Ahli,,narracao/al-ahli.mp3,ok
-Paulo Henrique Ganso,,narracao/paulo-henrique-ganso.mp3,ok
-Amiens,,narracao/amiens.mp3,ok
 Paulo Nunes,,narracao/paulo-nunes.mp3,ok
-Pedro Rocha,,narracao/pedro-rocha.mp3,ok
 Pelé,,narracao/pele.mp3,ok
 Philippe Coutinho,,narracao/philippe-coutinho.mp3,ok
+Aston Villa,,narracao/aston-villa.mp3,ok
 Pitta,,narracao/pitta.mp3,ok
 Alvarenga,,narracao/alvarenga.mp3,ok
 Deportivo Santaní,,narracao/deportivo-santani.mp3,ok
@@ -562,6 +545,7 @@ Cuiabá,,narracao/cuiaba.mp3,ok
 Rafael,,narracao/rafael.mp3,ok
 Rafael Cabral,,narracao/rafael-cabral.mp3,ok
 Sampdoria,,narracao/sampdoria.mp3,ok
+Reading,,narracao/reading.mp3,ok
 Rafael Tolói,,narracao/rafael-toloi.mp3,ok
 Raí,,narracao/rai.mp3,ok
 Ralf,,narracao/ralf.mp3,ok
@@ -572,6 +556,7 @@ Beijing Guoan,,narracao/beijing-guoan.mp3,ok
 Ramires,,narracao/ramires.mp3,ok
 Joinville,,narracao/joinville.mp3,ok
 Raniele,,narracao/raniele.mp3,ok
+Taubaté,,narracao/taubate.mp3,ok
 Penapolense,,narracao/penapolense.mp3,ok
 Jacuipense,,narracao/jacuipense.mp3,ok
 Raphael Veiga,,narracao/raphael-veiga.mp3,ok
@@ -603,6 +588,9 @@ Cerro,,narracao/cerro.mp3,ok
 Rodrigo Garro,,narracao/rodrigo-garro.mp3,ok
 Instituto,,narracao/instituto.mp3,ok
 Talleres,,narracao/talleres.mp3,ok
+Rodriguinho,,narracao/rodriguinho.mp3,ok
+Al-Sharjah,,narracao/al-sharjah.mp3,faltando
+Pyramids,,narracao/pyramids.mp3,faltando
 Rodrygo,,narracao/rodrygo.mp3,ok
 Rogério Ceni,,narracao/rogerio-ceni.mp3,ok
 Sinop,,narracao/sinop.mp3,ok
@@ -626,16 +614,22 @@ Itapirense,,narracao/itapirense.mp3,ok
 Central Español,,narracao/central-espanol.mp3,ok
 Cesena,,narracao/cesena.mp3,ok
 Kyoto Purple Sanga,,narracao/kyoto-purple-sanga.mp3,ok
-Sócrates,,narracao/socrates.mp3,ok
-Garforth Town,,narracao/garforth-town.mp3,ok
 Souza,,narracao/souza.mp3,ok
 CSA,,narracao/csa.mp3,ok
 Botafogo-BA,,narracao/botafogo-ba.mp3,ok
 Libertadora,,narracao/libertadora.mp3,ok
 Krylia Sovetov,,narracao/krylia-sovetov.mp3,ok
 Passo Fundo,,narracao/passo-fundo.mp3,ok
+Sócrates,,narracao/socrates.mp3,ok
+Garforth Town,,narracao/garforth-town.mp3,ok
+Thiago Maia,,narracao/thiago-maia.mp3,ok
 Thiago Motta,,narracao/thiago-motta.mp3,ok
 Genoa,,narracao/genoa.mp3,ok
+Tiago Volpi,,narracao/tiago-volpi.mp3,ok
+São José-RS,,narracao/sao-jose-rs.mp3,faltando
+Luverdense,,narracao/luverdense.mp3,faltando
+Querétaro,,narracao/queretaro.mp3,faltando
+Toluca,,narracao/toluca.mp3,ok
 Tomás Rincón,,narracao/tomas-rincon.mp3,ok
 Deportivo Táchira,,narracao/deportivo-tachira.mp3,ok
 Tupãzinho,,narracao/tupazinho.mp3,ok
@@ -645,12 +639,10 @@ Colo-Colo,,narracao/colo-colo.mp3,ok
 Universidad de Concepción,,narracao/universidad-de-concepcion.mp3,ok
 Rayo Vallecano,,narracao/rayo-vallecano.mp3,ok
 Servette,,narracao/servette.mp3,ok
+Al-Wahda,,narracao/al-wahda.mp3,ok
 Necaxa,,narracao/necaxa.mp3,ok
 Vampeta,,narracao/vampeta.mp3,ok
 VVV-Venlo,,narracao/vvv-venlo.mp3,ok
-Víctor Aristizábal,,narracao/victor-aristizabal.mp3,ok
-Blackburn Rovers,,narracao/blackburn-rovers.mp3,ok
-Deportivo Cali,,narracao/deportivo-cali.mp3,ok
 Victor Ferraz,,narracao/victor-ferraz.mp3,ok
 Águia de Marabá,,narracao/aguia-de-maraba.mp3,ok
 Chapecoense,,narracao/chapecoense.mp3,ok
@@ -660,6 +652,9 @@ Uberlândia,,narracao/uberlandia.mp3,ok
 Duque de Caxias,,narracao/duque-de-caxias.mp3,ok
 Resende,,narracao/resende.mp3,ok
 Vitor Roque,,narracao/vitor-roque.mp3,ok
+Víctor Aristizábal,,narracao/victor-aristizabal.mp3,ok
+Blackburn Rovers,,narracao/blackburn-rovers.mp3,ok
+Deportivo Cali,,narracao/deportivo-cali.mp3,ok
 Wendell,,narracao/wendell.mp3,ok
 Iraty,,narracao/iraty.mp3,ok
 Weverton,,narracao/weverton.mp3,ok
@@ -682,6 +677,7 @@ Yerry Mina,,narracao/yerry-mina.mp3,ok
 Deportivo Pasto,,narracao/deportivo-pasto.mp3,ok
 Cagliari,,narracao/cagliari.mp3,ok
 Yuri Alberto,,narracao/yuri-alberto.mp3,ok
+Zetti,,narracao/zetti.mp3,ok
 Zé Carlos,,narracao/ze-carlos.mp3,ok
 Zé Elias,,narracao/ze-elias.mp3,ok
 Bologna,,narracao/bologna.mp3,ok
@@ -692,7 +688,6 @@ Zé Roberto,,narracao/ze-roberto.mp3,ok
 Al-Gharafa,,narracao/al-gharafa.mp3,ok
 Zé Sérgio,,narracao/ze-sergio.mp3,ok
 Hitachi,,narracao/hitachi.mp3,ok
-Zetti,,narracao/zetti.mp3,ok
 Zinho,,narracao/zinho.mp3,ok
 Miami FC,,narracao/miami-fc.mp3,ok
 ECUS,E C U S,narracao/ecus.mp3,ok
@@ -708,6 +703,7 @@ Audax,,narracao/audax.mp3,ok
 Assisense,,narracao/assisense.mp3,ok
 Água Santa,,narracao/agua-santa.mp3,ok
 Flamengo-SP,Flamengo de Guarulhos,narracao/flamengo-sp.mp3,ok
+XV de Piracicaba,,narracao/xv-de-piracicaba.mp3,ok
 Votuporanguense,,narracao/votuporanguense.mp3,ok
 Votoraty,,narracao/votoraty.mp3,ok
 Vocem,,narracao/vocem.mp3,ok
@@ -726,7 +722,6 @@ Paulínia,,narracao/paulinia.mp3,ok
 Paulinense,,narracao/paulinense.mp3,ok
 Osasco Sporting,,narracao/osasco-sporting.mp3,ok
 Monte Azul,,narracao/monte-azul.mp3,ok
-Mirassol,,narracao/mirassol.mp3,ok
 Mauaense,,narracao/mauaense.mp3,ok
 Mauá,,narracao/maua.mp3,ok
 Manthiqueira,,narracao/manthiqueira.mp3,ok
@@ -747,22 +742,29 @@ Operário,,narracao/operario.mp3,ok
 Retrô,,narracao/retro.mp3,ok
 Volta Redonda,,narracao/volta-redonda.mp3,ok
 Al-Shabab,,narracao/al-shabab.mp3,ok
+Apollon Limassol,,narracao/apollon-limassol.mp3,ok
+Dijon,,narracao/dijon.mp3,ok
+Eibar,,narracao/eibar.mp3,ok
+Eintracht Frankfurt,,narracao/eintracht-frankfurt.mp3,ok
+Empoli,,narracao/empoli.mp3,ok
+Oxford United,,narracao/oxford-united.mp3,ok
+Rotherham United,,narracao/rotherham-united.mp3,ok
+Sheffield Wednesday,,narracao/sheffield-wednesday.mp3,ok
+Sint-Truiden,,narracao/sint-truiden.mp3,ok
 campeão de 2026,,narracao/campeao-de-2026.mp3,ok
 Khellven,,narracao/khellven.mp3,ok
 Mauricio,,narracao/mauricio.mp3,ok
-José Manuel López,,narracao/jose-manuel-lopez.mp3,ok
+Allan,,narracao/allan.mp3,ok
 Ramón Sosa,,narracao/ramon-sosa.mp3,ok
 campeão de 2025,,narracao/campeao-de-2025.mp3,ok
-Fabrizio Angileri,,narracao/fabrizio-angileri.mp3,ok
 Félix Torres,,narracao/felix-torres.mp3,ok
+Fabrizio Angileri,,narracao/fabrizio-angileri.mp3,ok
 José Martínez,,narracao/jose-martinez.mp3,ok
 Ryan,,narracao/ryan.mp3,ok
-Ángel Romero,,narracao/angel-romero.mp3,ok
 campeão de 2024,,narracao/campeao-de-2024.mp3,ok
 Lázaro,,narracao/lazaro.mp3,ok
 Aníbal Moreno,,narracao/anibal-moreno.mp3,ok
 Mayke,,narracao/mayke.mp3,ok
-Endrick,,narracao/endrick.mp3,ok
 Richard Ríos,,narracao/richard-rios.mp3,ok
 Luís Guilherme,,narracao/luis-guilherme.mp3,ok
 Luan,,narracao/luan.mp3,ok
@@ -773,15 +775,12 @@ Fabinho,,narracao/fabinho.mp3,ok
 Jhon Jhon,,narracao/jhon-jhon.mp3,ok
 Breno Lopes,,narracao/breno-lopes.mp3,ok
 campeão de 2022,,narracao/campeao-de-2022.mp3,ok
-Gustavo Scarpa,,narracao/gustavo-scarpa.mp3,ok
 Gabriel Veron,,narracao/gabriel-veron.mp3,ok
 Jorge,,narracao/jorge.mp3,ok
 Wesley,,narracao/wesley.mp3,ok
 campeão de 2021,,narracao/campeao-de-2021.mp3,ok
-Tiago Volpi,,narracao/tiago-volpi.mp3,ok
-Reinaldo,,narracao/reinaldo.mp3,ok
-Gabriel Sara,,narracao/gabriel-sara.mp3,ok
 Liziero,,narracao/liziero.mp3,ok
+Reinaldo,,narracao/reinaldo.mp3,ok
 Pablo,,narracao/pablo.mp3,ok
 Igor Gomes,,narracao/igor-gomes.mp3,ok
 Rodrigo Nestor,,narracao/rodrigo-nestor.mp3,ok
@@ -789,149 +788,141 @@ Joao Rojas,,narracao/joao-rojas.mp3,ok
 William,,narracao/william.mp3,ok
 campeão de 2020,,narracao/campeao-de-2020.mp3,ok
 Patrick de Paula,,narracao/patrick-de-paula.mp3,ok
-Luiz Adriano,,narracao/luiz-adriano.mp3,ok
 Bruno Henrique,,narracao/bruno-henrique.mp3,ok
-Lucas Lima,,narracao/lucas-lima.mp3,ok
-campeão de 2019,,narracao/campeao-de-2019.mp3,faltando
-Danilo Avelar,,narracao/danilo-avelar.mp3,faltando
-Henrique,,narracao/henrique.mp3,faltando
-Manoel,,narracao/manoel.mp3,faltando
-Ramiro,,narracao/ramiro.mp3,faltando
-Júnior Sornoza,,narracao/junior-sornoza.mp3,faltando
-Clayson,,narracao/clayson.mp3,faltando
-Gustavo,,narracao/gustavo.mp3,faltando
-Pedrinho,,narracao/pedrinho.mp3,faltando
-Vágner Love,,narracao/vagner-love.mp3,faltando
-Mauro Boselli,,narracao/mauro-boselli.mp3,faltando
-Pedro Henrique,,narracao/pedro-henrique.mp3,faltando
-campeão de 2018,,narracao/campeao-de-2018.mp3,faltando
-Sidcley,,narracao/sidcley.mp3,faltando
-Maycon,,narracao/maycon.mp3,faltando
-Mateus Vital,,narracao/mateus-vital.mp3,faltando
-Jádson,,narracao/jadson.mp3,faltando
-Rodriguinho,,narracao/rodriguinho.mp3,faltando
-Emerson,,narracao/emerson.mp3,faltando
-Lucca,,narracao/lucca.mp3,faltando
-campeão de 2017,,narracao/campeao-de-2017.mp3,faltando
-Guilherme Arana,,narracao/guilherme-arana.mp3,faltando
-Paulo Roberto,,narracao/paulo-roberto.mp3,faltando
-Camacho,,narracao/camacho.mp3,faltando
-Clayton,,narracao/clayton.mp3,faltando
-Léo Jabá,,narracao/leo-jaba.mp3,faltando
-campeão de 2016,,narracao/campeao-de-2016.mp3,faltando
-Vanderlei,,narracao/vanderlei.mp3,faltando
-Zeca,,narracao/zeca.mp3,faltando
-David Braz,,narracao/david-braz.mp3,faltando
-Thiago Maia,,narracao/thiago-maia.mp3,faltando
-Renato,,narracao/renato.mp3,faltando
-Vitor Bueno,,narracao/vitor-bueno.mp3,faltando
-Ronaldo Mendes,,narracao/ronaldo-mendes.mp3,faltando
-Joel Tagueu,,narracao/joel-tagueu.mp3,faltando
-campeão de 2015,,narracao/campeao-de-2015.mp3,faltando
-Vladimir,,narracao/vladimir.mp3,faltando
-Chiquinho,,narracao/chiquinho.mp3,faltando
-Werley,,narracao/werley.mp3,faltando
-Edwin Valencia,,narracao/edwin-valencia.mp3,faltando
-Robinho,,narracao/robinho.mp3,faltando
-Geuvânio,,narracao/geuvanio.mp3,faltando
-Leandrinho,,narracao/leandrinho.mp3,faltando
-campeão de 2014,,narracao/campeao-de-2014.mp3,faltando
-Vagner,,narracao/vagner.mp3,faltando
-Dener,,narracao/dener.mp3,faltando
-Alemão,,narracao/alemao.mp3,faltando
-Anderson Salles,,narracao/anderson-salles.mp3,faltando
-Dick,,narracao/dick.mp3,faltando
-Josa,,narracao/josa.mp3,faltando
-Jackson Caucaia,,narracao/jackson-caucaia.mp3,faltando
-Esquerdinha,,narracao/esquerdinha.mp3,faltando
-Cristian,,narracao/cristian.mp3,faltando
-Rafael Silva,,narracao/rafael-silva.mp3,faltando
-Jean Carlos,,narracao/jean-carlos.mp3,faltando
-Marcelinho,,narracao/marcelinho.mp3,faltando
-Marcinho,,narracao/marcinho.mp3,faltando
-campeão de 2013,,narracao/campeao-de-2013.mp3,faltando
-Paulo André,,narracao/paulo-andre.mp3,faltando
-Alessandro,,narracao/alessandro.mp3,faltando
-Romarinho,,narracao/romarinho.mp3,faltando
-Edenilson,,narracao/edenilson.mp3,faltando
-Alexandre Pato,,narracao/alexandre-pato.mp3,faltando
-Douglas,,narracao/douglas.mp3,faltando
-campeão de 2012,,narracao/campeao-de-2012.mp3,faltando
-Juan,,narracao/juan.mp3,faltando
-Henrique Pacheco,,narracao/henrique-pacheco.mp3,faltando
-Ibson,,narracao/ibson.mp3,faltando
-Ganso,,narracao/ganso.mp3,faltando
-Alan Kardec,,narracao/alan-kardec.mp3,faltando
-campeão de 2011,,narracao/campeao-de-2011.mp3,faltando
-Jonathan,,narracao/jonathan.mp3,faltando
-Adriano,,narracao/adriano.mp3,faltando
-Alan Patrick,,narracao/alan-patrick.mp3,faltando
-Zé Love,,narracao/ze-love.mp3,faltando
-Pará,,narracao/para.mp3,faltando
-Rodrigo Possebon,,narracao/rodrigo-possebon.mp3,faltando
-campeão de 2010,,narracao/campeao-de-2010.mp3,faltando
-Felipe Garcia,,narracao/felipe-garcia.mp3,faltando
-Rodrigo Mancha,,narracao/rodrigo-mancha.mp3,faltando
-André Felipe,,narracao/andre-felipe.mp3,faltando
-Roberto Brum,,narracao/roberto-brum.mp3,faltando
-Bruno Aguiar,,narracao/bruno-aguiar.mp3,faltando
-campeão de 2009,,narracao/campeao-de-2009.mp3,faltando
-Felipe,,narracao/felipe.mp3,faltando
-André Santos,,narracao/andre-santos.mp3,faltando
-Diego Sacoman,,narracao/diego-sacoman.mp3,faltando
-Jorge Henrique,,narracao/jorge-henrique.mp3,faltando
-Wellington Saci,,narracao/wellington-saci.mp3,faltando
-Morais,,narracao/morais.mp3,faltando
-campeão de 2008,,narracao/campeao-de-2008.mp3,faltando
-Leandro,,narracao/leandro.mp3,faltando
-Gustavo Schiavolin,,narracao/gustavo-schiavolin.mp3,faltando
-Élder Granja,,narracao/elder-granja.mp3,faltando
-Pierre,,narracao/pierre.mp3,faltando
-Martinez,,narracao/martinez.mp3,faltando
-Jorge Valdivia,,narracao/jorge-valdivia.mp3,faltando
-Diego Souza,,narracao/diego-souza.mp3,faltando
-Kléber,,narracao/kleber.mp3,faltando
-Alex Mineiro,,narracao/alex-mineiro.mp3,faltando
-Diego Cavalieri,,narracao/diego-cavalieri.mp3,faltando
-Lenny,,narracao/lenny.mp3,faltando
-campeão de 2007,,narracao/campeao-de-2007.mp3,faltando
-Adailton,,narracao/adailton.mp3,faltando
-Ávalos,,narracao/avalos.mp3,faltando
-Claudio Maldonado,,narracao/claudio-maldonado.mp3,faltando
-Rodrigo Souto,,narracao/rodrigo-souto.mp3,faltando
-Cléber Santana,,narracao/cleber-santana.mp3,faltando
-Marcos Aurélio,,narracao/marcos-aurelio.mp3,faltando
-Jonas,,narracao/jonas.mp3,faltando
-Júnior Moraes,,narracao/junior-moraes.mp3,faltando
-Rodrigo Tabata,,narracao/rodrigo-tabata.mp3,faltando
-Carlinhos,,narracao/carlinhos.mp3,faltando
-campeão de 2006,,narracao/campeao-de-2006.mp3,faltando
-Ronaldo Guiaro,,narracao/ronaldo-guiaro.mp3,faltando
-Wendel,,narracao/wendel.mp3,faltando
-Léo Lima,,narracao/leo-lima.mp3,faltando
-Geilson,,narracao/geilson.mp3,faltando
-Heleno,,narracao/heleno.mp3,faltando
-Magnum,,narracao/magnum.mp3,faltando
-campeão de 2005,,narracao/campeao-de-2005.mp3,faltando
-Edcarlos,,narracao/edcarlos.mp3,faltando
-Alê,,narracao/ale.mp3,faltando
-Renan Teixeira,,narracao/renan-teixeira.mp3,faltando
-Marco Antônio,,narracao/marco-antonio.mp3,faltando
-Jean,,narracao/jean.mp3,faltando
-Vélber,,narracao/velber.mp3,faltando
-Daniel Rossi,,narracao/daniel-rossi.mp3,faltando
-campeão de 2004,,narracao/campeao-de-2004.mp3,faltando
-Silvio Luiz,,narracao/silvio-luiz.mp3,faltando
-Gilberto,,narracao/gilberto.mp3,faltando
-Triguinho,,narracao/triguinho.mp3,faltando
-Serginho,,narracao/serginho.mp3,faltando
-Dininho,,narracao/dininho.mp3,faltando
-Anderson Lima,,narracao/anderson-lima.mp3,faltando
-Marcelo Mattos,,narracao/marcelo-mattos.mp3,faltando
-Fabrício Carvalho,,narracao/fabricio-carvalho.mp3,faltando
-Euller,,narracao/euller.mp3,faltando
-Warley,,narracao/warley.mp3,faltando
-Lúcio Flávio,,narracao/lucio-flavio.mp3,faltando
+campeão de 2019,,narracao/campeao-de-2019.mp3,ok
+Danilo Avelar,,narracao/danilo-avelar.mp3,ok
+Henrique,,narracao/henrique.mp3,ok
+Manoel,,narracao/manoel.mp3,ok
+Clayson,,narracao/clayson.mp3,ok
+Júnior Sornoza,,narracao/junior-sornoza.mp3,ok
+Ramiro,,narracao/ramiro.mp3,ok
+Pedrinho,,narracao/pedrinho.mp3,ok
+Gustavo,,narracao/gustavo.mp3,ok
+Vágner Love,,narracao/vagner-love.mp3,ok
+Mauro Boselli,,narracao/mauro-boselli.mp3,ok
+Pedro Henrique,,narracao/pedro-henrique.mp3,ok
+campeão de 2018,,narracao/campeao-de-2018.mp3,ok
+Sidcley,,narracao/sidcley.mp3,ok
+Maycon,,narracao/maycon.mp3,ok
+Mateus Vital,,narracao/mateus-vital.mp3,ok
+Jádson,,narracao/jadson.mp3,ok
+Emerson,,narracao/emerson.mp3,ok
+Lucca,,narracao/lucca.mp3,ok
+campeão de 2017,,narracao/campeao-de-2017.mp3,ok
+Paulo Roberto,,narracao/paulo-roberto.mp3,ok
+Camacho,,narracao/camacho.mp3,ok
+Clayton,,narracao/clayton.mp3,ok
+Léo Jabá,,narracao/leo-jaba.mp3,ok
+campeão de 2016,,narracao/campeao-de-2016.mp3,ok
+Vanderlei,,narracao/vanderlei.mp3,ok
+Zeca,,narracao/zeca.mp3,ok
+Renato,,narracao/renato.mp3,ok
+Vitor Bueno,,narracao/vitor-bueno.mp3,ok
+Ronaldo Mendes,,narracao/ronaldo-mendes.mp3,ok
+Joel Tagueu,,narracao/joel-tagueu.mp3,ok
+campeão de 2015,,narracao/campeao-de-2015.mp3,ok
+Vladimir,,narracao/vladimir.mp3,ok
+Chiquinho,,narracao/chiquinho.mp3,ok
+Werley,,narracao/werley.mp3,ok
+Edwin Valencia,,narracao/edwin-valencia.mp3,ok
+Robinho,,narracao/robinho.mp3,ok
+Geuvânio,,narracao/geuvanio.mp3,ok
+Leandrinho,,narracao/leandrinho.mp3,ok
+campeão de 2014,,narracao/campeao-de-2014.mp3,ok
+Vagner,,narracao/vagner.mp3,ok
+Dener,,narracao/dener.mp3,ok
+Alemão,,narracao/alemao.mp3,ok
+Anderson Salles,,narracao/anderson-salles.mp3,ok
+Dick,,narracao/dick.mp3,ok
+Josa,,narracao/josa.mp3,ok
+Jackson Caucaia,,narracao/jackson-caucaia.mp3,ok
+Esquerdinha,,narracao/esquerdinha.mp3,ok
+Cristian,,narracao/cristian.mp3,ok
+Rafael Silva,,narracao/rafael-silva.mp3,ok
+Jean Carlos,,narracao/jean-carlos.mp3,ok
+Marcelinho,,narracao/marcelinho.mp3,ok
+Marcinho,,narracao/marcinho.mp3,ok
+campeão de 2013,,narracao/campeao-de-2013.mp3,ok
+Paulo André,,narracao/paulo-andre.mp3,ok
+Alessandro,,narracao/alessandro.mp3,ok
+Romarinho,,narracao/romarinho.mp3,ok
+Edenilson,,narracao/edenilson.mp3,ok
+Alexandre Pato,,narracao/alexandre-pato.mp3,ok
+Douglas,,narracao/douglas.mp3,ok
+campeão de 2012,,narracao/campeao-de-2012.mp3,ok
+Juan,,narracao/juan.mp3,ok
+Henrique Pacheco,,narracao/henrique-pacheco.mp3,ok
+Ibson,,narracao/ibson.mp3,ok
+Alan Kardec,,narracao/alan-kardec.mp3,ok
+campeão de 2011,,narracao/campeao-de-2011.mp3,ok
+Jonathan,,narracao/jonathan.mp3,ok
+Adriano,,narracao/adriano.mp3,ok
+Alan Patrick,,narracao/alan-patrick.mp3,ok
+Zé Love,,narracao/ze-love.mp3,ok
+Pará,,narracao/para.mp3,ok
+Rodrigo Possebon,,narracao/rodrigo-possebon.mp3,ok
+campeão de 2010,,narracao/campeao-de-2010.mp3,ok
+Felipe Garcia,,narracao/felipe-garcia.mp3,ok
+Rodrigo Mancha,,narracao/rodrigo-mancha.mp3,ok
+André Felipe,,narracao/andre-felipe.mp3,ok
+Roberto Brum,,narracao/roberto-brum.mp3,ok
+Bruno Aguiar,,narracao/bruno-aguiar.mp3,ok
+campeão de 2009,,narracao/campeao-de-2009.mp3,ok
+Felipe,,narracao/felipe.mp3,ok
+André Santos,,narracao/andre-santos.mp3,ok
+Diego Sacoman,,narracao/diego-sacoman.mp3,ok
+Jorge Henrique,,narracao/jorge-henrique.mp3,ok
+Wellington Saci,,narracao/wellington-saci.mp3,ok
+Morais,,narracao/morais.mp3,ok
+campeão de 2008,,narracao/campeao-de-2008.mp3,ok
+Leandro,,narracao/leandro.mp3,ok
+Gustavo Schiavolin,,narracao/gustavo-schiavolin.mp3,ok
+Élder Granja,,narracao/elder-granja.mp3,ok
+Pierre,,narracao/pierre.mp3,ok
+Martinez,,narracao/martinez.mp3,ok
+Diego Souza,,narracao/diego-souza.mp3,ok
+Kléber,,narracao/kleber.mp3,ok
+Alex Mineiro,,narracao/alex-mineiro.mp3,ok
+Diego Cavalieri,,narracao/diego-cavalieri.mp3,ok
+Lenny,,narracao/lenny.mp3,ok
+campeão de 2007,,narracao/campeao-de-2007.mp3,ok
+Adailton,,narracao/adailton.mp3,ok
+Ávalos,,narracao/avalos.mp3,ok
+Claudio Maldonado,,narracao/claudio-maldonado.mp3,ok
+Rodrigo Souto,,narracao/rodrigo-souto.mp3,ok
+Cléber Santana,,narracao/cleber-santana.mp3,ok
+Marcos Aurélio,,narracao/marcos-aurelio.mp3,ok
+Jonas,,narracao/jonas.mp3,ok
+Júnior Moraes,,narracao/junior-moraes.mp3,ok
+Rodrigo Tabata,,narracao/rodrigo-tabata.mp3,ok
+Carlinhos,,narracao/carlinhos.mp3,ok
+campeão de 2006,,narracao/campeao-de-2006.mp3,ok
+Ronaldo Guiaro,,narracao/ronaldo-guiaro.mp3,ok
+Wendel,,narracao/wendel.mp3,ok
+Léo Lima,,narracao/leo-lima.mp3,ok
+Geilson,,narracao/geilson.mp3,ok
+Heleno,,narracao/heleno.mp3,ok
+Magnum,,narracao/magnum.mp3,ok
+campeão de 2005,,narracao/campeao-de-2005.mp3,ok
+Edcarlos,,narracao/edcarlos.mp3,ok
+Alê,,narracao/ale.mp3,ok
+Renan Teixeira,,narracao/renan-teixeira.mp3,ok
+Marco Antônio,,narracao/marco-antonio.mp3,ok
+Jean,,narracao/jean.mp3,ok
+Vélber,,narracao/velber.mp3,ok
+Daniel Rossi,,narracao/daniel-rossi.mp3,ok
+campeão de 2004,,narracao/campeao-de-2004.mp3,ok
+Silvio Luiz,,narracao/silvio-luiz.mp3,ok
+Gilberto,,narracao/gilberto.mp3,ok
+Triguinho,,narracao/triguinho.mp3,ok
+Serginho,,narracao/serginho.mp3,ok
+Dininho,,narracao/dininho.mp3,ok
+Anderson Lima,,narracao/anderson-lima.mp3,ok
+Marcelo Mattos,,narracao/marcelo-mattos.mp3,ok
+Fabrício Carvalho,,narracao/fabricio-carvalho.mp3,ok
+Euller,,narracao/euller.mp3,ok
+Warley,,narracao/warley.mp3,ok
+Lúcio Flávio,,narracao/lucio-flavio.mp3,ok
 "O clássico ""Majestoso"" reúne quais clubes?",,narracao/o-classico-majestoso-reune-quais-clubes.mp3,ok
 "O ""San-São"" é o clássico entre:",,narracao/o-san-sao-e-o-classico-entre.mp3,ok
 "O ""Choque-Rei"" é disputado por:",,narracao/o-choque-rei-e-disputado-por.mp3,ok
@@ -950,51 +941,51 @@ Em que ano o São Caetano foi campeão paulista?,,narracao/em-que-ano-o-sao-caet
 O Museu do Futebol funciona em qual estádio?,,narracao/o-museu-do-futebol-funciona-em-qual-estadio.mp3,ok
 Em que ano foi fundado o Corinthians?,,narracao/em-que-ano-foi-fundado-o-corinthians.mp3,ok
 O Palmeiras foi fundado em 1914 com qual nome?,,narracao/o-palmeiras-foi-fundado-em-1914-com-qual-nome.mp3,ok
-Pelé construiu quase toda a carreira em qual clube paulista?,,narracao/pele-construiu-quase-toda-a-carreira-em-qual-clube-paulista.mp3,faltando
-"Ademir da Guia, o ""Divino"", é ídolo de qual clube?",,narracao/ademir-da-guia-o-divino-e-idolo-de-qual-clube.mp3,faltando
-Qual goleiro do São Paulo é o maior goleiro-artilheiro da história do futebol?,,narracao/qual-goleiro-do-sao-paulo-e-o-maior-goleiro-artilheiro-da-historia-do-futebol.mp3,faltando
-"Qual jogador foi um dos líderes da ""Democracia Corinthiana""?",,narracao/qual-jogador-foi-um-dos-lideres-da-democracia-corinthiana.mp3,faltando
-"A Neo Química Arena, do Corinthians, fica em qual bairro de São Paulo?",,narracao/a-neo-quimica-arena-do-corinthians-fica-em-qual-bairro-de-sao-paulo.mp3,faltando
-O Allianz Parque foi construído no lugar de qual estádio?,,narracao/o-allianz-parque-foi-construido-no-lugar-de-qual-estadio.mp3,faltando
-"Qual clube manda seus jogos na Rua Javari, na Mooca?",,narracao/qual-clube-manda-seus-jogos-na-rua-javari-na-mooca.mp3,faltando
-O Canindé é o estádio de qual clube?,,narracao/o-caninde-e-o-estadio-de-qual-clube.mp3,faltando
-O estádio Moisés Lucarelli pertence a qual clube?,,narracao/o-estadio-moises-lucarelli-pertence-a-qual-clube.mp3,faltando
-O Brinco de Ouro é o estádio de qual clube?,,narracao/o-brinco-de-ouro-e-o-estadio-de-qual-clube.mp3,faltando
-"Qual clube é conhecido como ""Macaca""?",,narracao/qual-clube-e-conhecido-como-macaca.mp3,faltando
-"Qual clube tem o apelido de ""Bugre""?",,narracao/qual-clube-tem-o-apelido-de-bugre.mp3,faltando
-"O ""Galo de Itu"" é qual clube?",,narracao/o-galo-de-itu-e-qual-clube.mp3,faltando
-"Qual clube é conhecido como ""Nhô Quim""?",,narracao/qual-clube-e-conhecido-como-nho-quim.mp3,faltando
-"A Ferroviária, a ""Locomotiva"", é de qual cidade?",,narracao/a-ferroviaria-a-locomotiva-e-de-qual-cidade.mp3,faltando
-"O Botafogo-SP, o ""Pantera"", é de qual cidade?",,narracao/o-botafogo-sp-o-pantera-e-de-qual-cidade.mp3,faltando
-"O ""Come-Fogo"" é o clássico entre:",,narracao/o-come-fogo-e-o-classico-entre.mp3,faltando
-"Qual clube é conhecido como ""Azulão""?",,narracao/qual-clube-e-conhecido-como-azulao.mp3,faltando
-"Qual clube tem o apelido de ""Massa Bruta""?",,narracao/qual-clube-tem-o-apelido-de-massa-bruta.mp3,faltando
-O Novorizontino é de qual cidade?,,narracao/o-novorizontino-e-de-qual-cidade.mp3,faltando
-O Água Santa é de qual cidade?,,narracao/o-agua-santa-e-de-qual-cidade.mp3,faltando
-O Noroeste é de qual cidade?,,narracao/o-noroeste-e-de-qual-cidade.mp3,faltando
-O São Bento é de qual cidade?,,narracao/o-sao-bento-e-de-qual-cidade.mp3,faltando
-Qual destes clubes é de Limeira?,,narracao/qual-destes-clubes-e-de-limeira.mp3,faltando
-O Velo Clube é de qual cidade?,,narracao/o-velo-clube-e-de-qual-cidade.mp3,faltando
-"Qual clube é conhecido como ""Burro da Central""?",,narracao/qual-clube-e-conhecido-como-burro-da-central.mp3,faltando
-"O ""Clássico Alvinegro"" é disputado por:",,narracao/o-classico-alvinegro-e-disputado-por.mp3,faltando
-"O ""Clássico da Saudade"" é o jogo entre:",,narracao/o-classico-da-saudade-e-o-jogo-entre.mp3,faltando
-"O ""Derby"" é o clássico entre:",,narracao/o-derby-e-o-classico-entre.mp3,faltando
-Em que ano foi fundado o São Paulo Futebol Clube?,,narracao/em-que-ano-foi-fundado-o-sao-paulo-futebol-clube.mp3,faltando
-Em que ano foi fundado o Santos?,,narracao/em-que-ano-foi-fundado-o-santos.mp3,faltando
-Em que ano foi fundada a Portuguesa?,,narracao/em-que-ano-foi-fundada-a-portuguesa.mp3,faltando
-Em que ano foi fundada a Ponte Preta?,,narracao/em-que-ano-foi-fundada-a-ponte-preta.mp3,faltando
-"Na final do Mundial de 2012, o Corinthians venceu qual clube?",,narracao/na-final-do-mundial-de-2012-o-corinthians-venceu-qual-clube.mp3,faltando
-"Na final do Mundial de 2000, no Maracanã, o Corinthians venceu qual clube?",,narracao/na-final-do-mundial-de-2000-no-maracana-o-corinthians-venceu-qual-clube.mp3,faltando
-"Na final do Mundial de 2005, o São Paulo venceu qual clube?",,narracao/na-final-do-mundial-de-2005-o-sao-paulo-venceu-qual-clube.mp3,faltando
-"Na final da Libertadores de 2011, o Santos venceu qual clube?",,narracao/na-final-da-libertadores-de-2011-o-santos-venceu-qual-clube.mp3,faltando
-"Na final da Libertadores de 2020, o Palmeiras venceu qual clube paulista?",,narracao/na-final-da-libertadores-de-2020-o-palmeiras-venceu-qual-clube-paulista.mp3,faltando
-"Na final da Libertadores de 2021, o Palmeiras venceu qual clube?",,narracao/na-final-da-libertadores-de-2021-o-palmeiras-venceu-qual-clube.mp3,faltando
-Qual craque revelado pelo São Paulo foi eleito o melhor do mundo pela FIFA em 2007?,,narracao/qual-craque-revelado-pelo-sao-paulo-foi-eleito-o-melhor-do-mundo-pela-fifa-em-2007.mp3,faltando
-"Revelado pelo Santos, qual jogador foi para o Barcelona em 2013?",,narracao/revelado-pelo-santos-qual-jogador-foi-para-o-barcelona-em-2013.mp3,faltando
-"Qual clube é conhecido como ""Tricolor do Morumbi""?",,narracao/qual-clube-e-conhecido-como-tricolor-do-morumbi.mp3,faltando
-"O apelido ""Lusa"" pertence a qual clube?",,narracao/o-apelido-lusa-pertence-a-qual-clube.mp3,faltando
-Qual estádio de São Paulo foi inaugurado em 1940?,,narracao/qual-estadio-de-sao-paulo-foi-inaugurado-em-1940.mp3,faltando
-"Quem foi vice-campeão paulista em 2023, na final contra o Palmeiras?",,narracao/quem-foi-vice-campeao-paulista-em-2023-na-final-contra-o-palmeiras.mp3,faltando
-O São Paulo foi campeão paulista de 2021 vencendo qual clube na final?,,narracao/o-sao-paulo-foi-campeao-paulista-de-2021-vencendo-qual-clube-na-final.mp3,faltando
-"Na final do Paulistão de 2014, o Ituano foi campeão contra qual clube?",,narracao/na-final-do-paulistao-de-2014-o-ituano-foi-campeao-contra-qual-clube.mp3,faltando
-"Quem trouxe as primeiras bolas e as regras do futebol para São Paulo, em 1894?",,narracao/quem-trouxe-as-primeiras-bolas-e-as-regras-do-futebol-para-sao-paulo-em-1894.mp3,faltando
+Pelé construiu quase toda a carreira em qual clube paulista?,,narracao/pele-construiu-quase-toda-a-carreira-em-qual-clube-paulista.mp3,ok
+"Ademir da Guia, o ""Divino"", é ídolo de qual clube?",,narracao/ademir-da-guia-o-divino-e-idolo-de-qual-clube.mp3,ok
+Qual goleiro do São Paulo é o maior goleiro-artilheiro da história do futebol?,,narracao/qual-goleiro-do-sao-paulo-e-o-maior-goleiro-artilheiro-da-historia-do-futebol.mp3,ok
+"Qual jogador foi um dos líderes da ""Democracia Corinthiana""?",,narracao/qual-jogador-foi-um-dos-lideres-da-democracia-corinthiana.mp3,ok
+"A Neo Química Arena, do Corinthians, fica em qual bairro de São Paulo?",,narracao/a-neo-quimica-arena-do-corinthians-fica-em-qual-bairro-de-sao-paulo.mp3,ok
+O Allianz Parque foi construído no lugar de qual estádio?,,narracao/o-allianz-parque-foi-construido-no-lugar-de-qual-estadio.mp3,ok
+"Qual clube manda seus jogos na Rua Javari, na Mooca?",,narracao/qual-clube-manda-seus-jogos-na-rua-javari-na-mooca.mp3,ok
+O Canindé é o estádio de qual clube?,,narracao/o-caninde-e-o-estadio-de-qual-clube.mp3,ok
+O estádio Moisés Lucarelli pertence a qual clube?,,narracao/o-estadio-moises-lucarelli-pertence-a-qual-clube.mp3,ok
+O Brinco de Ouro é o estádio de qual clube?,,narracao/o-brinco-de-ouro-e-o-estadio-de-qual-clube.mp3,ok
+"Qual clube é conhecido como ""Macaca""?",,narracao/qual-clube-e-conhecido-como-macaca.mp3,ok
+"Qual clube tem o apelido de ""Bugre""?",,narracao/qual-clube-tem-o-apelido-de-bugre.mp3,ok
+"O ""Galo de Itu"" é qual clube?",,narracao/o-galo-de-itu-e-qual-clube.mp3,ok
+"Qual clube é conhecido como ""Nhô Quim""?",,narracao/qual-clube-e-conhecido-como-nho-quim.mp3,ok
+"A Ferroviária, a ""Locomotiva"", é de qual cidade?",,narracao/a-ferroviaria-a-locomotiva-e-de-qual-cidade.mp3,ok
+"O Botafogo-SP, o ""Pantera"", é de qual cidade?",,narracao/o-botafogo-sp-o-pantera-e-de-qual-cidade.mp3,ok
+"O ""Come-Fogo"" é o clássico entre:",,narracao/o-come-fogo-e-o-classico-entre.mp3,ok
+"Qual clube é conhecido como ""Azulão""?",,narracao/qual-clube-e-conhecido-como-azulao.mp3,ok
+"Qual clube tem o apelido de ""Massa Bruta""?",,narracao/qual-clube-tem-o-apelido-de-massa-bruta.mp3,ok
+O Novorizontino é de qual cidade?,,narracao/o-novorizontino-e-de-qual-cidade.mp3,ok
+O Água Santa é de qual cidade?,,narracao/o-agua-santa-e-de-qual-cidade.mp3,ok
+O Noroeste é de qual cidade?,,narracao/o-noroeste-e-de-qual-cidade.mp3,ok
+O São Bento é de qual cidade?,,narracao/o-sao-bento-e-de-qual-cidade.mp3,ok
+Qual destes clubes é de Limeira?,,narracao/qual-destes-clubes-e-de-limeira.mp3,ok
+O Velo Clube é de qual cidade?,,narracao/o-velo-clube-e-de-qual-cidade.mp3,ok
+"Qual clube é conhecido como ""Burro da Central""?",,narracao/qual-clube-e-conhecido-como-burro-da-central.mp3,ok
+"O ""Clássico Alvinegro"" é disputado por:",,narracao/o-classico-alvinegro-e-disputado-por.mp3,ok
+"O ""Clássico da Saudade"" é o jogo entre:",,narracao/o-classico-da-saudade-e-o-jogo-entre.mp3,ok
+"O ""Derby"" é o clássico entre:",,narracao/o-derby-e-o-classico-entre.mp3,ok
+Em que ano foi fundado o São Paulo Futebol Clube?,,narracao/em-que-ano-foi-fundado-o-sao-paulo-futebol-clube.mp3,ok
+Em que ano foi fundado o Santos?,,narracao/em-que-ano-foi-fundado-o-santos.mp3,ok
+Em que ano foi fundada a Portuguesa?,,narracao/em-que-ano-foi-fundada-a-portuguesa.mp3,ok
+Em que ano foi fundada a Ponte Preta?,,narracao/em-que-ano-foi-fundada-a-ponte-preta.mp3,ok
+"Na final do Mundial de 2012, o Corinthians venceu qual clube?",,narracao/na-final-do-mundial-de-2012-o-corinthians-venceu-qual-clube.mp3,ok
+"Na final do Mundial de 2000, no Maracanã, o Corinthians venceu qual clube?",,narracao/na-final-do-mundial-de-2000-no-maracana-o-corinthians-venceu-qual-clube.mp3,ok
+"Na final do Mundial de 2005, o São Paulo venceu qual clube?",,narracao/na-final-do-mundial-de-2005-o-sao-paulo-venceu-qual-clube.mp3,ok
+"Na final da Libertadores de 2011, o Santos venceu qual clube?",,narracao/na-final-da-libertadores-de-2011-o-santos-venceu-qual-clube.mp3,ok
+"Na final da Libertadores de 2020, o Palmeiras venceu qual clube paulista?",,narracao/na-final-da-libertadores-de-2020-o-palmeiras-venceu-qual-clube-paulista.mp3,ok
+"Na final da Libertadores de 2021, o Palmeiras venceu qual clube?",,narracao/na-final-da-libertadores-de-2021-o-palmeiras-venceu-qual-clube.mp3,ok
+Qual craque revelado pelo São Paulo foi eleito o melhor do mundo pela FIFA em 2007?,,narracao/qual-craque-revelado-pelo-sao-paulo-foi-eleito-o-melhor-do-mundo-pela-fifa-em-2007.mp3,ok
+"Revelado pelo Santos, qual jogador foi para o Barcelona em 2013?",,narracao/revelado-pelo-santos-qual-jogador-foi-para-o-barcelona-em-2013.mp3,ok
+"Qual clube é conhecido como ""Tricolor do Morumbi""?",,narracao/qual-clube-e-conhecido-como-tricolor-do-morumbi.mp3,ok
+"O apelido ""Lusa"" pertence a qual clube?",,narracao/o-apelido-lusa-pertence-a-qual-clube.mp3,ok
+Qual estádio de São Paulo foi inaugurado em 1940?,,narracao/qual-estadio-de-sao-paulo-foi-inaugurado-em-1940.mp3,ok
+"Quem foi vice-campeão paulista em 2023, na final contra o Palmeiras?",,narracao/quem-foi-vice-campeao-paulista-em-2023-na-final-contra-o-palmeiras.mp3,ok
+O São Paulo foi campeão paulista de 2021 vencendo qual clube na final?,,narracao/o-sao-paulo-foi-campeao-paulista-de-2021-vencendo-qual-clube-na-final.mp3,ok
+"Na final do Paulistão de 2014, o Ituano foi campeão contra qual clube?",,narracao/na-final-do-paulistao-de-2014-o-ituano-foi-campeao-contra-qual-clube.mp3,ok
+"Quem trouxe as primeiras bolas e as regras do futebol para São Paulo, em 1894?",,narracao/quem-trouxe-as-primeiras-bolas-e-as-regras-do-futebol-para-sao-paulo-em-1894.mp3,ok
