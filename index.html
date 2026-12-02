@@ -218,7 +218,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <body>
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
-<script src="js/dados.js?v=2026-12-01"></script>
+<script src="js/dados.js?v=2026-12-02"></script>
 <script>
 
 /* =========================================================
@@ -246,7 +246,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
    Erro: 0. Com SEGUNDA_CHANCE = true, o acerto na segunda tentativa vale PONTOS_2A_TENTATIVA. */
 const SEGUNDA_CHANCE = false;
 /* fotos/iniciais dos jogadores nas alternativas (desligado enquanto não houver fotos) */
-const MOSTRAR_AVATAR = false;
+const MOSTRAR_AVATAR = true;   /* fotos dos jogadores nas alternativas e na resposta (exceto "Escalação campeã") */
 /* narração completa só sem câmera; com câmera ligada, o narrador diz apenas o nome do jogo */
 const narracaoReduzida = () => !!S.camOk;
 const PONTOS_2A_TENTATIVA = 15;
@@ -416,7 +416,7 @@ function montarRodadas(id){
     if(err.length<3) err=err.concat(shuffle((DB.porClube.get(e.time)||[]).map(j=>j.nome).filter(n=>fora(n)&&!err.includes(n))).slice(0,3-err.length));
     if(err.length<3) err=err.concat(shuffle(DB.jogadores.map(j=>j.nome).filter(n=>fora(n)&&!err.includes(n))).slice(0,3-err.length));
     const art=artigo(e.time);
-    return {prompt:`Quem falta ${art} ${e.time} campeão de ${e.ano}?`, clube:e.time, campo:{slots:e.slots, titulares:e.titulares, posicoes:e.posicoes, falta:k, time:e.time, jogo:e.jogo||''}, opcoes:shuffle([certa,...err]), avatares:true, certa, respKey:'jogador:'+slug(certa),
+    return {prompt:`Quem falta ${art} ${e.time} campeão de ${e.ano}?`, clube:e.time, campo:{slots:e.slots, titulares:e.titulares, posicoes:e.posicoes, falta:k, time:e.time, jogo:e.jogo||''}, opcoes:shuffle([certa,...err]), avatares:false, certa, respKey:'jogador:'+slug(certa),
       fala:`Quem falta ${art} ${pronuncia(e.time)} campeão de ${e.ano}?`, falaSeg:[`Quem falta ${art}`, e.time, `campeão de ${e.ano}`],
       falaCurta:`${pronuncia(e.time)}, campeão de ${e.ano}`, falaSegCurta:[e.time, `campeão de ${e.ano}`]};
   });
@@ -713,7 +713,7 @@ async function iniciar(comCamera){
   if(AU.ctx&&AU.dest&&S.stream&&S.stream.getAudioTracks().length){ AU.mic=AU.ctx.createMediaStreamSource(S.stream); AU.mic.connect(AU.dest) }
   try{ await Promise.all(['500','600','700','800','900'].map(w=>document.fonts.load(`${w} 40px "Montserrat"`))) }catch(e){}
   if(NARR.indice&&AU.ctx) S.rodadas.forEach(r=>[...(r.falaSeg||[]), r.certa].forEach(x=>{ if(NARR.indice.has(slug(x))) bufferDe(x) }));
-  S.rodadas.forEach(r=>{ if(r.clube) imgDe('clube:'+slug(r.clube)); if(r.imgKey) imgDe(r.imgKey); (r.badges||[]).forEach(b=>imgDe('clube:'+slug(b))); if(r.clube) imgDe('clube:'+slug(r.clube)); r.opcoes.forEach(o=>{ if(MOSTRAR_AVATAR) imgDe('jogador:'+slug(o)); if(r.generico==='escudo') imgDe('clube:'+slug(o)) }) });
+  S.rodadas.forEach(r=>{ if(r.clube) imgDe('clube:'+slug(r.clube)); if(r.imgKey) imgDe(r.imgKey); (r.badges||[]).forEach(b=>imgDe('clube:'+slug(b))); if(r.clube) imgDe('clube:'+slug(r.clube)); r.opcoes.forEach(o=>{ if(MOSTRAR_AVATAR&&r.avatares) imgDe('jogador:'+slug(o)); if(r.generico==='escudo') imgDe('clube:'+slug(o)) }) });
   S.pausado=true; S.contagemAt=performance.now(); go('play');
   comecarGravacao();
   for(let n=0;n<3;n++){ SFX.beep(); await espera(RM?400:850); if(S.abortado) return }
@@ -1127,7 +1127,7 @@ function generica(tipo,nome,s){
 }
 function faixa(fb,now,cx,cy,r){
   const p=RM?1:easeBack((now-fb.at)/350), cor={ok:C.acerto,retry:C.placar,miss:C.erro}[fb.k];
-  let t=fb.t; const comFoto = fb.k==='miss' && r.respKey && imgDe(r.respKey) && !r.imgKey;
+  let t=fb.t; const comFoto = fb.k==='miss' && r.respKey && !r.campo && imgDe(r.respKey) && !r.imgKey;
   setF(40,800); const tw=g.measureText(t).width+(comFoto?84:0)+56, w=Math.min(W-60,tw), h=76;
   g.save(); g.translate(cx,cy); g.scale(p,p);
   rr(-w/2,-h/2,w,h,38); g.fillStyle=cor; g.fill();
