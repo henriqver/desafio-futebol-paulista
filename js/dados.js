@@ -11,6 +11,7 @@ const CONFIG = {
   escudos:   'dados/escudos.csv',     // (opcional) Clube, Arquivo — para usar nomes de arquivo diferentes do padrão
   clubes:    'dados/clubes.csv',      // Clube, País, Estado — usado para montar alternativas erradas parecidas
   parecidos: 'dados/escudos-parecidos.csv', // Clube; Parecidos (escudos de silhueta parecida, separados por |) — jogo "Adivinhe o escudo"
+  fotos:     'dados/fotos.csv',       // (opcional) Jogador, Arquivo — fotos em jogadores/; "(sem foto)" = não tentar carregar
   escalacoes:'dados/escalacoes.csv',  // Ano; Time; Escalação (11 titulares, do goleiro ao ataque); Substitutos; Esquema (opcional, ex.: 4-3-3)
   pastaEscudos: 'escudos/',           // padrão: escudos/<nome-do-clube>.png   (ex.: escudos/sao-paulo.png)
   pastaFotos:   'jogadores/',         // padrão: jogadores/<nome-do-jogador>.png (ex.: jogadores/ademir-da-guia.png)
@@ -53,10 +54,11 @@ async function baixar(url, obrigatorio){
 }
 
 /* base carregada */
-const DB = {jogadores:[], porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, problemas:[]};
+const DB = {jogadores:[], porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, mapaFotos:null, problemas:[]};
 let RANKING_FIXO = {};
 async function carregarDados(){
-  const [jog, quiz, rank, esc, clu, escal, par] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos)]);
+  const [jog, quiz, rank, esc, clu, escal, par, fot] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos), baixar(CONFIG.fotos)]);
+  if(fot.length){ DB.mapaFotos={}; fot.forEach(r=>{ const n=String(col(r,'Jogador')||'').trim(), a=String(col(r,'Arquivo')||'').trim(); if(n) DB.mapaFotos[slug(n)] = /^\(|^$/.test(a) ? '' : a }) }
   par.forEach(r=>{ const c=clubeOk(col(r,'Clube')); if(c) DB.parecidos[c]=String(col(r,'Parecidos')||'').split('|').map(x=>clubeOk(x.trim())).filter(Boolean) });
   escal.forEach((r,i)=>{ const time=clubeOk(col(r,'Time')), ano=col(r,'Ano'), tit=lista(col(r,'Escalação','Escalacao','Titulares')), res=lista(col(r,'Substitutos','Reservas'));
     if(!time||!ano) return;
@@ -102,6 +104,7 @@ const EXTS=['.png','.PNG','.jpg','.jpeg','.webp','.svg'];
 function nomesBase(key){
   const [tipo,id]=key.split(':');
   const reg=tipo==='clube'&&DB.mapaEscudos[id] ? DB.mapaEscudos[id].split('|').map(x=>x.trim()).filter(Boolean) : [];
+  if(tipo==='jogador'&&DB.mapaFotos&&id in DB.mapaFotos) return DB.mapaFotos[id] ? [DB.mapaFotos[id]] : [];
   return [...reg, id];
 }
 function candidatos(key){
