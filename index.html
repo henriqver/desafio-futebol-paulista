@@ -315,11 +315,19 @@ function silhuetaCanvas(im){
   }catch(e){ x.drawImage(im,0,0); x.globalCompositeOperation='source-in'; x.fillStyle='#F4F7F2'; x.fillRect(0,0,W0,H0) }
   c.gab=im.gab; return c;
 }
+/* escudo do jogo: com a versão sem texto (fpf-<clube>-limpo.png), mostra o escudo colorido e nítido,
+   só sem o que fica acima ou abaixo do corpo (estrelas, coroas). Sem essa versão, usa a silhueta desfocada */
+function escudoLimpoCanvas(lim){
+  const W0=lim.naturalWidth||lim.width, H0=lim.naturalHeight||lim.height;
+  const c=document.createElement('canvas'); c.width=W0; c.height=H0; const x=c.getContext('2d');
+  x.drawImage(lim,0,0); const t=Math.round(H0*.155), b=Math.round(H0*.845); x.clearRect(0,0,W0,t); x.clearRect(0,b,W0,H0-b);
+  c.gab=true; return c;
+}
 function silhuetaDe(key){
   const im=imgDe(key); if(!im) return null;
   if(BANCO.silh.has(key)) return BANCO.silh.get(key);
-  const lim=BANCO.limpo&&BANCO.limpo.get(key); if(lim) lim.gab=true;
-  const c=silhuetaCanvas(lim||im); BANCO.silh.set(key,c); return c;
+  const lim=BANCO.limpo&&BANCO.limpo.get(key);
+  const c=lim?escudoLimpoCanvas(lim):silhuetaCanvas(im); BANCO.silh.set(key,c); return c;
 }
 /* versão sem textos, opcional: escudos/fpf-<clube>-limpo.png, desde que o clube esteja listado em dados/escudos-sem-texto.csv */
 async function carregarLimpo(nome){
@@ -595,7 +603,7 @@ const INTRO={
   carreira:{desc:'Veja os clubes da carreira, em ordem, e diga quem é o jogador.', rot:'A carreira', qtd:()=>poolCarreira().length+' jogadores'},
   'dois-clubes':{desc:'Descubra quem jogou nos dois clubes.', rot:'Os clubes', qtd:()=>DB.porClube.size+' times paulistas'},
   intruso:{desc:'Três jogaram no clube, um nunca jogou. Ache o intruso.', rot:'O elenco', qtd:()=>[...DB.porClube.values()].filter(l=>l.length>=5).length+' clubes'},
-  escudo:{desc:'Adivinhe o clube paulista pela silhueta do escudo.', rot:'O escudo', qtd:()=>(POOL.escudo?POOL.escudo.length:Object.keys(DB.parecidos).length)+' clubes paulistas'},
+  escudo:{desc:'Adivinhe o clube paulista pelo escudo, sem o nome.', rot:'O escudo', qtd:()=>(POOL.escudo?POOL.escudo.length:Object.keys(DB.parecidos).length)+' clubes paulistas'},
   escalacao:{desc:'Descubra quem falta na escalação do campeão paulista.', rot:'A escalação', qtd:()=>DB.escalacoes.length+' campeões'},
   quiz:{desc:'Perguntas sobre o futebol paulista. Quanto mais rápido, mais pontos.', rot:'O quiz', qtd:()=>DB.quiz.length+' perguntas'}
 };
@@ -623,7 +631,7 @@ function exemploHTML(id){
 function hidratarEscudos(raiz){
   raiz.querySelectorAll('.esc[data-clube], .esc-rank[data-clube]').forEach(el=>{ if(!el.dataset.clube) return;
     carregarImagem('clube:'+slug(el.dataset.clube)).then(async r=>{ if(!r) return; const img=el.querySelector('img');
-      if(el.classList.contains('silh')){ const lim=await carregarLimpo(el.dataset.clube); if(lim) lim.gab=true; try{ img.src=silhuetaCanvas(lim||r.im).toDataURL() }catch(e){ img.src=r.url } }
+      if(el.classList.contains('silh')){ const lim=await carregarLimpo(el.dataset.clube); try{ img.src=(lim?escudoLimpoCanvas(lim):silhuetaCanvas(r.im)).toDataURL() }catch(e){ img.src=r.url } }
       else img.src=r.url;
       el.classList.add('com'); if(/fpf-/.test(r.url)) el.classList.add('gab') });
   });
