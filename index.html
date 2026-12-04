@@ -152,6 +152,29 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .cta{position:sticky; bottom:0; z-index:5; margin:0 -18px -34px; padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));
   background:linear-gradient(to bottom, rgba(0,0,61,0), rgba(0,0,61,.92) 38%)}
 .cta .btn{width:100%; box-shadow:0 10px 30px rgba(255,90,10,.35)}
+.cta .btn.sec{margin-top:10px; box-shadow:none; background:rgba(0,0,40,.35)}
+.form-ap{display:flex; flex-direction:column; gap:10px; margin-top:6px}
+.form-ap label{font-weight:800; font-size:14px; text-transform:uppercase; letter-spacing:.04em}
+.form-ap input{font:600 18px "Montserrat",sans-serif; padding:14px 16px; border-radius:14px; border:1.5px solid rgba(255,255,255,.35); background:rgba(0,0,40,.35); color:#fff}
+.form-ap input:focus{outline:2px solid var(--laranja); outline-offset:2px}
+.erro-ap{color:#FFB199; font-weight:700}
+.sala-cod{font-size:22px; letter-spacing:.18em; color:var(--laranja)}
+.convite{margin-top:12px} .convite .btn{text-align:center; text-decoration:none; flex:1 1 100px; padding:13px 10px; font-size:14px}
+.jog-lista,.rk-sala{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px}
+.jog-lista li,.rk-sala li{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.06)}
+.jog-lista li.off{opacity:.55}
+.jog-lista .ini,.rk-sala .ini{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-weight:800; font-size:13px; color:#fff; flex:none}
+.jog-lista .nm,.rk-sala .nm{flex:1; font-weight:700; display:flex; flex-direction:column}
+.jog-lista em,.rk-sala em{font-style:normal; font-weight:500; opacity:.7}
+.rk-sala small{font-weight:500; opacity:.7; font-size:12px}
+.jog-lista .tag{font-size:11px; font-weight:800; text-transform:uppercase; color:var(--laranja)}
+.jog-lista .prog{font-size:12px; opacity:.75}
+.rk-sala .pos{width:24px; font-weight:900; font-size:18px; text-align:center}
+.rk-sala li:nth-child(1) .pos{color:#FFD23F} .rk-sala li:nth-child(2) .pos{color:#D7DCE6} .rk-sala li:nth-child(3) .pos{color:#E8A26B}
+.rk-sala li.eu{outline:2px solid var(--laranja)}
+.rk-sala b{font-size:18px}
+.aguarda{text-align:center; margin:0 0 4px}
+
 .cta .dica{margin:8px 0 0; text-align:center; font-size:12px; color:var(--muted)}
 .op-cfg{display:flex; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px solid var(--vidro-borda); cursor:pointer}
 .op-cfg:last-of-type{border-bottom:0}
@@ -210,6 +233,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 .box9 video{position:absolute; width:2px; height:2px; opacity:0; pointer-events:none}
 .sair{position:absolute; top:2.2%; left:3.5%; width:9%; aspect-ratio:1; border-radius:50%; border:0; background:rgba(0,0,90,.55); color:#fff; font-size:clamp(16px,3.5vh,26px); line-height:1; z-index:3}
 .recdot{position:absolute; top:9.4%; right:5%; background:rgba(0,0,40,.55); color:#fff; border-radius:20px; padding:3px 10px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:6px; z-index:3}
+.recdot[hidden]{display:none}
 .recdot i{width:8px; height:8px; border-radius:50%; background:var(--rosa)}
 @media (prefers-reduced-motion:no-preference){ .recdot i{animation:pisca 1s steps(2) infinite} }
 @keyframes pisca{50%{opacity:.2}}
@@ -221,7 +245,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <body>
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
-<script src="js/dados.js?v=2026-12-02"></script>
+<script src="js/dados.js?v=2026-12-04"></script>
 <script>
 
 /* =========================================================
@@ -249,6 +273,8 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
    Erro: 0. Com SEGUNDA_CHANCE = true, o acerto na segunda tentativa vale PONTOS_2A_TENTATIVA. */
 const SEGUNDA_CHANCE = false;
 /* fotos/iniciais dos jogadores nas alternativas (desligado enquanto não houver fotos) */
+/* Endereço do servidor das salas "Jogar com amigos" (Cloudflare Worker). Vazio = esconde o modo em grupo */
+const SERVIDOR_SALAS = '';
 const MOSTRAR_AVATAR = true;   /* fotos dos jogadores nas alternativas e na resposta (exceto "Escalação campeã") */
 /* narração completa só sem câmera; com câmera ligada, o narrador diz apenas o nome do jogo */
 const narracaoReduzida = () => !!S.camOk;
@@ -350,7 +376,22 @@ function parecidosEscudo(n,pool){ const viz=(DB.parecidos[n]||[]).filter(x=>x!==
 const GRANDES=['Corinthians','Palmeiras','Santos','São Paulo'];
 const artigo = c => ARTIGO_NA.includes(c)?'na':'no';
 const POOL = {escudo:null, silhueta:null};
-const poolCarreira = () => DB.jogadores.filter(j=>j.carreiraOk&&j.carreira.length<=8);
+/* "Quem é o jogador?": fica de fora quem passou por mais de MAX_CLUBES_CARREIRA clubes diferentes */
+const MAX_CLUBES_CARREIRA = 10;
+const poolCarreira = () => DB.jogadores.filter(j=>j.carreiraOk&&new Set(j.carreira).size<=MAX_CLUBES_CARREIRA);
+/* tem foto cadastrada em dados/fotos.csv? (sem a lista, considera que sim) */
+const temFoto = n => !DB.mapaFotos || !!DB.mapaFotos[slug(n)];
+/* alternativas do "Quem é o jogador?": primeiro os semelhantes de dados/semelhantes.csv (clubes em comum, mesma liga, mesma época);
+   se faltarem, completa com o cálculo automático. Evita repetir a mesma alternativa na partida. */
+function alternativasCarreira(j,uso){
+  const todos=[...DB.jogadores,...(DB.extras||[])], nomes=new Set(todos.map(d=>d.nome));
+  /* prioridade: quem tem foto (se o jogador da pergunta tem) e quem ainda não apareceu na partida */
+  const pena = n => (temFoto(j.nome)&&!temFoto(n)?10:0) + (uso.get(n)||0);
+  let esc=shuffle(((DB.semelhantes||{})[j.nome]||[]).filter(n=>n!==j.nome&&nomes.has(n))).sort((a,b)=>pena(a)-pena(b)).slice(0,3);
+  esc.forEach(nm=>uso.set(nm,(uso.get(nm)||0)+1));
+  if(esc.length<3) esc=esc.concat(parecidos(j,todos.filter(d=>!esc.includes(d.nome)),3-esc.length,uso));
+  return esc;
+}
 function combinacoes(clubes,k){ const out=[]; const rec=(ini,ac)=>{ if(ac.length===k){out.push(ac.slice()); return} for(let i=ini;i<clubes.length;i++){ac.push(clubes[i]); rec(i+1,ac); ac.pop()} }; rec(0,[]); return out }
 /* Jogou em todos: um time paulista + outro time qualquer da carreira do jogador.
    As erradas jogaram no time paulista (e não no outro) e, de preferência, em clubes do mesmo país/região do outro time. */
@@ -410,7 +451,9 @@ async function prepararPool(id){
 }
 function montarRodadas(id){
   if(id==='carreira'){ const pool=poolCarreira(), uso=new Map();
-    return shuffle(pool).slice(0,10).map(j=>({prompt:'Quem é o jogador?', badges:j.carreira, seq:true, opcoes:shuffle([j.nome,...parecidos(j,DB.jogadores,3,uso)]), avatares:true, certa:j.nome, respKey:'jogador:'+slug(j.nome), fala:'Quem é o jogador? '+j.carreira.map(pronuncia).join(', '), falaSeg:['Quem é o jogador?',...j.carreira], falaCurta:j.carreira.map(pronuncia).join(', '), falaSegCurta:[...j.carreira]})) }
+    return shuffle(pool).slice(0,10).map(j=>{ const opcoes=shuffle([j.nome,...alternativasCarreira(j,uso)]);
+      /* se alguma alternativa não tem foto, nenhuma mostra (senão a foto entregaria a resposta) */
+      return {prompt:'Quem é o jogador?', badges:j.carreira, seq:true, opcoes, avatares:opcoes.every(temFoto), certa:j.nome, respKey:'jogador:'+slug(j.nome), fala:'Quem é o jogador? '+j.carreira.map(pronuncia).join(', '), falaSeg:['Quem é o jogador?',...j.carreira], falaCurta:j.carreira.map(pronuncia).join(', '), falaSegCurta:[...j.carreira]} }) }
   if(id==='dois-clubes') return rodadasDois();
   if(id==='intruso') return rodadasIntruso();
   if(id==='quiz') return shuffle(DB.quiz).slice(0,10).map(c=>({prompt:c.q, opcoes:shuffle(c.opcoes), certa:c.certa, fala:c.q, falaSeg:[c.q]}));
@@ -447,7 +490,7 @@ let tick=null, raf=null, camVideo=null, cv=null, g=null, particulas=[];
 const W=720, ESC=1.5; let H=1280;
 
 function go(tela){ if(S.tela==='play'&&tela!=='play') sairDoPalco(); S.tela=tela; render(); window.scrollTo(0,0) }
-function render(){ ({home:renderHome, intro:renderIntro, play:renderPlay, result:renderResult})[S.tela]() }
+function render(){ ({home:renderHome, intro:renderIntro, play:renderPlay, result:renderResult, grupo:renderGrupo, grupoFim:renderGrupoFim})[S.tela]() }
 
 /* =========================================================
    ÁUDIO: efeitos e trilha sintetizados (entram no vídeo) + narração
@@ -638,6 +681,7 @@ function hidratarEscudos(raiz){
 }
 const ICO_CFG={
   eng:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  cheia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
   som:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   nar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
@@ -659,25 +703,28 @@ function renderIntro(){
       <summary><span class="tit-cfg"><span class="ic-cfg">${ICO_CFG.eng}</span>Ajustes</span><span class="res" id="cfg-res"></span></summary>
       <div class="itens">
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cam}</span><span class="t">Câmera<small>Grava você jogando para compartilhar</small></span><input type="checkbox" id="cam" ${S.usarCamera!==false?'checked':''}></label>
+        ${TELA_CHEIA_OK?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cheia}</span><span class="t">Tela cheia<small>Esconde as barras do navegador durante o jogo</small></span><input type="checkbox" id="cheia" ${S.telaCheia!==false?'checked':''}></label>`:''}
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.som}</span><span class="t">Som<small>Trilha e efeitos</small></span><input type="checkbox" id="som" ${S.som?'checked':''}></label>
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.nar}</span><span class="t">Narração<small id="nar-sub"></small></span><input type="checkbox" id="nar" ${S.narracao?'checked':''}></label>
       </div>
     </details>
     <div class="box entra" style="--d:.18s"><h3>Ranking${rk[0]?.ficticio?'<span class="selo">ilustrativo</span>':''}</h3>${tabelaRanking(rk)}</div>
-    <div class="cta"><button class="btn grande" id="comecar">Começar</button></div>
+    <div class="cta"><button class="btn grande" id="comecar">Começar</button>${SERVIDOR_SALAS?'<button class="btn sec grande" id="amigos">'+ICO_AMIGOS+'Jogar com amigos</button>':''}</div>
   </div>`;
   hidratarEscudos(app);
   document.getElementById('voltar').onclick=()=>go('home');
   const cam=document.getElementById('cam'), nsub=document.getElementById('nar-sub');
   const som=document.getElementById('som'), nar=document.getElementById('nar');
   const res=document.getElementById('cfg-res');
-  const atualiza=()=>{ S.usarCamera=cam.checked; S.som=som.checked; S.narracao=nar.checked;
+  const ch=document.getElementById('cheia');
+  const atualiza=()=>{ S.usarCamera=cam.checked; S.som=som.checked; S.narracao=nar.checked; if(ch) S.telaCheia=ch.checked;
     nsub.textContent = cam.checked ? 'Com câmera, lê só o nome do desafio' : 'Lê as perguntas e as respostas';
-    res.textContent = [cam.checked&&'Câmera', som.checked&&'Som', nar.checked&&'Narração'].filter(Boolean).join(' · ') || 'Tudo desligado';
+    res.textContent = [ch&&ch.checked&&'Tela cheia', cam.checked&&'Câmera', som.checked&&'Som', nar.checked&&'Narração'].filter(Boolean).join(' · ') || 'Tudo desligado';
   };
-  cam.onchange=atualiza; som.onchange=atualiza; nar.onchange=atualiza; atualiza();
+  cam.onchange=atualiza; som.onchange=atualiza; nar.onchange=atualiza; if(ch) ch.onchange=atualiza; atualiza();
   const bts=[document.getElementById('comecar')];
   bts[0].onclick=()=>iniciar(cam.checked);
+  const am=document.getElementById('amigos'); if(am){ bts.push(am); am.onclick=()=>{ G.modo='criar'; G.erro=''; go('grupo') } }
   const checar=()=>{ if(montarRodadas(g.id).length<4){ bts.forEach(b=>b.disabled=true); bts[0].textContent='Sem dados suficientes' } };
   if(g.id==='escudo'||g.id==='silhueta'){
     if(!POOL[g.id]){ bts.forEach(b=>b.disabled=true); const t=bts[0].textContent; bts[0].textContent='Preparando…';
@@ -700,22 +747,40 @@ function renderPlay(){
   </div></div>`;
   cv=document.getElementById('cv'); g=cv.getContext('2d'); camVideo=document.getElementById('cam');
   if(S.stream){ camVideo.srcObject=S.stream; camVideo.play().catch(()=>{}) }
-  document.getElementById('sair').onclick=()=>{ S.abortado=true; go('intro') };
+  document.getElementById('sair').onclick=()=>{ S.abortado=true; if(S.grupoJogo){ grupoEnviar({tipo:'sair'}); go('grupoFim') } else go('intro') };
   addEventListener('resize', posicionarOverlays);
   cancelAnimationFrame(raf); let last=performance.now();
   const loop=now=>{ if(S.tela!=='play') return; const dt=Math.min(.05,(now-last)/1000); last=now; desenhar(now,dt); raf=requestAnimationFrame(loop) };
   raf=requestAnimationFrame(loop);
 }
 function sairDoPalco(){
+  sairTelaCheia();
   clearInterval(tick); cancelAnimationFrame(raf); musicaDesliga(); NARR.id++; pararFala();
   if(S.recorder&&S.recorder.state!=='inactive'&&S.abortado){ S.recorder.onstop=null; S.recorder.stop(); S.gravando=false }
   if(S.stream&&S.abortado){ S.stream.getTracks().forEach(t=>t.stop()); S.stream=null }
   removeEventListener('resize', posicionarOverlays);
 }
 
-async function iniciar(comCamera){
-  audioInit();
-  S.rodadas=montarRodadas(S.game.id); S.i=0; S.pontos=0; S.disp=0; S.log=[]; S.final=false; S.finalAt=0; S.fb=null; S.abortado=false; particulas=[];
+/* tela cheia: Android, computador e iPad. No iPhone o Safari não permite (o jogo segue normal) */
+const TELA_CHEIA_OK = !!(document.fullscreenEnabled||document.webkitFullscreenEnabled) && !!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+async function entrarTelaCheia(){
+  if(!TELA_CHEIA_OK||S.telaCheia===false||document.fullscreenElement||document.webkitFullscreenElement) return;
+  const el=document.documentElement;
+  try{ await (el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen()); await espera(250) }catch(e){}
+}
+function sairTelaCheia(){ try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen() }catch(e){} }
+/* se a tela mudar de tamanho no meio da partida (tela cheia, barras do navegador), refaz o palco */
+addEventListener('fullscreenchange',()=>{ if(S.tela==='play') reajustarPalco() });
+function reajustarPalco(){
+  const ar=Math.min(2.17,Math.max(16/9,innerHeight/innerWidth)), nH=Math.round(W*ar/2)*2; if(nH===H||!cv) return;
+  H=nH; cv.height=H*ESC; const box=document.getElementById('box'); if(box){ box.style.aspectRatio=`${W}/${H}`; box.style.height=`min(100dvh, ${(100*H/W).toFixed(2)}vw)` }
+  g.setTransform(ESC,0,0,ESC,0,0); if(S.rodadas[S.i]&&!S.final) S.layout=calcularLayout(S.rodadas[S.i]); posicionarOverlays();
+}
+
+async function iniciar(comCamera, grupo=null){
+  audioInit(); await entrarTelaCheia();
+  S.grupoJogo=!!grupo;
+  S.rodadas=grupo?grupo.rodadas:montarRodadas(S.game.id); S.i=grupo?grupo.respondidas:0; S.pontos=grupo?grupo.pontos:0; S.disp=0; S.log=[]; S.final=false; S.finalAt=0; S.fb=null; S.abortado=false; particulas=[];
   S.camOk=false; S.video=null; if(S.videoUrl){URL.revokeObjectURL(S.videoUrl); S.videoUrl=null}
   if(comCamera){
     try{ S.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:true}); S.camOk=true }
@@ -726,8 +791,16 @@ async function iniciar(comCamera){
   if(NARR.indice&&AU.ctx) S.rodadas.forEach(r=>[...(r.falaSeg||[]), r.certa].forEach(x=>{ if(NARR.indice.has(slug(x))) bufferDe(x) }));
   S.rodadas.forEach(r=>{ if(r.clube) imgDe('clube:'+slug(r.clube)); if(r.imgKey) imgDe(r.imgKey); (r.badges||[]).forEach(b=>imgDe('clube:'+slug(b))); if(r.clube) imgDe('clube:'+slug(r.clube)); r.opcoes.forEach(o=>{ if(MOSTRAR_AVATAR&&r.avatares) imgDe('jogador:'+slug(o)); if(r.generico==='escudo') imgDe('clube:'+slug(o)) }) });
   S.pausado=true; S.contagemAt=performance.now(); go('play');
+  if(grupo){
+    /* partida em grupo: todos começam no mesmo instante, marcado pelo servidor; quem volta no meio da partida pula a contagem */
+    const falta=grupo.inicioLocal-Date.now();
+    if(falta>300){ S.contagemAt=performance.now()+falta-2550; await espera(Math.max(0,falta-2550)); if(S.abortado) return;
+      for(let n=0;n<3;n++){ SFX.beep(); await espera(850); if(S.abortado) return } }
+    else S.contagemAt=0;
+  } else {
   comecarGravacao();
   for(let n=0;n<3;n++){ SFX.beep(); await espera(RM?400:850); if(S.abortado) return }
+  }
   S.contagemAt=0; SFX.apito(); musicaLiga();
   novaRodada();
 }
@@ -754,6 +827,7 @@ function responder(valor){
   if(S.fb||S.pausado||S.final) return;
   const r=S.rodadas[S.i]; const left=restante(); pararRelogio();
   const certo = valor===r.certa;
+  if(S.grupoJogo) grupoEnviar({tipo:'resposta', i:S.i, valor, ms:Math.round((S.game.tempo-left)*1000)});
   const now=performance.now();
   if(certo){
     const pts=S.tentativa===1 ? pontosAcerto(left,S.game.tempo) : PONTOS_2A_TENTATIVA;
@@ -781,6 +855,7 @@ function proxima(){
 function posicaoNoRanking(){ const l=rankingDe(S.game.id); return l.filter(x=>x.pontos>S.pontos).length+1 }
 
 async function finalizar(){
+  if(S.grupoJogo){ S.final=true; clearInterval(tick); musicaDesliga(); SFX.fanfarra(); await espera(900); if(S.tela==='play') go('grupoFim'); return }
   S.final=true; S.finalAt=performance.now(); S.layout=null; clearInterval(tick); musicaDesliga(); posicionarOverlays();
   SFX.fanfarra(); const ac=S.log.filter(l=>l.ok).length; linhasRankingFinal().forEach(l=>{ if(l.ficticio) avatarImg(l.nome); else if(l.clube) imgDe('clube:'+slug(l.clube)) });
   falar(`Fim de jogo! Você fez ${fmtPts(S.pontos)} pontos e acertou ${ac} de ${S.rodadas.length}.`, ['Fim de jogo!']);
@@ -833,8 +908,11 @@ function calcularLayout(r){
   const z=zona(r), alt=z.bot-z.top;
   let L=null;
   if(S.camOk){
-    for(let k=1.4;k>=.55;k-=.05){ L=montarLayout(r,k); if(L.h<=alt&&L.okLinhas&&L.okOpc!==false) break }
-    L.y0=z.top+Math.max(0,alt-L.h); return L;
+    for(let k=1.4;k>=.7;k-=.05){ L=montarLayout(r,k); if(L.h<=alt&&L.okLinhas&&L.okOpc!==false) return (L.y0=z.top+alt-L.h, L) }
+    /* não coube na parte de baixo (ex.: carreira com muitos clubes): o bloco sobe sobre a câmera, mas nunca sai da tela */
+    const altMax=z.bot-262;
+    for(let k=1.2;k>=.55;k-=.05){ L=montarLayout(r,k); if(L.h<=altMax&&L.okLinhas&&L.okOpc!==false) break }
+    L.y0=Math.max(262, z.bot-L.h); return L;
   }
   /* sem câmera: medidas fixas, iguais em todos os jogos — cartão da pergunta com a mesma altura,
      respiro fixo e respostas com a mesma altura; o conteúdo se ajusta (k) para caber no cartão */
@@ -942,7 +1020,7 @@ function montarLayout(r,k){
     y+=fh+10*k;
   }
   if(r.badges){
-    const n=r.badges.length, porLinha=n<=3?n:n<=6?Math.ceil(n/2):Math.ceil(n/3), sep=34*k;
+    const n=r.badges.length, porLinha=S.camOk ? (n<=5?n:Math.ceil(n/2)) : (n<=3?n:n<=6?Math.ceil(n/2):Math.ceil(n/3)), sep=(S.camOk&&n>4?24:34)*k;   /* com câmera: até 5 por linha, para não cobrir o rosto */
     const b=Math.min((n<=2?170:n<=3?140:110)*k, (IW-(porLinha-1)*sep)/porLinha-22*k), slot=b+22*k, labW=slot+(porLinha<=2?sep*.8:0);
     /* um único tamanho de fonte para todos os nomes da rodada, em até 2 linhas */
     let lab=Math.max(14,Math.round(22*k));
@@ -1329,6 +1407,158 @@ function renderResult(){
   document.getElementById('inicio').onclick=()=>go('home');
 }
 
+
+/* =========================================================
+   JOGAR COM AMIGOS (salas de até 8 pessoas, servidor em SERVIDOR_SALAS)
+   ========================================================= */
+const ICO_AMIGOS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/></svg>';
+const G={modo:'criar', codigo:'', token:'', ws:null, fase:'', jogadores:[], souCriador:false, erro:'', ranking:null, total:0, conectado:false, saindo:false, espera:1000, pingT:null, jogando:false, max:8, min:2, preparando:false};
+const lerToken=c=>{ try{ return localStorage.getItem('sala:'+c)||'' }catch(e){ return '' } };
+const gravarToken=(c,t)=>{ try{ t?localStorage.setItem('sala:'+c,t):localStorage.removeItem('sala:'+c) }catch(e){} };
+const linkSala=()=>location.origin+location.pathname+'?sala='+G.codigo;
+async function api(caminho, corpo){
+  try{
+    const r=await fetch(SERVIDOR_SALAS.replace(/\/$/,'')+'/api/salas'+caminho, corpo?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(corpo)}:{});
+    return {ok:r.ok, status:r.status, dados:await r.json().catch(()=>({}))};
+  }catch(e){ return {ok:false, status:0, dados:{erro:'Sem conexão com o servidor. Confira a internet e tente de novo.'}} }
+}
+async function grupoAbrirConvite(cod){
+  G.codigo=String(cod).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5); G.erro='';
+  const r=await api('/'+G.codigo);
+  if(!r.ok){ S.game=S.game||GAMES[0]; G.modo='invalida'; G.erro=r.dados.erro||'Sala não encontrada.'; S.tela='grupo'; return render() }
+  S.game=GAMES.find(x=>x.id===r.dados.jogo)||GAMES[0];
+  const tk=lerToken(G.codigo);
+  if(tk){ const e=await api('/'+G.codigo+'/entrar',{token:tk}); if(e.ok){ G.token=e.dados.token; S.tela='grupo'; render(); return grupoConectar() } gravarToken(G.codigo,'') }
+  if(r.dados.fase!=='espera'){ G.modo='invalida'; G.erro=r.dados.fase==='fim'?'Esta partida já terminou.':'A partida desta sala já começou.' }
+  else if(r.dados.cheia){ G.modo='invalida'; G.erro='A sala está cheia.' }
+  else G.modo='entrar';
+  G.convidados=r.dados.jogadores||[];
+  S.tela='grupo'; render();
+}
+async function grupoEnviarApelido(apelido){
+  const r = G.modo==='criar' ? await api('',{jogo:S.game.id, apelido}) : await api('/'+G.codigo+'/entrar',{apelido});
+  if(!r.ok){ G.erro=r.dados.erro||'Não foi possível entrar na sala.'; return render() }
+  G.codigo=r.dados.codigo||G.codigo; G.token=r.dados.token; G.erro=''; gravarToken(G.codigo,G.token);
+  try{ localStorage.setItem('apelido',apelido) }catch(e){}
+  history.replaceState(null,'',location.pathname+'?sala='+G.codigo);
+  render(); grupoConectar();
+}
+function grupoConectar(){
+  if(G.ws&&G.ws.readyState<2) return;
+  G.saindo=false;
+  const ws=new WebSocket(SERVIDOR_SALAS.replace(/\/$/,'').replace(/^http/,'ws')+`/api/salas/${G.codigo}/ws?token=${G.token}`); G.ws=ws;
+  ws.onopen=()=>{ G.conectado=true; G.espera=1000; clearInterval(G.pingT); G.pingT=setInterval(()=>grupoEnviar({tipo:'ping'}),25000); grupoAtualizar() };
+  ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data) }catch(x){ return } grupoMensagem(m) };
+  ws.onclose=ev=>{ G.conectado=false; clearInterval(G.pingT); if(G.ws!==ws) return; G.ws=null;
+    if(ev.reason==='sala encerrada'){ G.erro='Esta sala foi encerrada.'; grupoAtualizar(); return }
+    if(!G.saindo){ setTimeout(()=>{ if(!G.saindo&&G.token) grupoConectar() }, G.espera); G.espera=Math.min(8000,G.espera*2) }
+    grupoAtualizar() };
+}
+addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&G.token&&!G.saindo&&(!G.ws||G.ws.readyState>1)) grupoConectar() });
+function grupoEnviar(m){ if(G.ws&&G.ws.readyState===1) G.ws.send(JSON.stringify(m)) }
+function grupoMensagem(m){
+  if(m.tipo==='erro'){ G.erro=m.msg; G.preparando=false; return grupoAtualizar() }
+  if(m.tipo==='sala'){ G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.fase=m.fase; return grupoAtualizar() }
+  if(m.tipo!=='estado') return;
+  G.fase=m.fase; G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.max=m.max||8; G.min=m.min||2;
+  if(m.fase==='jogo'){
+    if(m.terminou){ if(S.tela!=='grupoFim'&&!(S.tela==='play'&&!S.final)) go('grupoFim'); return }
+    if(S.tela==='play'||G.jogando) return;
+    G.jogando=true; G.preparando=false; S.game=GAMES.find(x=>x.id===m.jogo)||S.game;
+    const desvio=m.agora-Date.now();
+    iniciar(false,{rodadas:m.rodadas, respondidas:m.respondidas, pontos:m.pontos, inicioLocal:m.inicio-desvio});
+    return;
+  }
+  if(m.fase==='fim'){ G.ranking=m.ranking; G.total=m.total; G.jogando=false;
+    if(S.tela==='grupo') go('grupoFim'); else grupoAtualizar(); return }
+  grupoAtualizar();
+}
+function grupoAtualizar(){ if(S.tela==='grupo'||S.tela==='grupoFim') render() }
+function grupoSairDaSala(){
+  G.saindo=true; grupoEnviar({tipo:'sair'}); try{ G.ws&&G.ws.close() }catch(e){}
+  gravarToken(G.codigo,''); Object.assign(G,{codigo:'',token:'',ws:null,fase:'',jogadores:[],ranking:null,erro:'',jogando:false});
+  history.replaceState(null,'',location.pathname);
+}
+function listaJogadores(){
+  return `<ul class="jog-lista">${G.jogadores.map(j=>`<li class="${j.conectado?'':'off'}"><span class="ini" style="background:${corDe(j.apelido)}">${esc(iniciais(j.apelido))}</span><span class="nm">${esc(j.apelido)}${j.voce?' <em>(você)</em>':''}</span>${j.criador?'<span class="tag">criou a sala</span>':''}${G.fase==='jogo'?`<span class="prog">${j.terminou?'terminou':`rodada ${Math.min(j.rodada+1,10)}`}</span>`:''}${j.conectado?'':'<span class="prog">desconectado</span>'}</li>`).join('')}</ul>`;
+}
+function renderGrupo(){
+  const g0=S.game;
+  if(G.modo==='invalida'&&!G.token){
+    app.innerHTML=`<div class="page"><h2 class="titulo-jogo">Jogar com amigos</h2><div class="box"><p class="lead">${esc(G.erro)}</p></div>
+      <div class="row"><button class="btn" id="novo">Criar uma sala</button><button class="btn sec" id="inicio">Outros desafios</button></div></div>`;
+    document.getElementById('novo').onclick=()=>{ history.replaceState(null,'',location.pathname); G.modo='criar'; G.erro=''; G.codigo=''; render() };
+    document.getElementById('inicio').onclick=()=>{ history.replaceState(null,'',location.pathname); go('home') };
+    return;
+  }
+  if(!G.token){
+    let ap=''; try{ ap=localStorage.getItem('apelido')||'' }catch(e){}
+    const convite = G.modo==='entrar';
+    app.innerHTML=`<div class="page">
+      <button class="back ic" id="voltar" aria-label="Voltar">‹</button>
+      <h2 class="titulo-jogo entra">${convite?'Você foi convidado':'Jogar com amigos'}</h2>
+      <section class="como entra" style="--d:.06s">
+        <p class="desc">${convite?`Jogo: <b>${esc(g0.nome)}</b>${G.convidados&&G.convidados.length?`<br>Na sala: ${G.convidados.map(esc).join(', ')}`:''}`:`Crie uma sala de <b>${esc(g0.nome)}</b>, mande o link para até 7 amigos e joguem juntos. O ranking aparece no fim.`}</p>
+        <form id="f-ap" class="form-ap" autocomplete="off">
+          <label for="ap">Seu apelido</label>
+          <input id="ap" maxlength="16" minlength="2" required value="${esc(ap)}" placeholder="Como os outros vão ver você">
+          <p class="note">Usamos só o apelido, que fica visível para quem está na sala e é apagado depois da partida.</p>
+          ${G.erro?`<p class="erro-ap" role="alert">${esc(G.erro)}</p>`:''}
+          <button class="btn grande" type="submit">${convite?'Entrar na sala':'Criar sala'}</button>
+        </form>
+      </section></div>`;
+    document.getElementById('voltar').onclick=()=>{ history.replaceState(null,'',location.pathname); G.erro=''; go(convite?'home':'intro') };
+    const f=document.getElementById('f-ap');
+    f.onsubmit=e=>{ e.preventDefault(); const b=f.querySelector('button'); b.disabled=true; b.textContent='Aguarde…'; grupoEnviarApelido(document.getElementById('ap').value) };
+    return;
+  }
+  const n=G.jogadores.length, pode=G.souCriador&&n>=G.min&&G.conectado&&!G.preparando;
+  const msg=`Vem jogar "${g0.nome}" comigo no Desafio Futebol Paulista: ${linkSala()}`;
+  app.innerHTML=`<div class="page">
+    <h2 class="titulo-jogo">${esc(g0.nome)}</h2>
+    <section class="como">
+      <p class="desc">Sala <b class="sala-cod">${esc(G.codigo)}</b> · ${n}/${G.max} pessoas${G.conectado?'':' · <span class="erro-ap">reconectando…</span>'}</p>
+      <div class="row convite">
+        ${navigator.share?'<button class="btn" id="compart">Convidar</button>':''}
+        <a class="btn sec" id="zap" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
+        <button class="btn sec" id="copiar">Copiar link</button>
+      </div>
+      <p class="note" id="msg-cp" role="status"></p>
+    </section>
+    <div class="box"><h3>Na sala</h3>${listaJogadores()}</div>
+    ${G.erro?`<p class="erro-ap" role="alert">${esc(G.erro)}</p>`:''}
+    <div class="cta">
+      ${G.souCriador?`<button class="btn grande" id="comecar" ${pode?'':'disabled'}>${G.preparando?'Preparando…':n<G.min?'Aguardando amigos':'Começar partida'}</button>`
+        :`<p class="lead aguarda">Aguardando ${esc((G.jogadores.find(j=>j.criador)||{}).apelido||'quem criou a sala')} começar…</p>`}
+      <button class="btn sec" id="sairsala">Sair da sala</button>
+    </div>
+  </div>`;
+  const cp=document.getElementById('msg-cp');
+  const sh=document.getElementById('compart'); if(sh) sh.onclick=()=>navigator.share({title:'Desafio Futebol Paulista', text:msg}).catch(()=>{});
+  document.getElementById('copiar').onclick=async()=>{ try{ await navigator.clipboard.writeText(linkSala()); cp.textContent='Link copiado.' }catch(e){ cp.textContent=linkSala() } };
+  document.getElementById('sairsala').onclick=()=>{ grupoSairDaSala(); go('intro') };
+  const bc=document.getElementById('comecar');
+  if(bc) bc.onclick=async()=>{ G.preparando=true; G.erro=''; render();
+    if((S.game.id==='escudo'||S.game.id==='silhueta')&&!POOL[S.game.id]) await prepararPool(S.game.id);
+    const rod=JSON.parse(JSON.stringify(montarRodadas(S.game.id)));
+    if(rod.length<4){ G.preparando=false; G.erro='Sem dados suficientes para este jogo.'; return render() }
+    grupoEnviar({tipo:'comecar', rodadas:rod}) };
+}
+function renderGrupoFim(){
+  const g0=S.game, rk=G.ranking, eu=(G.jogadores.find(j=>j.voce)||{});
+  const minha=rk?rk.find(r=>r.voce):null;
+  const pts=minha?minha.pontos:S.pontos;
+  app.innerHTML=`<div class="page">
+    <h2 class="titulo-jogo">${esc(g0.nome)}</h2>
+    <div><div class="big">${fmtPts(pts)}</div><p class="lead">pontos${rk&&minha?` · ${rk.indexOf(minha)+1}º lugar na sala`:''}</p></div>
+    ${rk?`<div class="box"><h3>Ranking da sala</h3><ol class="rk-sala">${rk.map((r,i)=>`<li class="${r.voce?'eu':''}"><span class="pos">${i+1}</span><span class="ini" style="background:${corDe(r.apelido)}">${esc(iniciais(r.apelido))}</span><span class="nm">${esc(r.apelido)}${r.voce?' <em>(você)</em>':''}<small>${r.acertos}/${G.total} acertos${r.completo?'':' · não terminou'}</small></span><b>${fmtPts(r.pontos)}</b></li>`).join('')}</ol></div>`
+      :`<div class="box"><h3>Aguardando os outros jogadores…</h3>${listaJogadores()}<p class="note">O ranking aparece quando todos terminarem.</p></div>`}
+    <div class="row"><button class="btn" id="nova">Nova sala</button><button class="btn sec" id="inicio">Outros desafios</button></div>
+  </div>`;
+  document.getElementById('nova').onclick=()=>{ grupoSairDaSala(); G.modo='criar'; go('grupo') };
+  document.getElementById('inicio').onclick=()=>{ grupoSairDaSala(); go('home') };
+}
+
 /* avisa na tela, em vez de travar em silêncio */
 function mostrarErro(msg){
   if(S.tela==='play'){ S.abortado=true; sairDoPalco(); S.tela='erro' }
@@ -1339,7 +1569,7 @@ addEventListener('unhandledrejection', e=>{ const r=e.reason; if(r&&['AbortError
 const FALTANDO=[['carregarDados',typeof carregarDados],['carregarImagem',typeof carregarImagem],['nomesBase',typeof nomesBase],['pronuncia',typeof pronuncia],['existe',typeof existe]].filter(x=>x[1]==='undefined').map(x=>x[0]);
 app.innerHTML='<div class="page"><p class="lead">Carregando…</p></div>';
 if(FALTANDO.length) throw new Error('O arquivo js/dados.js está desatualizado ou não foi encontrado (faltando: '+FALTANDO.join(', ')+').');
-Promise.all([carregarDados(), carregarIndiceNarracao()]).then(render).catch(e=>{
+Promise.all([carregarDados(), carregarIndiceNarracao()]).then(()=>{ const cod=new URLSearchParams(location.search).get('sala'); if(cod&&SERVIDOR_SALAS) grupoAbrirConvite(cod); else render() }).catch(e=>{
   app.innerHTML=`<div class="page"><h2>Não foi possível carregar os dados</h2><p class="lead">${esc(e.message)}.</p><p class="note">Se o arquivo foi aberto direto do computador, use um servidor local (veja o LEIA-ME).</p></div>`;
 });
 </script>
