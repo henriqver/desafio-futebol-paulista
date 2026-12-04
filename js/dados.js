@@ -12,6 +12,8 @@ const CONFIG = {
   clubes:    'dados/clubes.csv',      // Clube, País, Estado — usado para montar alternativas erradas parecidas
   parecidos: 'dados/escudos-parecidos.csv', // Clube; Parecidos (escudos de silhueta parecida, separados por |) — jogo "Adivinhe o escudo"
   fotos:     'dados/fotos.csv',       // (opcional) Jogador, Arquivo — fotos em jogadores/; "(sem foto)" = não tentar carregar
+  semelhantes:'dados/semelhantes.csv', // (opcional) Jogador, Semelhantes (separados por |) — alternativas erradas do jogo "Quem é o jogador?"
+  extras:    'dados/jogadores-extras.csv', // (opcional) mesmo formato de jogadores.csv — só aparecem como alternativa errada, não entram nos jogos
   escalacoes:'dados/escalacoes.csv',  // Ano; Time; Escalação (11 titulares, do goleiro ao ataque); Substitutos; Esquema (opcional, ex.: 4-3-3)
   pastaEscudos: 'escudos/',           // padrão: escudos/<nome-do-clube>.png   (ex.: escudos/sao-paulo.png)
   pastaFotos:   'jogadores/',         // padrão: jogadores/<nome-do-jogador>.png (ex.: jogadores/ademir-da-guia.png)
@@ -54,25 +56,26 @@ async function baixar(url, obrigatorio){
 }
 
 /* base carregada */
-const DB = {jogadores:[], porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, mapaFotos:null, problemas:[]};
+const DB = {jogadores:[], extras:[], semelhantes:{}, porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, mapaFotos:null, problemas:[]};
 let RANKING_FIXO = {};
 async function carregarDados(){
-  const [jog, quiz, rank, esc, clu, escal, par, fot] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos), baixar(CONFIG.fotos)]);
+  const [jog, quiz, rank, esc, clu, escal, par, fot, sem, ext] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos), baixar(CONFIG.fotos), baixar(CONFIG.semelhantes), baixar(CONFIG.extras)]);
+  sem.forEach(r=>{ const n=String(col(r,'Jogador')||'').trim(); if(n) DB.semelhantes[n]=String(col(r,'Semelhantes')||'').split('|').map(x=>x.trim()).filter(Boolean) });
   if(fot.length){ DB.mapaFotos={}; fot.forEach(r=>{ const n=String(col(r,'Jogador')||'').trim(), a=String(col(r,'Arquivo')||'').trim(); if(n) DB.mapaFotos[slug(n)] = /^\(|^$/.test(a) ? '' : a }) }
   par.forEach(r=>{ const c=clubeOk(col(r,'Clube')); if(c) DB.parecidos[c]=String(col(r,'Parecidos')||'').split('|').map(x=>clubeOk(x.trim())).filter(Boolean) });
   escal.forEach((r,i)=>{ const time=clubeOk(col(r,'Time')), ano=col(r,'Ano'), tit=lista(col(r,'Escalação','Escalacao','Titulares')), res=lista(col(r,'Substitutos','Reservas'));
     if(!time||!ano) return;
     if(tit.length!==11){ DB.problemas.push(`Escalações, linha ${i+2} (${time} ${ano}): ${tit.length} titulares (o certo são 11).`); return }
-    /* formatos aceitos: "Nome [LD x83 y32]" (posição e coordenadas do campinho), "LD:Nome" ou só "Nome" */
+    /* formatos aceitos: "Nome [LD x83 y32]" ou "Nome [LD x83 y32 #2]" (posição, coordenadas do campinho e, opcional, número da camisa), "LD:Nome" ou só "Nome" */
     const itens=tit.map(t=>{
-      let m=t.match(/^(.*?)\s*\[\s*([A-Za-z]{2,4})\s+x\s*([\d.]+)\s+y\s*([\d.]+)\s*\]$/);
-      if(m) return {nome:m[1].trim(), cod:m[2].toUpperCase(), x:+m[3], y:+m[4]};
+      let m=t.match(/^(.*?)\s*\[\s*([A-Za-z]{2,4})\s+x\s*([\d.]+)\s+y\s*([\d.]+)(?:\s+#\s*(\d{1,2}))?\s*\]$/);
+      if(m) return {nome:m[1].trim(), cod:m[2].toUpperCase(), x:+m[3], y:+m[4], num:m[5]||''};
       m=t.match(/^([A-Za-z]{2,4})\s*:\s*(.+)$/); return m?{cod:m[1].toUpperCase(), nome:m[2].trim()}:{cod:'', nome:t};
     });
     const nomeLimpo = t => t.replace(/\s*\[.*\]\s*$/,'').replace(/^[A-Za-z]{2,4}\s*:\s*/,'').trim();
     const esqTxt=(col(r,'Formação','Formacao','Esquema')||'').match(/\d(-\d)+/), esq=esqTxt?esqTxt[0].split('-').map(Number):[];
     const codRes = t => ((t.match(/\[\s*([A-Za-z]{2,4})\b/)||[])[1]||'').toUpperCase();
-    DB.escalacoes.push({ano, time, jogo:col(r,'Jogo'), titulares:itens.map(x=>x.nome), posicoes:itens.map(x=>x.cod||''), reservas:res.map(nomeLimpo).filter(Boolean), posReservas:res.filter(t=>nomeLimpo(t)).map(codRes),
+    DB.escalacoes.push({ano, time, jogo:col(r,'Jogo'), titulares:itens.map(x=>x.nome), posicoes:itens.map(x=>x.cod||''), numeros:itens.map(x=>x.num||''), reservas:res.map(nomeLimpo).filter(Boolean), posReservas:res.filter(t=>nomeLimpo(t)).map(codRes),
       slots: itens.every(x=>x.x!=null) ? itens.map(x=>({px:x.x/100, py:x.y/100})) : posicoesEscalacao(itens, esq.reduce((a,b)=>a+b,0)===10 ? [1,...esq] : [1,4,3,3])}) });
   clu.forEach(r=>{ const c=col(r,'Clube'); if(c) DB.clubeInfo[slug(clubeOk(c))]={pais:col(r,'País','Pais'), uf:col(r,'Estado','UF')} });
   const vistos=new Set();
@@ -88,6 +91,9 @@ async function carregarDados(){
     DB.jogadores.push(j);
     paulistas.forEach(c=>{ if(!DB.porClube.has(c)) DB.porClube.set(c,[]); DB.porClube.get(c).push(j) });
   });
+  /* jogadores que só aparecem como alternativa errada (não entram em nenhum jogo como resposta) */
+  ext.forEach(r=>{ const nome=col(r,'Jogador'); if(!nome||vistos.has(norm(nome))) return; vistos.add(norm(nome));
+    DB.extras.push({nome, paulistas:[...new Set(lista(col(r,'Times Paulistas que Passou')).map(clubeOk))], carreira:lista(col(r,'Todos os Times da Carreira')).map(clubeOk), extra:true}) });
   DB.quiz=quiz.map(r=>({q:col(r,'Pergunta'), certa:col(r,'Resposta certa','Certa'), err:[col(r,'Errada 1'),col(r,'Errada 2'),col(r,'Errada 3')]}))
     .filter(q=>q.q&&q.certa&&q.err.every(Boolean)).map(q=>({q:q.q, certa:q.certa, opcoes:[q.certa,...q.err]}));
   const jogos=['carreira','dois-clubes','intruso','escudo','escalacao','quiz'];
