@@ -14,6 +14,7 @@ const CONFIG = {
   fotos:     'dados/fotos.csv',       // (opcional) Jogador, Arquivo — fotos em jogadores/; "(sem foto)" = não tentar carregar
   semelhantes:'dados/semelhantes.csv', // (opcional) Jogador, Semelhantes (separados por |) — alternativas erradas do jogo "Quem é o jogador?"
   extras:    'dados/jogadores-extras.csv', // (opcional) mesmo formato de jogadores.csv — só aparecem como alternativa errada, não entram nos jogos
+  atuais:    'dados/elencos-atuais.csv', // (opcional) Jogador, Clube — elenco atual; no "Quem é o intruso?" quem está hoje no clube fica de fora
   escalacoes:'dados/escalacoes.csv',  // Ano; Time; Escalação (11 titulares, do goleiro ao ataque); Substitutos; Esquema (opcional, ex.: 4-3-3)
   pastaEscudos: 'escudos/',           // padrão: escudos/<nome-do-clube>.png   (ex.: escudos/sao-paulo.png)
   pastaFotos:   'jogadores/',         // padrão: jogadores/<nome-do-jogador>.png (ex.: jogadores/ademir-da-guia.png)
@@ -56,10 +57,11 @@ async function baixar(url, obrigatorio){
 }
 
 /* base carregada */
-const DB = {jogadores:[], extras:[], semelhantes:{}, porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, mapaFotos:null, problemas:[]};
+const DB = {jogadores:[], extras:[], semelhantes:{}, atuais:{}, porClube:new Map(), quiz:[], ranking:{}, mapaEscudos:{}, clubesComEscudo:[], clubeInfo:{}, escalacoes:[], parecidos:{}, mapaFotos:null, problemas:[]};
 let RANKING_FIXO = {};
 async function carregarDados(){
-  const [jog, quiz, rank, esc, clu, escal, par, fot, sem, ext] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos), baixar(CONFIG.fotos), baixar(CONFIG.semelhantes), baixar(CONFIG.extras)]);
+  const [jog, quiz, rank, esc, clu, escal, par, fot, sem, ext, atu] = await Promise.all([baixar(CONFIG.jogadores,true), baixar(CONFIG.quiz), baixar(CONFIG.ranking), baixar(CONFIG.escudos), baixar(CONFIG.clubes), baixar(CONFIG.escalacoes), baixar(CONFIG.parecidos), baixar(CONFIG.fotos), baixar(CONFIG.semelhantes), baixar(CONFIG.extras), baixar(CONFIG.atuais)]);
+  atu.forEach(r=>{ const n=String(col(r,'Jogador')||'').trim(), c=String(col(r,'Clube')||'').trim(); if(n&&c) (DB.atuais[n]=DB.atuais[n]||[]).push(c) });
   sem.forEach(r=>{ const n=String(col(r,'Jogador')||'').trim(); if(n) DB.semelhantes[n]=String(col(r,'Semelhantes')||'').split('|').map(x=>x.trim()).filter(Boolean) });
   if(fot.length){ DB.mapaFotos={}; fot.forEach(r=>{ const n=String(col(r,'Jogador')||'').trim(), a=String(col(r,'Arquivo')||'').trim(); if(n) DB.mapaFotos[slug(n)] = /^\(|^$/.test(a) ? '' : a }) }
   par.forEach(r=>{ const c=clubeOk(col(r,'Clube')); if(c) DB.parecidos[c]=String(col(r,'Parecidos')||'').split('|').map(x=>clubeOk(x.trim())).filter(Boolean) });

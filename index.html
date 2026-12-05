@@ -245,7 +245,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <body>
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
-<script src="js/dados.js?v=2026-12-04"></script>
+<script src="js/dados.js?v=2026-12-04b"></script>
 <script>
 
 /* =========================================================
@@ -455,15 +455,40 @@ function parecidos(j,pool,n=3,uso=new Map()){
   esc.forEach(nm=>uso.set(nm,(uso.get(nm)||0)+1));  /* evita repetir as mesmas alternativas na partida */
   return esc;
 }
+/* Quem é o intruso: o intruso nunca jogou no clube, mas tem "cara" de quem jogou:
+   1) passou pelo rival da mesma cidade (Guarani -> Ponte Preta) ou, para clube do interior, por outro clube do interior paulista;
+   2) pista falsa: tem outro clube em comum com os três que jogaram no clube da pergunta (ex.: todos passaram pelo Palmeiras).
+   Quem está hoje no clube (dados/elencos-atuais.csv) não aparece na rodada desse clube: seria fácil demais. */
+const interiorSP = c => infoClube(c).uf==='SP' && !GRANDES.includes(c) && CIDADE_DE.get(c)!==CIDADE_DE.get('Corinthians');
+function simIntruso(x,c){
+  if(x===c) return 0;
+  if(CIDADE_DE.has(x)&&CIDADE_DE.get(x)===CIDADE_DE.get(c)) return 4;
+  if(interiorSP(c)&&interiorSP(x)) return 3;
+  return infoClube(x).uf&&infoClube(x).uf===infoClube(c).uf ? 2.5 : 0;
+}
+const estaNoClube = (n,c) => ((DB.atuais||{})[n]||[]).includes(c);
 function rodadasIntruso(){
-  const clubes=shuffle([...DB.porClube.entries()].filter(([,l])=>l.length>=5).map(([c])=>c));
+  const todos=[...DB.jogadores,...(DB.extras||[])];
+  const clubes=shuffle([...DB.porClube.entries()].filter(([c,l])=>l.filter(j=>temFoto(j.nome)&&!estaNoClube(j.nome,c)).length>=5).map(([c])=>c));
   if(!clubes.length) return [];
-  return Array.from({length:10},(_,i)=>{
-    const c=clubes[i%clubes.length], jogaram=shuffle(DB.porClube.get(c)).slice(0,3).map(j=>j.nome);
-    const fora=DB.jogadores.filter(j=>!j.paulistas.includes(c)&&!j.carreira.includes(c)), parecidos=fora.filter(j=>j.paulistas.some(p=>GRANDES.includes(p)));
-    const intr=shuffle(parecidos.length?parecidos:fora)[0].nome;
-    return {prompt:`Quem nunca jogou ${artigo(c)} ${c}?`, clube:c, opcoes:shuffle([...jogaram,intr]), avatares:true, certa:intr, fala:`Quem nunca jogou ${artigo(c)} ${pronuncia(c)}?`, falaSeg:[`Quem nunca jogou ${artigo(c)}`, c], falaCurta:pronuncia(c), falaSegCurta:[c]};
-  });
+  const usados=new Set(), out=[];
+  for(let i=0;out.length<10&&i<clubes.length*3;i++){
+    const c=clubes[i%clubes.length], jog=DB.porClube.get(c).filter(j=>temFoto(j.nome)&&!estaNoClube(j.nome,c)), nomesJog=new Set(jog.map(j=>j.nome));
+    /* candidatos a intruso, com a melhor pista falsa (clube em comum com quem jogou no clube da pergunta) */
+    const cand=todos.filter(d=>!nomesJog.has(d.nome)&&!usados.has(d.nome)&&temFoto(d.nome)&&!estaNoClube(d.nome,c)&&naoJogouEm(d,c)).map(d=>{
+      const cs=clubesDe(d).filter(x=>x!==c), viz=Math.max(0,...cs.map(x=>simIntruso(x,c)));
+      let X=null, k=0; cs.forEach(x=>{ const n=jog.filter(j=>!usados.has(j.nome)&&jogouEm(j,x)).length; if(n>k){k=n;X=x} });
+      return {d, X, k, viz, r:viz+.6*Math.min(3,k)+Math.random()*.8} }).filter(o=>o.viz>=2.5&&o.k>=1).sort((a,b)=>b.r-a.r);
+    if(!cand.length) continue;
+    const {d,X}=cand[Math.random()*Math.min(3,cand.length)|0];
+    /* os três certos: primeiro quem também passou pelo clube da pista falsa */
+    const livres=jog.filter(j=>!usados.has(j.nome)), comX=shuffle(livres.filter(j=>jogouEm(j,X))), semX=shuffle(livres.filter(j=>!jogouEm(j,X)));
+    const jogaram=[...comX,...semX].slice(0,3).map(j=>j.nome); if(jogaram.length<3) continue;
+    [d.nome,...jogaram].forEach(n=>usados.add(n));
+    const opcoes=shuffle([...jogaram,d.nome]);
+    out.push({prompt:`Quem nunca jogou ${artigo(c)} ${c}?`, clube:c, opcoes, avatares:opcoes.every(temFoto), certa:d.nome, pista:X, fala:`Quem nunca jogou ${artigo(c)} ${pronuncia(c)}?`, falaSeg:[`Quem nunca jogou ${artigo(c)}`, c], falaCurta:pronuncia(c), falaSegCurta:[c]});
+  }
+  return out;
 }
 async function prepararPool(id){
   if(POOL[id]) return POOL[id];
