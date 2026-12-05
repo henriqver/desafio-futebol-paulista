@@ -245,6 +245,9 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .rede:hover{background:var(--laranja)}
 .rede svg{width:18px; height:18px}
 .rank .av{width:34px; height:34px; border-radius:50%; display:block; flex:none}
+.ini-rank{width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; color:#fff; flex:none}
+.box-envio .linha{display:flex; gap:10px} .box-envio .linha input{flex:1; min-width:0}
+.box-envio .btn{white-space:nowrap} .box-envio .ok-envio{font-weight:700; font-size:16px; margin:4px 0 0}
 .rank .pessoa{display:flex; align-items:center; gap:10px}
 .rank .perfil{display:block; font-size:12px; color:var(--muted); font-weight:500}
 .rank tr.voce .perfil{color:rgba(255,255,255,.85)}
@@ -300,6 +303,9 @@ const SEGUNDA_CHANCE = false;
 /* fotos/iniciais dos jogadores nas alternativas (desligado enquanto não houver fotos) */
 /* Endereço do servidor das salas "Jogar com amigos" (Cloudflare Worker). Vazio = esconde o modo em grupo */
 const SERVIDOR_SALAS = 'https://desafio-fut-paulista-salas.henriqver.workers.dev';
+/* RANKING DE TESTE: pontuações reais (apelido + pontos) guardadas no mesmo servidor das salas.
+   false = volta ao ranking ilustrativo. As participações gravadas (ranking.csv) sempre têm prioridade. */
+const RANKING_REAL = true;
 const MOSTRAR_AVATAR = true;   /* fotos dos jogadores nas alternativas e na resposta (exceto "Escalação campeã") */
 /* narração completa só sem câmera; com câmera ligada, o narrador diz apenas o nome do jogo */
 const narracaoReduzida = () => !!S.camOk;
@@ -687,7 +693,24 @@ function rankingFicticio(id){
   let p=860+rnd()*100; const ordem=[...NOMES_FICT].sort(()=>rnd()-.5);
   return ordem.map(([nome,perfil])=>{ const r={nome, perfil, pontos:Math.round(p), ficticio:true}; p-=20+rnd()*60; return r });
 }
-const rankingDe = id => (RANKING_FIXO[id]&&RANKING_FIXO[id].length) ? RANKING_FIXO[id] : rankingFicticio(id);
+let RANKING_ONLINE = {}, RANKING_ONLINE_OK = false;
+const rankingOnline = id => (RANKING_ONLINE[id]||[]).map(r=>({nome:r.apelido, perfil:'', pontos:r.pontos, online:true}));
+const rankingDe = id => (RANKING_FIXO[id]&&RANKING_FIXO[id].length) ? RANKING_FIXO[id]
+  : (RANKING_REAL && (RANKING_ONLINE[id]||[]).length) ? rankingOnline(id) : rankingFicticio(id);
+const seloRanking = rk => rk[0]?.ficticio ? '<span class="selo">ilustrativo</span>' : rk[0]?.online ? '<span class="selo">teste</span>' : '';
+const usaRankingOnline = id => RANKING_REAL && !!SERVIDOR_SALAS && RANKING_ONLINE_OK && !(RANKING_FIXO[id]&&RANKING_FIXO[id].length);
+async function carregarRankingOnline(){
+  if(!RANKING_REAL||!SERVIDOR_SALAS) return;
+  try{
+    const r=await fetch(SERVIDOR_SALAS.replace(/\/$/,'')+'/api/ranking',{cache:'no-store'}); if(!r.ok) return;
+    const d=await r.json(); RANKING_ONLINE_OK=!!d.ativo; RANKING_ONLINE=d.ativo?(d.jogos||{}):{};
+  }catch(e){}
+}
+/* código aleatório deste aparelho: o servidor guarda só a melhor pontuação de cada aparelho em cada jogo */
+function idAparelho(){
+  try{ let a=localStorage.getItem('aparelho'); if(!/^[a-z0-9]{24}$/.test(a||'')){ const b=crypto.getRandomValues(new Uint8Array(24)); a=[...b].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join(''); localStorage.setItem('aparelho',a) } return a }
+  catch(e){ return '' }
+}
 /* "foto" fictícia: ilustração gerada a partir do nome */
 const AVATARES={};
 function avatarURL(nome){
@@ -716,10 +739,10 @@ function tabelaRanking(lista, voce){
   const linhas = lista.slice(); if(voce!=null) linhas.push({nome:'Você', perfil:'Esta partida', pontos:voce, voce:true});
   linhas.sort((a,b)=>b.pontos-a.pontos);
   if(!linhas.length) return '<p class="note">O ranking deste desafio ainda não foi publicado.</p>';
-  const foto=r=> r.voce ? '' : r.ficticio ? `<img class="av" src="${avatarURL(r.nome)}" alt="">` : `<span class="esc-rank" data-clube="${esc(r.clube||'')}"><b>${esc(r.clube?iniciais(r.clube):'?')}</b><img alt=""></span>`;
+  const foto=r=> r.voce ? '' : r.online ? `<span class="ini-rank" style="background:${corDe(r.nome)}">${esc(iniciais(r.nome))}</span>` : r.ficticio ? `<img class="av" src="${avatarURL(r.nome)}" alt="">` : `<span class="esc-rank" data-clube="${esc(r.clube||'')}"><b>${esc(r.clube?iniciais(r.clube):'?')}</b><img alt=""></span>`;
   const nome=r=> r.censurado ? `<span class="censura" aria-label="Participante ainda não divulgado"></span>` : esc(r.nome);
   const perfil=r=> [r.perfil, r.censurado?'em breve':'', (!r.ficticio&&!r.voce&&r.clube)?r.clube:''].filter(Boolean).join(' · ');
-  return `<table class="rank">${linhas.map((r,k)=>`<tr class="${r.voce?'voce':''} entra" style="--d:${.1+k*.05}s"><td>${k+1}</td>
+  return `<table class="rank">${linhas.map((r,k)=>`<tr class="${r.voce||r.eu?'voce':''} entra" style="--d:${.1+k*.05}s"><td>${r.pos||k+1}</td>
     <td><div class="pessoa">${foto(r)}<div>${nome(r)}<span class="perfil">${esc(perfil(r))}</span></div></div></td>
     <td><span class="pts">${fmtPts(r.pontos)}</span>${r.video&&!r.censurado?iconeRede(r.video):''}</td></tr>`).join('')}</table>`;
 }
@@ -790,7 +813,7 @@ function renderIntro(){
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.nar}</span><span class="t">Narração<small id="nar-sub"></small></span><input type="checkbox" id="nar" ${S.narracao?'checked':''}></label>
       </div>
     </details>
-    <div class="box entra" style="--d:.18s"><h3>Ranking${rk[0]?.ficticio?'<span class="selo">ilustrativo</span>':''}</h3>${tabelaRanking(rk)}</div>
+    <div class="box entra" style="--d:.18s"><h3>Ranking${seloRanking(rk)}</h3><div id="tab-rank">${tabelaRanking(rk)}</div></div>
     <div class="cta"><button class="btn grande" id="comecar">Começar</button>${SERVIDOR_SALAS?'<button class="btn sec grande" id="amigos">'+ICO_AMIGOS+'Jogar com amigos</button>':''}</div>
   </div>`;
   hidratarEscudos(app);
@@ -861,6 +884,7 @@ function reajustarPalco(){
 }
 
 async function iniciar(comCamera, grupo=null){
+  S.rankEnviado=false; if(!grupo) carregarRankingOnline();
   audioInit(); await entrarTelaCheia();
   S.grupoJogo=!!grupo;
   S.rodadas=grupo?grupo.rodadas:montarRodadas(S.game.id); S.i=grupo?grupo.respondidas:0; S.pontos=grupo?grupo.pontos:0; S.disp=0; S.log=[]; S.final=false; S.finalAt=0; S.fb=null; S.abortado=false; particulas=[];
@@ -1428,7 +1452,9 @@ function finalQuadro(now){
     const cor=C.giz, my=y+(rowH-8)/2+2;
     txt(l.pos+'º',x+22,my,34,{w:800,cor,base:'middle'});
     let nx=x+90; const ad=Math.min(48,rowH-20);
-    if(!l.voce && l.ficticio){ const av=avatarImg(l.nome); if(av){ g.save(); g.beginPath(); g.arc(nx+ad/2,my,ad/2,0,Math.PI*2); g.clip(); g.drawImage(av,nx,my-ad/2,ad,ad); g.restore() } nx+=ad+14 }
+    if(!l.voce && l.online){ g.save(); g.beginPath(); g.arc(nx+ad/2,my,ad/2,0,Math.PI*2); g.fillStyle=corDe(l.nome); g.fill(); g.restore();
+      txt(iniciais(l.nome),nx+ad/2,my+1,Math.round(ad*.38),{w:800,cor:'#fff',align:'center',base:'middle'}); nx+=ad+14 }
+    else if(!l.voce && l.ficticio){ const av=avatarImg(l.nome); if(av){ g.save(); g.beginPath(); g.arc(nx+ad/2,my,ad/2,0,Math.PI*2); g.clip(); g.drawImage(av,nx,my-ad/2,ad,ad); g.restore() } nx+=ad+14 }
     else if(!l.voce && l.clube){ escudo(l.clube,nx+ad/2,my-ad/2,ad); nx+=ad+14 }
     if(l.censurado){ rr(nx,my-10,Math.min(220,x+w-150-nx),20,5); g.fillStyle='rgba(255,255,255,.45)'; g.fill() }
     else { const nf=caber(l.nome,x+w-150-nx,30,700); txt(l.nome,nx,my,nf,{w:700,cor,base:'middle'}) }
@@ -1474,6 +1500,8 @@ function renderResult(){
   const g0=S.game, ac=S.log.filter(l=>l.ok).length, pri=S.log.filter(l=>l.ok&&l.t===1).length;
   const tempos=S.log.filter(l=>l.ok).map(l=>l.seg); const med=tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length).toFixed(1).replace('.',','):'–';
   const temRank=rankingDe(g0.id).length;
+  const podeEnviar=usaRankingOnline(g0.id) && ac>0 && !S.rankEnviado;
+  let apSalvo=''; try{ apSalvo=localStorage.getItem('apelido')||'' }catch(e){}
   app.innerHTML=`<div class="page">
     <h2 class="entra">${g0.nome}</h2>
     <div class="entra" style="--d:.05s"><div class="big" id="big">0</div><p class="lead">pontos${temRank?` · ${posicaoNoRanking()}º no ranking`:''}</p></div>
@@ -1483,7 +1511,14 @@ function renderResult(){
       <div class="row"><button class="btn sec" id="salvar">Salvar vídeo</button></div>
       <p class="note" id="msg" role="status"></p>`
       :`<p class="note">Este navegador não permitiu gravar o vídeo.</p>`}
-    <div class="box"><h3>Ranking${rankingDe(g0.id)[0]?.ficticio?'<span class="selo">ilustrativo</span>':''}</h3>${tabelaRanking(rankingDe(g0.id), S.pontos)}</div>
+    ${podeEnviar?`<section class="box box-envio form-ap" id="envio">
+      <h3>Entrar no ranking<span class="selo">teste</span></h3>
+      <label for="ap-rank">Seu apelido</label>
+      <div class="linha"><input id="ap-rank" maxlength="16" autocomplete="nickname" value="${esc(apSalvo)}" placeholder="Ex.: Craque10"><button class="btn" id="enviar-rank">Enviar</button></div>
+      <p class="note">O apelido e os pontos aparecem no ranking público de teste. Não use seu nome completo. Vale a sua melhor pontuação neste aparelho.</p>
+      <p class="erro-ap" id="erro-rank" role="alert" hidden></p>
+    </section>`:''}
+    <div class="box"><h3>Ranking${seloRanking(rankingDe(g0.id))}</h3><div id="tab-rank">${tabelaRanking(rankingDe(g0.id), S.pontos)}</div></div>
     <div class="row"><button class="btn sec" id="denovo">Jogar de novo</button><button class="btn sec" id="inicio">Outros desafios</button></div>
   </div>`;
   const big=document.getElementById('big'), t0=performance.now(), alvo=S.pontos;
@@ -1493,6 +1528,30 @@ function renderResult(){
   hidratarEscudos(app);
   document.getElementById('denovo').onclick=()=>go('intro');
   document.getElementById('inicio').onclick=()=>go('home');
+  if(podeEnviar){ const inp=document.getElementById('ap-rank');
+    document.getElementById('enviar-rank').onclick=()=>enviarRanking(g0, ac); inp.onkeydown=e=>{ if(e.key==='Enter') enviarRanking(g0, ac) } }
+}
+async function enviarRanking(g0, ac){
+  const inp=document.getElementById('ap-rank'), b=document.getElementById('enviar-rank'), er=document.getElementById('erro-rank');
+  if(!inp||b.disabled) return;
+  const apelido=inp.value.replace(/\s+/g,' ').trim(); const erro=m=>{ er.textContent=m; er.hidden=false };
+  if(apelido.length<2) return erro('O apelido precisa ter de 2 a 16 caracteres.');
+  b.disabled=true; b.textContent='Enviando…'; er.hidden=true;
+  let d={};
+  try{ const r=await fetch(SERVIDOR_SALAS.replace(/\/$/,'')+'/api/ranking',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({jogo:g0.id, apelido, pontos:S.pontos, acertos:ac, total:S.rodadas.length, aparelho:idAparelho()})});
+    d=await r.json().catch(()=>({})) }catch(e){ d={erro:'Sem conexão com o servidor. Confira a internet e tente de novo.'} }
+  if(S.tela!=='result') return;
+  if(!d.ok){ b.disabled=false; b.textContent='Enviar'; return erro(d.erro||'Não foi possível enviar agora. Tente de novo.') }
+  try{ localStorage.setItem('apelido',apelido) }catch(e){}
+  S.rankEnviado=true; RANKING_ONLINE=d.jogos||RANKING_ONLINE;
+  const lista=rankingOnline(g0.id), k=lista.findIndex(r=>r.nome===apelido&&r.pontos===d.melhor);
+  if(k>=0) lista[k].eu=true; else lista.push({nome:apelido, perfil:'', pontos:d.melhor, online:true, eu:true, pos:d.posicao});
+  document.getElementById('tab-rank').innerHTML=tabelaRanking(lista);
+  const lead=document.querySelector('.page .lead'); if(lead) lead.textContent=`pontos · ${d.posicao}º no ranking`;
+  document.getElementById('envio').innerHTML=`<h3>Entrar no ranking<span class="selo">teste</span></h3><p class="ok-envio">${d.recorde
+    ? `Pronto! ${esc(apelido)} está em ${d.posicao}º lugar.`
+    : `Enviado. Sua melhor pontuação neste jogo (${fmtPts(d.melhor)}) continua valendo: ${d.posicao}º lugar.`}</p>`;
 }
 
 
@@ -1686,7 +1745,7 @@ addEventListener('unhandledrejection', e=>{ const r=e.reason; if(r&&['AbortError
 const FALTANDO=[['carregarDados',typeof carregarDados],['carregarImagem',typeof carregarImagem],['nomesBase',typeof nomesBase],['pronuncia',typeof pronuncia],['existe',typeof existe]].filter(x=>x[1]==='undefined').map(x=>x[0]);
 app.innerHTML='<div class="page"><p class="lead">Carregando…</p></div>';
 if(FALTANDO.length) throw new Error('O arquivo js/dados.js está desatualizado ou não foi encontrado (faltando: '+FALTANDO.join(', ')+').');
-Promise.all([carregarDados(), carregarIndiceNarracao()]).then(()=>{ const cod=new URLSearchParams(location.search).get('sala'); if(cod&&SERVIDOR_SALAS) grupoAbrirConvite(cod); else render() }).catch(e=>{
+Promise.all([carregarDados(), carregarIndiceNarracao(), Promise.race([carregarRankingOnline(), espera(2500)])]).then(()=>{ const cod=new URLSearchParams(location.search).get('sala'); if(cod&&SERVIDOR_SALAS) grupoAbrirConvite(cod); else render() }).catch(e=>{
   app.innerHTML=`<div class="page"><h2>Não foi possível carregar os dados</h2><p class="lead">${esc(e.message)}.</p><p class="note">Se o arquivo foi aberto direto do computador, use um servidor local (veja o LEIA-ME).</p></div>`;
 });
 </script>

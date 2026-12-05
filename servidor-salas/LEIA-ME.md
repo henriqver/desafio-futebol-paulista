@@ -36,6 +36,41 @@ npx wrangler dev --port 8787
 ```
 Depois use `http://127.0.0.1:8787` como `SERVIDOR_SALAS` numa cópia local do site (no `wrangler dev`, acrescente o endereço local em `ORIGENS`).
 
+## Ranking de teste (jogo individual)
+
+O mesmo servidor guarda um **ranking real de teste** (`src/ranking.js`): ao fim de uma partida individual, quem
+quiser digita um apelido e envia a pontuação. Ele aparece no lugar do ranking ilustrativo, com o selo "teste",
+enquanto não houver participações gravadas em `dados/ranking.csv` (que sempre têm prioridade).
+
+- **Guarda só:** apelido, pontos, acertos, data e um código aleatório do aparelho (gerado pelo jogo, sem relação com a pessoa).
+  Uma linha por aparelho em cada jogo, com a melhor pontuação. Nada de IP, nome, e-mail ou localização.
+- **Proteções:** pontuações impossíveis são recusadas; apelidos com palavrões/ofensas também; limite de 120 envios
+  por minuto e 20 s entre envios do mesmo aparelho; no máximo 300 linhas por jogo.
+- **Desligar:** no `index.html`, `const RANKING_REAL = false;` (o jogo volta ao ilustrativo), ou, sem mexer no site,
+  `RANKING_ATIVO = "nao"` no `wrangler.toml` e `npx wrangler deploy` (os dados ficam guardados).
+- **Consumo:** acompanhe em dash.cloudflare.com › Workers & Pages › desafio-fut-paulista-salas › Metrics.
+  No plano gratuito não há cobrança: se um limite diário fosse atingido, o servidor apenas recusaria pedidos até o dia seguinte.
+
+### Administrar (apagar apelidos, zerar)
+
+1. Uma vez, grave a chave secreta (ela fica só na Cloudflare, fora do código):
+   ```
+   npx wrangler secret put RANKING_CHAVE
+   ```
+2. Depois, no PowerShell (troque `SUA-CHAVE`):
+   ```
+   $u='https://desafio-fut-paulista-salas.henriqver.workers.dev/api/ranking/admin'
+   # listar tudo (ou acrescente jogo='quiz')
+   Invoke-RestMethod $u -Method Post -ContentType 'application/json' -Body (@{chave='SUA-CHAVE'; acao='listar'} | ConvertTo-Json)
+   # apagar uma linha (id vem da listagem)
+   Invoke-RestMethod $u -Method Post -ContentType 'application/json' -Body (@{chave='SUA-CHAVE'; acao='apagar'; id=12} | ConvertTo-Json)
+   # zerar um jogo (ou tudo, sem o jogo)
+   Invoke-RestMethod $u -Method Post -ContentType 'application/json' -Body (@{chave='SUA-CHAVE'; acao='zerar'; jogo='quiz'} | ConvertTo-Json)
+   ```
+   Jogos: `carreira`, `dois-clubes`, `intruso`, `escudo`, `escalacao`, `quiz`.
+
+Para testar no computador, crie `servidor-salas/.dev.vars` com `RANKING_CHAVE=uma-chave-local` (o arquivo não vai para o GitHub).
+
 ## Regras (ajustáveis no início de `src/index.js`)
 
 | Constante | Valor | O que faz |

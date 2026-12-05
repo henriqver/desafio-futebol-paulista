@@ -88,6 +88,17 @@ export default {
     const origem = req.headers.get('Origin'), permitidas = String(env.ORIGENS || '*').split(',').map(s => s.trim());
     if (origem && !permitidas.includes('*') && !permitidas.includes(origem)) return json({ erro: 'Origem não autorizada.' }, 403, h);
     if (url.pathname === '/' || url.pathname === '/api') return json({ ok: true, servico: 'salas do Desafio Futebol Paulista' }, 200, h);
+    /* ranking de teste do jogo individual (ver ranking.js); RANKING_ATIVO = "nao" desliga sem apagar nada */
+    const mr = url.pathname.match(/^\/api\/ranking(\/admin)?\/?$/);
+    if (mr) {
+      if (String(env.RANKING_ATIVO || 'sim') === 'nao' && !mr[1]) return json({ ativo: false, jogos: {} }, 200, h);
+      const rk = env.RANKING.get(env.RANKING.idFromName('geral'));
+      if (req.method === 'GET' && !mr[1]) return comCabecalhos(await rk.fetch('https://ranking/topo'), { ...h, 'Cache-Control': 'no-store' });
+      if (req.method !== 'POST') return json({ erro: 'Use POST.' }, 405, h);
+      const t = await req.text();
+      if (t.length > 2000) return json({ erro: 'Pedido inválido.' }, 400, h);
+      return comCabecalhos(await rk.fetch(mr[1] ? 'https://ranking/admin' : 'https://ranking/enviar', { method: 'POST', body: t }), h);
+    }
     const m = url.pathname.match(/^\/api\/salas(?:\/([A-Za-z0-9]{5}))?(\/entrar|\/ws)?\/?$/);
     if (!m) return json({ erro: 'Endereço não encontrado.' }, 404, h);
     const codigo = m[1] && m[1].toUpperCase(), acao = m[2] || '';
@@ -117,6 +128,9 @@ export default {
     return comCabecalhos(await sala(codigo).fetch('https://sala/info'), h);
   },
 };
+
+/* ---------- Durable Object do ranking de teste ---------- */
+export { Ranking } from './ranking.js';
 
 /* ---------- Durable Object: uma sala ---------- */
 export class Sala {

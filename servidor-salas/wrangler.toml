@@ -1,18 +1,29 @@
-# Servidor das salas "Jogar com amigos" (Cloudflare Workers + Durable Objects)
+# Servidor das salas "Jogar com amigos" e do ranking de teste (Cloudflare Workers + Durable Objects)
 name = "desafio-fut-paulista-salas"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
 # Endereços do site que podem usar o servidor, separados por vírgula ("*" = qualquer um).
 # Site do jogo (GitHub Pages). Para testar no computador, acrescente ",http://127.0.0.1:8768" e publique de novo.
+# RANKING_ATIVO = "nao" desliga o ranking de teste sem apagar os dados (o jogo volta ao ranking ilustrativo).
+# A chave de administração do ranking NÃO fica aqui: é um segredo, gravado com  npx wrangler secret put RANKING_CHAVE
 [vars]
 ORIGENS = "https://henriqver.github.io"
+RANKING_ATIVO = "sim"
 
 [[durable_objects.bindings]]
 name = "SALAS"
 class_name = "Sala"
 
+[[durable_objects.bindings]]
+name = "RANKING"
+class_name = "Ranking"
+
 # Durable Objects com SQLite: disponíveis no plano gratuito da Cloudflare
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Sala"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Ranking"]
