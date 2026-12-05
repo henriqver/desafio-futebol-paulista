@@ -820,7 +820,8 @@ const TELA_CHEIA_OK = !!(document.fullscreenEnabled||document.webkitFullscreenEn
 async function entrarTelaCheia(){
   if(!TELA_CHEIA_OK||S.telaCheia===false||document.fullscreenElement||document.webkitFullscreenElement) return;
   const el=document.documentElement;
-  try{ await (el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen()); await espera(250) }catch(e){}
+  /* sem clique (ex.: partida em grupo iniciada pelo servidor) o navegador pode recusar ou não responder: não espera mais de 1 s */
+  try{ const p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen(); await Promise.race([Promise.resolve(p).then(()=>espera(250)), espera(1000)]) }catch(e){}
 }
 function sairTelaCheia(){ try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen() }catch(e){} }
 /* se a tela mudar de tamanho no meio da partida (tela cheia, barras do navegador), refaz o palco */

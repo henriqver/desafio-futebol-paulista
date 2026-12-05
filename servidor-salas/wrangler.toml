@@ -1,0 +1,18 @@
+# Servidor das salas "Jogar com amigos" (Cloudflare Workers + Durable Objects)
+name = "desafio-fut-paulista-salas"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Endereços do site que podem usar o servidor, separados por vírgula ("*" = qualquer um).
+# Depois de publicar, troque pelo endereço do jogo, ex.: "https://desafio-futebol-paulista.netlify.app"
+[vars]
+ORIGENS = "*"
+
+[[durable_objects.bindings]]
+name = "SALAS"
+class_name = "Sala"
+
+# Durable Objects com SQLite: disponíveis no plano gratuito da Cloudflare
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala"]
