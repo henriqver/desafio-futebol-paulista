@@ -12,6 +12,7 @@
                                   {tipo:'proxima', jogo}  (quem criou a sala, depois do fim: nova partida na mesma sala,
                                                            com o placar geral somando as partidas)
    Mensagens servidor -> jogo:    {tipo:'estado', ...} {tipo:'erro', msg}
+                                  {tipo:'aviso', evento:'saiu', apelido, restantes, novoCriador, souCriador}
 
    Privacidade: só o apelido é guardado, e a sala inteira é apagada sozinha
    (APAGA_DEPOIS_DO_FIM depois do fim da partida, ou ESPERA_MAX se a partida nunca começar).
@@ -218,6 +219,13 @@ export class Sala {
       try { ws.send(JSON.stringify(this.estadoPara(j))); } catch (e) {}
     }
   }
+  avisar(dados) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const j = this.jogador(this.ctx.getTags(ws)[0]);
+      if (!j || ws.readyState !== 1) continue;
+      try { ws.send(JSON.stringify({ tipo: 'aviso', ...dados, souCriador: !!j.criador })); } catch (e) {}
+    }
+  }
   erro(ws, msg) { try { ws.send(JSON.stringify({ tipo: 'erro', msg })); } catch (e) {} }
 
   async webSocketMessage(ws, texto) {
@@ -270,10 +278,14 @@ export class Sala {
       if (this.s.fase === 'espera') this.s.jogadores = this.s.jogadores.filter(x => x !== j);
       else j.saiu = true;
       /* quem criou a sala saiu: a próxima pessoa da lista passa a comandar */
-      if (j.criador) { j.criador = false; const prox = this.ativos()[0]; if (prox) prox.criador = true; }
+      let novoCriador = null;
+      if (j.criador) { j.criador = false; const prox = this.ativos()[0]; if (prox) { prox.criador = true; novoCriador = prox.apelido; } }
       try { ws.close(1000, 'saiu'); } catch (e) {}
       if (!this.ativos().length) return this.apagar();
-      await this.verificarFim(); await this.salvar(); this.transmitir(); return;
+      await this.verificarFim(); await this.salvar(); this.transmitir();
+      /* avisa quem ficou (o jogo mostra a notificação) */
+      this.avisar({ evento: 'saiu', apelido: j.apelido, restantes: this.ativos().length, novoCriador });
+      return;
     }
   }
   async verificarFim() {

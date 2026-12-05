@@ -183,6 +183,12 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .grid.mini .card .tag{position:absolute; top:12px; right:10px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--laranja)}
 .grid.mini .card:disabled{opacity:.45} .grid.mini .card.escolhido{opacity:1; border-color:var(--laranja); background:rgba(0,0,130,.6)}
 .aguarda{text-align:center; margin:0 0 4px}
+/* notificação da sala (ex.: alguém saiu) */
+#aviso-sala{position:fixed; left:50%; top:14px; transform:translate(-50%,-140%); z-index:9999; width:min(92vw,420px); padding:14px 18px; border-radius:16px;
+  background:#000052; border:2px solid var(--laranja); color:#fff; font-weight:700; font-size:16px; line-height:1.35; box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transition:transform .35s cubic-bezier(.3,1.4,.5,1); cursor:pointer}
+#aviso-sala.on{transform:translate(-50%,0)}
+#aviso-sala.forte{background:var(--laranja); border-color:#fff}
 /* aviso de quem espera a próxima partida: grande e com animação, para não parecer que o jogo acabou */
 .espera-prox{display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:18px; border:2px solid var(--laranja); background:rgba(255,90,10,.14); animation:pulsa 2s ease-in-out infinite}
 .espera-prox p{margin:0; font-size:15px; line-height:1.35}
@@ -372,7 +378,10 @@ function silhuetaDe(key){
   const im=imgDe(key); if(!im) return null;
   if(BANCO.silh.has(key)) return BANCO.silh.get(key);
   const lim=BANCO.limpo&&BANCO.limpo.get(key);
-  const c=lim?escudoLimpoCanvas(lim):silhuetaCanvas(im); BANCO.silh.set(key,c); return c;
+  const c=lim?escudoLimpoCanvas(lim):silhuetaCanvas(im);
+  /* escudo cuja versão limpa ainda está carregando: não guarda a silhueta, para trocar assim que a limpa chegar */
+  if(!(key.startsWith('clube:')&&!(BANCO.limpo&&BANCO.limpo.has(key)))) BANCO.silh.set(key,c);
+  return c;
 }
 /* versão sem textos, opcional: escudos/fpf-<clube>-limpo.png, desde que o clube esteja listado em dados/escudos-sem-texto.csv */
 async function carregarLimpo(nome){
@@ -863,6 +872,10 @@ async function iniciar(comCamera, grupo=null){
   if(AU.ctx&&AU.dest&&S.stream&&S.stream.getAudioTracks().length){ AU.mic=AU.ctx.createMediaStreamSource(S.stream); AU.mic.connect(AU.dest) }
   try{ await Promise.all(['500','600','700','800','900'].map(w=>document.fonts.load(`${w} 40px "Montserrat"`))) }catch(e){}
   if(NARR.indice&&AU.ctx) S.rodadas.forEach(r=>[...(r.falaSeg||[]), r.certa].forEach(x=>{ if(NARR.indice.has(slug(x))) bufferDe(x) }));
+  /* "Adivinhe o escudo": a versão colorida e nítida (fpf-<clube>-limpo.png) precisa estar carregada antes do 1º desenho;
+     sem isso o jogo cai na silhueta desfocada. Quem entra por convite numa partida em grupo não passou pela preparação do jogo. */
+  const escudosRod=S.rodadas.filter(r=>r.generico==='escudo').map(r=>r.certa);
+  if(escudosRod.length) await Promise.race([Promise.all(escudosRod.map(carregarLimpo)), espera(3000)]);
   S.rodadas.forEach(r=>{ if(r.clube) imgDe('clube:'+slug(r.clube)); if(r.imgKey) imgDe(r.imgKey); (r.badges||[]).forEach(b=>imgDe('clube:'+slug(b))); if(r.clube) imgDe('clube:'+slug(r.clube)); r.opcoes.forEach(o=>{ if(MOSTRAR_AVATAR&&r.avatares) imgDe('jogador:'+slug(o)); if(r.generico==='escudo') imgDe('clube:'+slug(o)) }) });
   S.pausado=true; S.contagemAt=performance.now(); go('play');
   if(grupo){
@@ -1533,6 +1546,12 @@ addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible
 function grupoEnviar(m){ if(G.ws&&G.ws.readyState===1) G.ws.send(JSON.stringify(m)) }
 function grupoMensagem(m){
   if(m.tipo==='erro'){ G.erro=m.msg; G.preparando=false; return grupoAtualizar() }
+  if(m.tipo==='aviso'&&m.evento==='saiu'){
+    let t=`${m.apelido} saiu da sala.`;
+    if(m.novoCriador) t+= m.souCriador ? ' Agora você comanda a sala.' : ` Agora ${m.novoCriador} comanda a sala.`;
+    if(m.restantes===1) t+= G.fase==='jogo' ? ' Você ficou sozinho, mas pode terminar a partida.' : ' Você ficou sozinho: convide alguém pelo link para continuar.';
+    return avisoSala(t, m.restantes===1);
+  }
   if(m.tipo==='sala'){ G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.fase=m.fase; return grupoAtualizar() }
   if(m.tipo!=='estado') return;
   G.fase=m.fase; G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.max=m.max||8; G.min=m.min||2; G.geral=m.geral||null; G.partidas=m.partidas||0;
@@ -1550,6 +1569,14 @@ function grupoMensagem(m){
   if(m.fase==='fim'){ G.ranking=m.ranking; G.total=m.total; G.jogando=false;
     if(S.tela==='grupo') go('grupoFim'); else grupoAtualizar(); return }
   grupoAtualizar();
+}
+/* notificação no topo da tela (funciona também durante a partida) */
+function avisoSala(texto, forte=false){
+  let el=document.getElementById('aviso-sala');
+  if(!el){ el=document.createElement('div'); el.id='aviso-sala'; el.setAttribute('role','alert'); el.onclick=()=>el.classList.remove('on'); document.body.appendChild(el) }
+  el.textContent=texto; el.classList.toggle('forte',forte); el.classList.add('on');
+  clearTimeout(avisoSala.t); avisoSala.t=setTimeout(()=>el.classList.remove('on'), forte?9000:6000);
+  try{ SFX.erro() }catch(e){}
 }
 function grupoAtualizar(){ if(S.tela==='grupo'||S.tela==='grupoFim') render() }
 function grupoSairDaSala(){
