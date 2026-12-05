@@ -394,25 +394,54 @@ function alternativasCarreira(j,uso){
 }
 function combinacoes(clubes,k){ const out=[]; const rec=(ini,ac)=>{ if(ac.length===k){out.push(ac.slice()); return} for(let i=ini;i<clubes.length;i++){ac.push(clubes[i]); rec(i+1,ac); ac.pop()} }; rec(0,[]); return out }
 /* Jogou em todos: um time paulista + outro time qualquer da carreira do jogador.
-   As erradas jogaram no time paulista (e não no outro) e, de preferência, em clubes do mesmo país/região do outro time. */
+   As erradas mantêm o time mais conhecido da dupla (ex.: Corinthians, Palmeiras) e trocam o outro por um "vizinho":
+   1º rival da mesma cidade (Guarani -> Ponte Preta); 2º clube do mesmo país (Real Madrid -> qualquer clube da Espanha);
+   3º clube do mesmo estado (Brasil). Dupla sem 3 erradas desse nível é descartada e outra é sorteada. */
+const CIDADES=[
+  ['Corinthians','Palmeiras','São Paulo','Portuguesa','Juventus-SP','Nacional-SP'], ['Guarani','Ponte Preta'],
+  ['Santos','Portuguesa Santista','Jabaquara'], ['Botafogo-SP','Comercial-SP'], ['São Caetano','Santo André','São Bernardo','Água Santa'],
+  ['Flamengo','Fluminense','Vasco da Gama','Botafogo','América-RJ','Bangu'], ['Cruzeiro','Atlético Mineiro','América Mineiro'],
+  ['Grêmio','Internacional'], ['Athletico Paranaense','Coritiba','Paraná'], ['Bahia','Vitória'], ['Sport','Náutico','Santa Cruz'],
+  ['Ceará','Fortaleza'], ['Goiás','Vila Nova','Atlético Goianiense'], ['Remo','Paysandu'], ['CRB','CSA'], ['Figueirense','Avaí'],
+  ['Real Madrid','Atlético de Madrid'], ['Barcelona','Espanyol'], ['Sevilla','Real Betis'], ['Milan','Internazionale'], ['Roma','Lazio'],
+  ['Juventus','Torino'], ['Genoa','Sampdoria'], ['Benfica','Sporting'], ['Arsenal','Chelsea','Tottenham','West Ham','Fulham'],
+  ['Manchester City','Manchester United'], ['Liverpool','Everton'], ['Boca Juniors','River Plate','Independiente','Racing','San Lorenzo','Vélez Sarsfield'],
+  ['Olimpia','Cerro Porteño','Libertad'], ['Fenerbahçe','Galatasaray','Beşiktaş'], ['Olympiacos','Panathinaikos'], ['Al-Hilal','Al-Nassr']];
+const CIDADE_DE=new Map(); CIDADES.forEach((g,i)=>g.forEach(c=>CIDADE_DE.set(c,i)));
+const MIN_DUPLA=2.5;
+/* quanto o clube c "lembra" o clube B: mesma cidade 4; mesmo país (exterior) 3; mesmo estado (Brasil) 2,5; mesma região 2; Brasil 1 */
+function simDupla(c,B){
+  if(c===B) return 0;
+  if(CIDADE_DE.has(c)&&CIDADE_DE.get(c)===CIDADE_DE.get(B)) return 4;
+  const s=simClube(c,B); return s===3&&infoClube(c).pais==='Brasil' ? 2.5 : s;
+}
 function rodadasDois(){
+  const todos=[...DB.jogadores,...(DB.extras||[])];
   const base=DB.jogadores.filter(j=>j.paulistas.length&&j.carreira.length>=2);
-  const freq=new Map(); DB.jogadores.forEach(j=>clubesDe(j).forEach(c=>freq.set(c,(freq.get(c)||0)+1)));
-  const usados=new Set(), out=[];
-  for(let t=0;t<600&&out.length<10;t++){
+  const freq=new Map(); todos.forEach(j=>clubesDe(j).forEach(c=>freq.set(c,(freq.get(c)||0)+1)));
+  const usados=new Set(), nomesUsados=new Set(), out=[];
+  /* erradas: jogaram no time fixo, não no trocado, e em um clube parecido com o trocado */
+  const erradas=(j,fixo,troca)=>{
+    const c=todos.filter(d=>d!==j&&d.nome!==j.nome&&temFoto(d.nome)&&jogouEm(d,fixo)&&naoJogouEm(d,troca)).map(d=>{
+      const ss=clubesDe(d).filter(x=>x!==fixo).map(x=>simDupla(x,troca)), s=Math.max(0,...ss);
+      return {nome:d.nome, s, r:s+.1*Math.min(3,ss.filter(v=>v>=MIN_DUPLA).length)+Math.random()*.4-(nomesUsados.has(d.nome)?5:0)} })
+      .filter(x=>x.s>=MIN_DUPLA).sort((a,b)=>b.r-a.r);
+    return c.length>=3 ? c.slice(0,3).map(x=>x.nome) : null;
+  };
+  for(let t=0;t<800&&out.length<10;t++){
     const j=base[Math.random()*base.length|0], A=j.paulistas[Math.random()*j.paulistas.length|0];
     const Bs=[...new Set(j.carreira)].filter(c=>c!==A&&(freq.get(c)||0)>=2); if(!Bs.length) continue;
     const B=Bs[Math.random()*Bs.length|0], chave=[A,B].sort().join('|'); if(usados.has(chave)||out.some(o=>o.certa===j.nome)) continue;
-    const cand=DB.jogadores.filter(d=>d!==j&&jogouEm(d,A)&&naoJogouEm(d,B))
-      .map(d=>({nome:d.nome, s:Math.max(0,...clubesDe(d).filter(c=>c!==A).map(c=>simClube(c,B)))+Math.random()*.9}));
-    if(cand.length<3) continue;
-    cand.sort((a,b)=>b.s-a.s); usados.add(chave);
+    /* fixa o time mais conhecido (mais jogadores na base); sem 3 boas erradas, a dupla é descartada */
+    const [fixo,troca]=(freq.get(A)||0)>=(freq.get(B)||0)?[A,B]:[B,A];
+    const err=erradas(j,fixo,troca); if(!err) continue;
+    usados.add(chave); err.forEach(n=>nomesUsados.add(n));
     const cs=Math.random()<.5?[A,B]:[B,A];
-    out.push({cs, certa:j.nome, erradas:cand.slice(0,3).map(x=>x.nome)});
+    out.push({cs, certa:j.nome, erradas:err});
   }
-  return out.map(({cs,certa,erradas})=>({prompt:'Quem jogou em ambos?', badges:cs, seq:false, opcoes:shuffle([certa,...erradas]), avatares:true, certa, respKey:'jogador:'+slug(certa),
+  return out.map(({cs,certa,erradas})=>{ const opcoes=shuffle([certa,...erradas]); return {prompt:'Quem jogou em ambos?', badges:cs, seq:false, opcoes, avatares:opcoes.every(temFoto), certa, respKey:'jogador:'+slug(certa),
     fala:'Quem jogou em '+pronuncia(cs[0])+' e '+pronuncia(cs[1])+'?', falaSeg:['Quem jogou em',cs[0],'e',cs[1]],
-    falaCurta:pronuncia(cs[0])+' e '+pronuncia(cs[1]), falaSegCurta:[cs[0],'e',cs[1]]}));
+    falaCurta:pronuncia(cs[0])+' e '+pronuncia(cs[1]), falaSegCurta:[cs[0],'e',cs[1]]} });
 }
 /* alternativas parecidas: quem passou pelos mesmos clubes (ou por clubes do mesmo país/região) */
 function parecidos(j,pool,n=3,uso=new Map()){
