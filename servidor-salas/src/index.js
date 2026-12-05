@@ -9,6 +9,8 @@
      GET  /api/salas/:codigo/ws?token=...                 -> WebSocket da sala
 
    Mensagens do jogo -> servidor: {tipo:'ping'} {tipo:'comecar', rodadas} {tipo:'resposta', i, valor, ms} {tipo:'sair'}
+                                  {tipo:'proxima', jogo}  (quem criou a sala, depois do fim: nova partida na mesma sala,
+                                                           com o placar geral somando as partidas)
    Mensagens servidor -> jogo:    {tipo:'estado', ...} {tipo:'erro', msg}
 
    Privacidade: só o apelido é guardado, e a sala inteira é apagada sozinha
@@ -20,7 +22,7 @@ const MIN_JOGADORES = 2;
 const TEMPO_RODADA = 20;                       // segundos por rodada (igual ao jogo)
 const CONTAGEM_MS = 4000;                      // tempo entre "Começar partida" e a 1ª rodada
 const ESPERA_MAX = 2 * 60 * 60 * 1000;         // sala que não começa em 2 h é apagada
-const APAGA_DEPOIS_DO_FIM = 30 * 60 * 1000;    // ranking fica disponível por 30 min
+const APAGA_DEPOIS_DO_FIM = 30 * 60 * 1000;    // ranking fica disponível por 30 min (se ninguém começar outra partida)
 const FOLGA_POR_RODADA = 6000;                 // animações entre rodadas
 const JOGOS = ['carreira', 'dois-clubes', 'intruso', 'escudo', 'escalacao', 'quiz'];
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem 0/O e 1/I, que confundem
@@ -192,7 +194,14 @@ export class Sala {
       if (!terminou) e.rodadas = s.rodadas;
     }
     if (s.fase === 'fim') Object.assign(e, { total, ranking: this.ranking(eu) });
+    if (s.partidas) Object.assign(e, { partidas: s.partidas, geral: this.geral(eu) });
     return e;
+  }
+  /* placar geral: soma de todas as partidas já encerradas nesta sala */
+  geral(eu) {
+    return this.s.jogadores.filter(j => !j.saiu || j.acumPts > 0)
+      .map(j => ({ apelido: j.apelido, voce: j.id === eu.id, pontos: j.acumPts || 0, acertos: j.acumAcertos || 0, partidas: j.partidas || 0 }))
+      .sort((a, b) => b.pontos - a.pontos || b.acertos - a.acertos);
   }
   ranking(eu) {
     const total = this.total();
@@ -245,11 +254,23 @@ export class Sala {
       await this.verificarFim(); await this.salvar(); this.transmitir(); return;
     }
 
+    if (m.tipo === 'proxima') {
+      if (!j.criador) return this.erro(ws, 'Só quem criou a sala pode escolher a próxima partida.');
+      if (this.s.fase !== 'fim') return;
+      const jogo = JOGOS.includes(m.jogo) ? m.jogo : this.s.jogo;
+      this.s.jogadores = this.s.jogadores.filter(x => !x.saiu);
+      this.s.jogadores.forEach(x => { x.respostas = []; });
+      Object.assign(this.s, { fase: 'espera', jogo, rodadas: null, inicio: 0 });
+      await this.salvar();
+      await this.ctx.storage.setAlarm(Date.now() + ESPERA_MAX);
+      this.transmitir(); return;
+    }
+
     if (m.tipo === 'sair') {
-      if (this.s.fase === 'espera') {
-        this.s.jogadores = this.s.jogadores.filter(x => x !== j);
-        if (j.criador && this.s.jogadores.length) this.s.jogadores[0].criador = true;
-      } else j.saiu = true;
+      if (this.s.fase === 'espera') this.s.jogadores = this.s.jogadores.filter(x => x !== j);
+      else j.saiu = true;
+      /* quem criou a sala saiu: a próxima pessoa da lista passa a comandar */
+      if (j.criador) { j.criador = false; const prox = this.ativos()[0]; if (prox) prox.criador = true; }
       try { ws.close(1000, 'saiu'); } catch (e) {}
       if (!this.ativos().length) return this.apagar();
       await this.verificarFim(); await this.salvar(); this.transmitir(); return;
@@ -261,7 +282,13 @@ export class Sala {
     if (this.ativos().every(x => x.respostas.length >= total)) await this.encerrarPartida();
   }
   async encerrarPartida() {
-    this.s.fase = 'fim'; this.s.fimEm = Date.now();
+    this.s.fase = 'fim'; this.s.fimEm = Date.now(); this.s.partidas = (this.s.partidas || 0) + 1;
+    for (const j of this.s.jogadores) {
+      if (!j.respostas.length) continue;
+      j.acumPts = (j.acumPts || 0) + j.respostas.reduce((a, r) => a + r.pts, 0);
+      j.acumAcertos = (j.acumAcertos || 0) + j.respostas.filter(r => r.certo).length;
+      j.partidas = (j.partidas || 0) + 1;
+    }
     await this.ctx.storage.setAlarm(Date.now() + APAGA_DEPOIS_DO_FIM);
   }
   async webSocketClose(ws, code) {

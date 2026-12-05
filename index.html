@@ -173,6 +173,7 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .rk-sala li:nth-child(1) .pos{color:#FFD23F} .rk-sala li:nth-child(2) .pos{color:#D7DCE6} .rk-sala li:nth-child(3) .pos{color:#E8A26B}
 .rk-sala li.eu{outline:2px solid var(--laranja)}
 .rk-sala b{font-size:18px}
+.sel-jogo{width:100%; margin:6px 0 12px; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,60,.6); color:#fff; font:inherit; font-weight:700}
 .aguarda{text-align:center; margin:0 0 4px}
 
 .cta .dica{margin:8px 0 0; text-align:center; font-size:12px; color:var(--muted)}
@@ -1467,7 +1468,7 @@ function renderResult(){
    JOGAR COM AMIGOS (salas de até 8 pessoas, servidor em SERVIDOR_SALAS)
    ========================================================= */
 const ICO_AMIGOS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/></svg>';
-const G={modo:'criar', codigo:'', token:'', ws:null, fase:'', jogadores:[], souCriador:false, erro:'', ranking:null, total:0, conectado:false, saindo:false, espera:1000, pingT:null, jogando:false, max:8, min:2, preparando:false};
+const G={modo:'criar', codigo:'', token:'', ws:null, fase:'', jogadores:[], souCriador:false, erro:'', ranking:null, geral:null, partidas:0, total:0, conectado:false, saindo:false, espera:1000, pingT:null, jogando:false, max:8, min:2, preparando:false};
 const lerToken=c=>{ try{ return localStorage.getItem('sala:'+c)||'' }catch(e){ return '' } };
 const gravarToken=(c,t)=>{ try{ t?localStorage.setItem('sala:'+c,t):localStorage.removeItem('sala:'+c) }catch(e){} };
 const linkSala=()=>location.origin+location.pathname+'?sala='+G.codigo;
@@ -1515,7 +1516,10 @@ function grupoMensagem(m){
   if(m.tipo==='erro'){ G.erro=m.msg; G.preparando=false; return grupoAtualizar() }
   if(m.tipo==='sala'){ G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.fase=m.fase; return grupoAtualizar() }
   if(m.tipo!=='estado') return;
-  G.fase=m.fase; G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.max=m.max||8; G.min=m.min||2;
+  G.fase=m.fase; G.jogadores=m.jogadores; G.souCriador=m.souCriador; G.max=m.max||8; G.min=m.min||2; G.geral=m.geral||null; G.partidas=m.partidas||0;
+  if(m.fase==='espera'){ S.game=GAMES.find(x=>x.id===m.jogo)||S.game; G.ranking=null; G.jogando=false; G.preparando=false;
+    /* quem criou a sala escolheu a próxima partida: todos voltam para a sala */
+    if(S.tela==='grupoFim'||(S.tela==='play'&&S.final)){ G.erro=''; go('grupo'); return } }
   if(m.fase==='jogo'){
     if(m.terminou){ if(S.tela!=='grupoFim'&&!(S.tela==='play'&&!S.final)) go('grupoFim'); return }
     if(S.tela==='play'||G.jogando) return;
@@ -1581,6 +1585,7 @@ function renderGrupo(){
       <p class="note" id="msg-cp" role="status"></p>
     </section>
     <div class="box"><h3>Na sala</h3>${listaJogadores()}</div>
+    ${listaGeral()}
     ${G.erro?`<p class="erro-ap" role="alert">${esc(G.erro)}</p>`:''}
     <div class="cta">
       ${G.souCriador?`<button class="btn grande" id="comecar" ${pode?'':'disabled'}>${G.preparando?'Preparando…':n<G.min?'Aguardando amigos':'Começar partida'}</button>`
@@ -1599,6 +1604,11 @@ function renderGrupo(){
     if(rod.length<4){ G.preparando=false; G.erro='Sem dados suficientes para este jogo.'; return render() }
     grupoEnviar({tipo:'comecar', rodadas:rod}) };
 }
+/* placar geral da sala (soma das partidas); no fim da 1ª partida é igual ao ranking, então só aparece a partir da 2ª */
+function listaGeral(min=1){
+  if(!G.geral||G.partidas<min) return '';
+  return `<div class="box"><h3>Placar geral · ${G.partidas} ${G.partidas>1?'partidas':'partida'}</h3><ol class="rk-sala">${G.geral.map((r,i)=>`<li class="${r.voce?'eu':''}"><span class="pos">${i+1}</span><span class="ini" style="background:${corDe(r.apelido)}">${esc(iniciais(r.apelido))}</span><span class="nm">${esc(r.apelido)}${r.voce?' <em>(você)</em>':''}<small>${r.acertos} acertos · ${r.partidas} ${r.partidas===1?'partida':'partidas'}</small></span><b>${fmtPts(r.pontos)}</b></li>`).join('')}</ol></div>`;
+}
 function renderGrupoFim(){
   const g0=S.game, rk=G.ranking, eu=(G.jogadores.find(j=>j.voce)||{});
   const minha=rk?rk.find(r=>r.voce):null;
@@ -1606,11 +1616,18 @@ function renderGrupoFim(){
   app.innerHTML=`<div class="page">
     <h2 class="titulo-jogo">${esc(g0.nome)}</h2>
     <div><div class="big">${fmtPts(pts)}</div><p class="lead">pontos${rk&&minha?` · ${rk.indexOf(minha)+1}º lugar na sala`:''}</p></div>
-    ${rk?`<div class="box"><h3>Ranking da sala</h3><ol class="rk-sala">${rk.map((r,i)=>`<li class="${r.voce?'eu':''}"><span class="pos">${i+1}</span><span class="ini" style="background:${corDe(r.apelido)}">${esc(iniciais(r.apelido))}</span><span class="nm">${esc(r.apelido)}${r.voce?' <em>(você)</em>':''}<small>${r.acertos}/${G.total} acertos${r.completo?'':' · não terminou'}</small></span><b>${fmtPts(r.pontos)}</b></li>`).join('')}</ol></div>`
+    ${rk?`<div class="box"><h3>${G.partidas>1?`Ranking da partida ${G.partidas}`:'Ranking da sala'}</h3><ol class="rk-sala">${rk.map((r,i)=>`<li class="${r.voce?'eu':''}"><span class="pos">${i+1}</span><span class="ini" style="background:${corDe(r.apelido)}">${esc(iniciais(r.apelido))}</span><span class="nm">${esc(r.apelido)}${r.voce?' <em>(você)</em>':''}<small>${r.acertos}/${G.total} acertos${r.completo?'':' · não terminou'}</small></span><b>${fmtPts(r.pontos)}</b></li>`).join('')}</ol></div>`
       :`<div class="box"><h3>Aguardando os outros jogadores…</h3>${listaJogadores()}<p class="note">O ranking aparece quando todos terminarem.</p></div>`}
-    <div class="row"><button class="btn" id="nova">Nova sala</button><button class="btn sec" id="inicio">Outros desafios</button></div>
+    ${rk?listaGeral(2):''}
+    ${rk&&G.souCriador?`<div class="box"><h3>Continuar na mesma sala</h3><p class="note">O placar geral soma os pontos de todas as partidas.</p>
+      <label for="prox-jogo" class="note">Próximo jogo</label>
+      <select id="prox-jogo" class="sel-jogo">${GAMES.map(x=>`<option value="${x.id}"${x.id===g0.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select>
+      <button class="btn grande" id="prox">Jogar mais uma</button></div>`
+      :rk?`<p class="lead aguarda">Aguardando ${esc((G.jogadores.find(j=>j.criador)||{}).apelido||'quem criou a sala')} escolher a próxima partida…</p>`:''}
+    <div class="row"><button class="btn sec" id="sairsala">Sair da sala</button><button class="btn sec" id="inicio">Outros desafios</button></div>
   </div>`;
-  document.getElementById('nova').onclick=()=>{ grupoSairDaSala(); G.modo='criar'; go('grupo') };
+  const bp=document.getElementById('prox'); if(bp) bp.onclick=()=>{ bp.disabled=true; bp.textContent='Aguarde…'; grupoEnviar({tipo:'proxima', jogo:document.getElementById('prox-jogo').value}) };
+  document.getElementById('sairsala').onclick=()=>{ grupoSairDaSala(); go('intro') };
   document.getElementById('inicio').onclick=()=>{ grupoSairDaSala(); go('home') };
 }
 
