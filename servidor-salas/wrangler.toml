@@ -4,9 +4,9 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 
 # Endereços do site que podem usar o servidor, separados por vírgula ("*" = qualquer um).
-# Depois de publicar, troque pelo endereço do jogo, ex.: "https://desafio-futebol-paulista.netlify.app"
+# Site do jogo (GitHub Pages). Para testar no computador, acrescente ",http://127.0.0.1:8768" e publique de novo.
 [vars]
-ORIGENS = "*"
+ORIGENS = "https://henriqver.github.io"
 
 [[durable_objects.bindings]]
 name = "SALAS"

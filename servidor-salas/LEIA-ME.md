@@ -4,7 +4,7 @@ Servidor do modo em grupo do Desafio Futebol Paulista: salas de 2 a 8 pessoas, t
 10 rodadas ao mesmo tempo e veem o ranking da sala no fim. Roda na Cloudflare (Workers + Durable Objects),
 no plano gratuito.
 
-O site (Netlify) continua igual; este servidor só guarda as salas. Enquanto o endereço dele não estiver
+O site (GitHub Pages: https://henriqver.github.io/desafio-futebol-paulista/) continua igual; este servidor só guarda as salas. Enquanto o endereço dele não estiver
 preenchido em `SERVIDOR_SALAS` no `index.html`, o botão "Jogar com amigos" fica escondido.
 
 ## O que fica guardado
@@ -25,8 +25,8 @@ preenchido em `SERVIDOR_SALAS` no `index.html`, o botão "Jogar com amigos" fica
    ```
    O `deploy` mostra o endereço do servidor, algo como `https://desafio-fut-paulista-salas.<sua-conta>.workers.dev`.
 3. No `index.html`, preencha: `const SERVIDOR_SALAS = 'https://desafio-fut-paulista-salas.<sua-conta>.workers.dev';`
-4. (Recomendado) Em `wrangler.toml`, troque `ORIGENS = "*"` pelo endereço do site, para só o jogo usar o
-   servidor, e rode `npx wrangler deploy` de novo.
+4. `ORIGENS` em `wrangler.toml` limita o uso do servidor ao site do jogo (`https://henriqver.github.io`).
+   Se o jogo mudar de endereço, atualize e rode `npx wrangler deploy` de novo.
 
 ## Testar no computador
 
@@ -34,7 +34,7 @@ preenchido em `SERVIDOR_SALAS` no `index.html`, o botão "Jogar com amigos" fica
 npm install
 npx wrangler dev --port 8787
 ```
-Depois use `http://127.0.0.1:8787` como `SERVIDOR_SALAS` numa cópia local do site.
+Depois use `http://127.0.0.1:8787` como `SERVIDOR_SALAS` numa cópia local do site (no `wrangler dev`, acrescente o endereço local em `ORIGENS`).
 
 ## Regras (ajustáveis no início de `src/index.js`)
 

@@ -81,6 +81,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), h = cors(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+    /* navegador em outro site (Origin fora de ORIGENS): recusa, inclusive o WebSocket */
+    const origem = req.headers.get('Origin'), permitidas = String(env.ORIGENS || '*').split(',').map(s => s.trim());
+    if (origem && !permitidas.includes('*') && !permitidas.includes(origem)) return json({ erro: 'Origem não autorizada.' }, 403, h);
     if (url.pathname === '/' || url.pathname === '/api') return json({ ok: true, servico: 'salas do Desafio Futebol Paulista' }, 200, h);
     const m = url.pathname.match(/^\/api\/salas(?:\/([A-Za-z0-9]{5}))?(\/entrar|\/ws)?\/?$/);
     if (!m) return json({ erro: 'Endereço não encontrado.' }, 404, h);
