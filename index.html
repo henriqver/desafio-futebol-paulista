@@ -173,8 +173,26 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .rk-sala li:nth-child(1) .pos{color:#FFD23F} .rk-sala li:nth-child(2) .pos{color:#D7DCE6} .rk-sala li:nth-child(3) .pos{color:#E8A26B}
 .rk-sala li.eu{outline:2px solid var(--laranja)}
 .rk-sala b{font-size:18px}
-.sel-jogo{width:100%; margin:6px 0 12px; padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,60,.6); color:#fff; font:inherit; font-weight:700}
+/* "Jogar mais uma": os mesmos cartões da home, menores */
+.prox h3{font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--laranja); margin:0 0 4px}
+.prox .grid.mini{display:grid; grid-template-columns:1fr 1fr; width:100%; padding:10px 0 0; gap:10px}
+.grid.mini .card{min-height:104px; padding:12px; gap:8px; position:relative}
+.grid.mini .card svg{width:38px; height:38px}
+.grid.mini .card h3{font-size:14px; letter-spacing:0; text-transform:none; color:var(--branco); margin:auto 0 0}
+.grid.mini .card.atual{border-color:var(--laranja)}
+.grid.mini .card .tag{position:absolute; top:12px; right:10px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--laranja)}
+.grid.mini .card:disabled{opacity:.45} .grid.mini .card.escolhido{opacity:1; border-color:var(--laranja); background:rgba(0,0,130,.6)}
 .aguarda{text-align:center; margin:0 0 4px}
+/* aviso de quem espera a próxima partida: grande e com animação, para não parecer que o jogo acabou */
+.espera-prox{display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:18px; border:2px solid var(--laranja); background:rgba(255,90,10,.14); animation:pulsa 2s ease-in-out infinite}
+.espera-prox p{margin:0; font-size:15px; line-height:1.35}
+.espera-prox b{display:block; font-size:19px; font-weight:800; color:#fff; margin-bottom:2px}
+.pontos-anim{display:flex; gap:5px; flex:none}
+.pontos-anim i{width:10px; height:10px; border-radius:50%; background:var(--laranja); animation:pula 1.2s ease-in-out infinite}
+.pontos-anim i:nth-child(2){animation-delay:.15s} .pontos-anim i:nth-child(3){animation-delay:.3s}
+@keyframes pula{0%,80%,100%{transform:translateY(0); opacity:.5} 40%{transform:translateY(-7px); opacity:1}}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(255,90,10,.0)} 50%{box-shadow:0 0 0 6px rgba(255,90,10,.18)}}
+@media (prefers-reduced-motion: reduce){ .espera-prox,.pontos-anim i{animation:none} }
 
 .cta .dica{margin:8px 0 0; text-align:center; font-size:12px; color:var(--muted)}
 .op-cfg{display:flex; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px solid var(--vidro-borda); cursor:pointer}
@@ -911,7 +929,8 @@ function proxima(){
 function posicaoNoRanking(){ const l=rankingDe(S.game.id); return l.filter(x=>x.pontos>S.pontos).length+1 }
 
 async function finalizar(){
-  if(S.grupoJogo){ S.final=true; clearInterval(tick); musicaDesliga(); SFX.fanfarra(); await espera(900); if(S.tela==='play') go('grupoFim'); return }
+  /* partida em grupo: vai direto para o ranking da sala (o ranking geral do jogo individual não aparece) */
+  if(S.grupoJogo){ S.final=true; clearInterval(tick); musicaDesliga(); SFX.fanfarra(); if(S.tela==='play') go('grupoFim'); return }
   S.final=true; S.finalAt=performance.now(); S.layout=null; clearInterval(tick); musicaDesliga(); posicionarOverlays();
   SFX.fanfarra(); const ac=S.log.filter(l=>l.ok).length; linhasRankingFinal().forEach(l=>{ if(l.ficticio) avatarImg(l.nome); else if(l.clube) imgDe('clube:'+slug(l.clube)) });
   falar(`Fim de jogo! Você fez ${fmtPts(S.pontos)} pontos e acertou ${ac} de ${S.rodadas.length}.`, ['Fim de jogo!']);
@@ -1411,7 +1430,7 @@ function desenhar(now,dt){
   fundo(now);
   S.disp+=(S.pontos-S.disp)*Math.min(1,dt*7); if(Math.abs(S.pontos-S.disp)<.5) S.disp=S.pontos;
   hud(now);
-  if(S.final) finalQuadro(now); else if(S.contagemAt) contagem(now); else rodada(now);
+  if(S.final){ if(!S.grupoJogo) finalQuadro(now) } else if(S.contagemAt) contagem(now); else rodada(now);
   if(S.pop){ const p=(now-S.pop.at)/1100; if(p<1){ const L=S.layout; const y=(L?L.y0:H/2)-30-ease(p)*90; g.globalAlpha=1-Math.max(0,(p-.6)/.4); txt(S.pop.t,W/2,y,78*(RM?1:(.8+easeBack(p*2.5)*.2)),{w:800,cor:C.placar,align:'center',base:'middle'}); g.globalAlpha=1 } else S.pop=null }
   particulas=particulas.filter(q=>(q.vida-=dt)>0);
   particulas.forEach(q=>{ q.vy+=1100*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.rot+=dt*8; g.save(); g.translate(q.x,q.y); g.rotate(q.rot); g.globalAlpha=Math.min(1,q.vida); g.fillStyle=q.cor; g.fillRect(-q.r,-q.r/2,q.r*2,q.r); g.restore() });
@@ -1616,19 +1635,18 @@ function renderGrupoFim(){
   app.innerHTML=`<div class="page">
     <h2 class="titulo-jogo">${esc(g0.nome)}</h2>
     <div><div class="big">${fmtPts(pts)}</div><p class="lead">pontos${rk&&minha?` · ${rk.indexOf(minha)+1}º lugar na sala`:''}</p></div>
+    ${rk&&!G.souCriador?`<div class="espera-prox" role="status"><span class="pontos-anim" aria-hidden="true"><i></i><i></i><i></i></span>
+      <p><b>A sala continua aberta</b>Aguardando ${esc((G.jogadores.find(j=>j.criador)||{}).apelido||'quem criou a sala')} escolher o próximo jogo. A próxima partida começa aqui.</p></div>`:''}
     ${rk?`<div class="box"><h3>${G.partidas>1?`Ranking da partida ${G.partidas}`:'Ranking da sala'}</h3><ol class="rk-sala">${rk.map((r,i)=>`<li class="${r.voce?'eu':''}"><span class="pos">${i+1}</span><span class="ini" style="background:${corDe(r.apelido)}">${esc(iniciais(r.apelido))}</span><span class="nm">${esc(r.apelido)}${r.voce?' <em>(você)</em>':''}<small>${r.acertos}/${G.total} acertos${r.completo?'':' · não terminou'}</small></span><b>${fmtPts(r.pontos)}</b></li>`).join('')}</ol></div>`
       :`<div class="box"><h3>Aguardando os outros jogadores…</h3>${listaJogadores()}<p class="note">O ranking aparece quando todos terminarem.</p></div>`}
     ${rk?listaGeral(2):''}
-    ${rk&&G.souCriador?`<div class="box"><h3>Continuar na mesma sala</h3><p class="note">O placar geral soma os pontos de todas as partidas.</p>
-      <label for="prox-jogo" class="note">Próximo jogo</label>
-      <select id="prox-jogo" class="sel-jogo">${GAMES.map(x=>`<option value="${x.id}"${x.id===g0.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select>
-      <button class="btn grande" id="prox">Jogar mais uma</button></div>`
-      :rk?`<p class="lead aguarda">Aguardando ${esc((G.jogadores.find(j=>j.criador)||{}).apelido||'quem criou a sala')} escolher a próxima partida…</p>`:''}
-    <div class="row"><button class="btn sec" id="sairsala">Sair da sala</button><button class="btn sec" id="inicio">Outros desafios</button></div>
+    ${rk&&G.souCriador?`<section class="prox"><h3>Jogar mais uma</h3><p class="note">Escolha o próximo jogo. O placar geral soma os pontos de todas as partidas.</p>
+      <div class="grid mini">${GAMES.map(x=>`<button class="card${x.id===g0.id?' atual':''}" data-g="${x.id}">${ICONS[x.id]}<h3>${esc(x.nome)}</h3>${x.id===g0.id?'<span class="tag">mesmo jogo</span>':''}</button>`).join('')}</div></section>`
+      :''}
+    <div class="row"><button class="btn sec" id="sairsala">Sair da sala</button></div>
   </div>`;
-  const bp=document.getElementById('prox'); if(bp) bp.onclick=()=>{ bp.disabled=true; bp.textContent='Aguarde…'; grupoEnviar({tipo:'proxima', jogo:document.getElementById('prox-jogo').value}) };
-  document.getElementById('sairsala').onclick=()=>{ grupoSairDaSala(); go('intro') };
-  document.getElementById('inicio').onclick=()=>{ grupoSairDaSala(); go('home') };
+  app.querySelectorAll('.prox .card').forEach(b=>b.onclick=()=>{ app.querySelectorAll('.prox .card').forEach(x=>x.disabled=true); b.classList.add('escolhido'); grupoEnviar({tipo:'proxima', jogo:b.dataset.g}) });
+  document.getElementById('sairsala').onclick=()=>{ grupoSairDaSala(); go('home') };
 }
 
 /* avisa na tela, em vez de travar em silêncio */
