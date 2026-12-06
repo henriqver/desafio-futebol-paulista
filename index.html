@@ -813,7 +813,7 @@ function renderIntro(){
         ${TELA_CHEIA_OK?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cheia}</span><span class="t">Tela cheia<small>Esconde as barras do navegador durante o jogo</small></span><input type="checkbox" id="cheia" ${S.telaCheia!==false?'checked':''}></label>`:''}
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.som}</span><span class="t">Som<small>Trilha e efeitos</small></span><input type="checkbox" id="som" ${S.som?'checked':''}></label>
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.nar}</span><span class="t">Narração<small id="nar-sub"></small></span><input type="checkbox" id="nar" ${S.narracao?'checked':''}></label>
-        ${OUVIR.ok&&VOZ_JOGOS.includes(g.id)?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.fala}</span><span class="t">Responder falando <span class="selo">teste</span><small>Fale a resposta; as opções aparecem depois de ${VOZ_SEG_SO_FALA} s. A transcrição é feita pelo serviço de voz do navegador (Google ou Apple).</small></span><input type="checkbox" id="fala" ${S.responderFalando?'checked':''}></label>`:''}
+        ${OUVIR.ok&&VOZ_JOGOS.includes(g.id)?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.fala}</span><span class="t">Responder falando <span class="selo">teste</span><small>Fale a resposta (pode tentar mais de uma vez). As opções só aparecem depois de ${VOZ_SEG_SO_FALA} s e valem bem menos pontos. A transcrição é feita pelo serviço de voz do navegador (Google ou Apple).</small></span><input type="checkbox" id="fala" ${S.responderFalando?'checked':''}></label>`:''}
       </div>
     </details>
     <div class="box entra" style="--d:.18s"><h3>Ranking${seloRanking(rk)}</h3><div id="tab-rank">${tabelaRanking(rk)}</div></div>
@@ -925,7 +925,7 @@ async function iniciar(comCamera, grupo=null){
 
 function novaRodada(){
   S.tentativa=1; S.desabilitadas=[]; S.fb=null; S.leaveAt=0; S.enterAt=performance.now(); S.layout=calcularLayout(S.rodadas[S.i]);
-  S.vozAcerto=false; S.vozOuvido=''; S.opcoesAt=0; S.vozFase=!!S.vozModo; S.vozAte=S.enterAt+VOZ_SEG_SO_FALA*1000; vozLimpar();
+  S.vozAcerto=false; S.vozOuvido=''; S.opcoesAt=0; S.vozFase=!!S.vozModo; S.vozAte=S.enterAt+VOZ_SEG_SO_FALA*1000; vozNovaTentativa();
   posicionarOverlays(); SFX.whoosh(); ligarRelogio();
   const r=S.rodadas[S.i]; sr.textContent=`Rodada ${S.i+1}. ${r.fala}`;
   /* o enunciado do jogo só é lido na primeira rodada; nas demais, apenas o conteúdo (clubes, pergunta do quiz) */
@@ -936,12 +936,12 @@ function novaRodada(){
   if(texto) falar(texto, seg); else { NARR.id++; pararFala() }
 }
 function ligarRelogio(){
-  S.pausado=false; S.congelado=null; S.fim=performance.now()+S.game.tempo*1000; S.ultimoTick=null;
+  S.pausado=false; S.congelado=null; S.fim=performance.now()+tempoRodada()*1000; S.ultimoTick=null;
   clearInterval(tick); tick=setInterval(()=>{ const l=restante(); const s=Math.ceil(l); if(s<=3&&s>0&&s!==S.ultimoTick){S.ultimoTick=s; SFX.tick()}
     if(S.vozFase&&!S.fb&&performance.now()>=S.vozAte) mostrarOpcoes();
     if(l<=0) responder(null) },100);
 }
-/* responder falando: depois de VOZ_SEG_SO_FALA s (ou de um toque no painel), as opções aparecem e valem como sempre */
+/* responder falando: depois de VOZ_SEG_SO_FALA s as opções aparecem, valendo bem menos pontos (VOZ_PTS_OPCAO) */
 function mostrarOpcoes(){ if(!S.vozFase||S.tela!=='play') return; S.vozFase=false; S.opcoesAt=performance.now(); SFX.whoosh(); posicionarOverlays() }
 function vozOuviu(alts, final){
   if(alts===null){ S.vozModo=false; S.vozErro=true; mostrarOpcoes(); return }   /* microfone recusado: segue com as opções */
@@ -949,9 +949,12 @@ function vozOuviu(alts, final){
   const r=S.rodadas[S.i]; if(!r) return;
   S.vozOuvido=alts[0]||''; S.vozOuvidoAt=performance.now();
   const res=vozConfere(alts, r.certa, r.generico==='escudo'?'clube':'jogador');
-  if(res.ok){ S.vozAcerto=true; responder(r.certa) }
+  /* depois que as opções aparecem, falar a certa (lendo da tela) vale o mesmo que tocar nela */
+  if(res.ok){ S.vozAcerto=!!S.vozFase; responder(r.certa) }
 }
-function restante(){ if(S.pausado) return S.congelado ?? S.game.tempo; return Math.max(0,(S.fim-performance.now())/1000) }
+/* com resposta falada a rodada é mais longa: 20 s só falando + 10 s com as opções */
+const tempoRodada = () => S.game.tempo + (S.vozModo ? VOZ_SEG_EXTRA : 0);
+function restante(){ if(S.pausado) return S.congelado ?? tempoRodada(); return Math.max(0,(S.fim-performance.now())/1000) }
 function pararRelogio(){ S.congelado=restante(); S.pausado=true; clearInterval(tick) }
 
 function responder(valor){
@@ -961,8 +964,10 @@ function responder(valor){
   if(S.grupoJogo) grupoEnviar({tipo:'resposta', i:S.i, valor, ms:Math.round((S.game.tempo-left)*1000)});
   const now=performance.now();
   if(certo){
-    const pts=S.tentativa===1 ? pontosAcerto(left,S.game.tempo) : PONTOS_2A_TENTATIVA;
-    S.pontos+=pts; S.log.push({ok:true, t:S.tentativa, seg:S.game.tempo-left, voz:!!S.vozAcerto});
+    /* responder falando: acerto pelas opções (depois da fase falada) vale bem menos, de 10 a 25 pontos */
+    const pts = S.vozModo&&!S.vozAcerto ? Math.round(VOZ_PTS_OPCAO[0]+(VOZ_PTS_OPCAO[1]-VOZ_PTS_OPCAO[0])*Math.min(1,Math.max(0,left/VOZ_SEG_EXTRA)))
+      : S.tentativa===1 ? pontosAcerto(left,tempoRodada()) : PONTOS_2A_TENTATIVA;
+    S.pontos+=pts; S.log.push({ok:true, t:S.tentativa, seg:tempoRodada()-left, voz:!!S.vozAcerto});
     S.fb={k:'ok', t:S.vozAcerto?'Acertou falando!':'Acertou!', at:now}; S.pop={t:'+'+fmtPts(pts), at:now}; confete(); SFX.acerto(); sr.textContent=`Acertou: ${r.certa}. Mais ${fmtPts(pts)} pontos.`;
     posicionarOverlays();
     /* a próxima rodada só começa depois de o nome ser lido */
@@ -1186,9 +1191,7 @@ function posicionarOverlays(){
   const ov=document.getElementById('ov'); if(!ov) return;
   const r=S.rodadas[S.i], L=S.layout; ov.innerHTML='';
   if(!r||!L||S.final) return;
-  if(S.vozFase){ const P=painelVoz(L); if(!P||S.fb) return; const b=document.createElement('button'); b.className='hit';
-    Object.assign(b.style,{left:P.x/W*100+'%', top:(L.y0+P.y)/H*100+'%', width:P.w/W*100+'%', height:P.h/H*100+'%'});
-    b.textContent='Mostrar as opções'; b.onclick=mostrarOpcoes; ov.appendChild(b); return }
+  if(S.vozFase) return;   /* responder falando: as opções (e os toques) só aparecem depois da fase falada */
   L.opts.forEach(o=>{ const b=document.createElement('button'); b.className='hit';
     Object.assign(b.style,{left:o.x/W*100+'%', top:(L.y0+o.y)/H*100+'%', width:o.w/W*100+'%', height:o.h/H*100+'%'});
     b.textContent=o.o; b.disabled=!!S.fb||S.desabilitadas.includes(o.o); b.onclick=()=>responder(o.o); ov.appendChild(b) });
@@ -1324,7 +1327,7 @@ function rodada(now){
   rr(c.x,0,c.w,c.h,30); g.fillStyle=C.vidro; g.fill();
   g.lineWidth=fb?5:2; g.strokeStyle=fb?({ok:C.acerto,retry:C.placar,miss:C.erro})[fb.k]:C.linha; g.stroke();
   // relógio
-  const left=restante(), frac=left/S.game.tempo, T=L.timer;
+  const left=restante(), frac=left/tempoRodada(), T=L.timer;
   rr(T.x,T.y,T.w,22,11); g.fillStyle='rgba(255,255,255,.16)'; g.fill();
   if(frac>0){ rr(T.x,T.y,Math.max(22,T.w*frac),22,11); g.fillStyle=left<=3?C.erro:C.placar; g.fill() }
   const pulso = left<=3&&left>0&&!RM ? 1+.12*Math.max(0,1-((left%1)/.3)) : 1;
@@ -1429,7 +1432,7 @@ function desenharPainelVoz(L, r, now){
   if(ouvido){ const t='“'+ouvido+'”'; txt(t,cx,ty,caber(t,P.w-48,40,800),{w:800,align:'center',base:'middle',cor:ok?C.acerto:'#fff'}) }
   else { const pts='.'.repeat(1+Math.floor(now/400)%3); txt('Fale a resposta'+pts,cx,ty,38,{w:800,align:'center',base:'middle'}) }
   if(!fb){ const falta=Math.max(0,Math.ceil((S.vozAte-now)/1000));
-    txt(`Opções em ${falta} s · toque para ver agora`,cx,P.y+P.h-Math.min(30,P.h*.12),22,{w:600,align:'center',base:'middle',cor:C.sub}) }
+    txt(`As opções aparecem em ${falta} s`,cx,P.y+P.h-Math.min(30,P.h*.12),22,{w:600,align:'center',base:'middle',cor:C.sub}) }
   g.restore();
 }
 /* silhuetas genéricas (até a chegada das imagens licenciadas) */

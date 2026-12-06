@@ -10,9 +10,11 @@
       mais variações automáticas (sobrenome ou prenome quando são únicos na base, nome sem "-SP").
    ========================================================= */
 const VOZ_JOGOS = ['carreira', 'escudo'];
-const VOZ_SEG_SO_FALA = 8;   /* segundos só com a pergunta, antes de as opções aparecerem */
+const VOZ_SEG_SO_FALA = 20;  /* segundos só com a pergunta, antes de as opções aparecerem */
+const VOZ_SEG_EXTRA = 10;    /* com resposta falada, a rodada ganha 10 s (20 s falando + 10 s com as opções) */
+const VOZ_PTS_OPCAO = [10, 25]; /* acerto pelas opções, depois da fase falada: de 10 a 25 pontos, conforme a rapidez */
 const VOZ_API = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-const OUVIR = {ok: !!VOZ_API, rec: null, ligado: false, ouvido: '', alternativas: [], aoOuvir: null, erro: '', reinicios: 0, apelidos: null, vocab: {}};
+const OUVIR = {ok: !!VOZ_API, rec: null, ligado: false, ouvido: '', alternativas: [], aoOuvir: null, erro: '', falhas: 0, apelidos: null, vocab: {}};
 
 /* ---------- texto ---------- */
 const vozNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -117,25 +119,49 @@ function vozConfere(transcricoes, certa, tipo) {
 }
 
 /* ---------- reconhecimento contínuo ---------- */
+/* uma sessão de reconhecimento por tentativa (frase): cada vez que a pessoa fala de novo, o texto começa do zero
+   ("Catanduva" e depois "Catanduvense" são duas tentativas, não "Catanduva Catanduvense").
+   O modo contínuo não é usado porque no Chrome do Android ele repete e acumula o que já foi dito. */
+function vozSessao() {
+  if (!OUVIR.ligado) return;
+  const rec = new VOZ_API(); OUVIR.rec = rec; const ini = performance.now(); let ouviu = false;
+  rec.lang = 'pt-BR'; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 5;
+  rec.onresult = e => {
+    if (OUVIR.rec !== rec) return;   /* resultado atrasado de uma sessão anterior */
+    ouviu = true; OUVIR.falhas = 0;
+    const res = e.results[e.results.length - 1]; if (!res) return;
+    const alts = [...res].map(a => a.transcript.trim()).filter(Boolean); if (!alts.length) return;
+    OUVIR.ouvido = alts[0]; OUVIR.alternativas = alts;
+    if (OUVIR.aoOuvir) OUVIR.aoOuvir(alts, res.isFinal);
+  };
+  rec.onerror = e => {
+    if (OUVIR.rec !== rec) return;
+    OUVIR.erro = e.error || 'erro';
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { OUVIR.ligado = false; if (OUVIR.aoOuvir) OUVIR.aoOuvir(null, true) }
+  };
+  /* terminou a frase (ou o silêncio): abre a próxima sessão enquanto a partida estiver rolando.
+     Se as sessões caírem logo de cara várias vezes seguidas, desiste (sem microfone, sem rede...). */
+  rec.onend = () => {
+    if (OUVIR.rec !== rec || !OUVIR.ligado) return;
+    if (!ouviu && performance.now() - ini < 400 && ++OUVIR.falhas > 12) { OUVIR.ligado = false; if (OUVIR.aoOuvir) OUVIR.aoOuvir(null, true); return }
+    setTimeout(() => { if (OUVIR.ligado && OUVIR.rec === rec) vozSessao() }, 60);
+  };
+  try { rec.start() } catch (e) { setTimeout(() => { if (OUVIR.ligado && OUVIR.rec === rec) vozSessao() }, 300) }
+}
 function vozLigar(aoOuvir) {
   if (!OUVIR.ok) return false;
   OUVIR.aoOuvir = aoOuvir; OUVIR.erro = '';
   if (OUVIR.ligado) return true;
-  OUVIR.ligado = true; OUVIR.reinicios = 0;
-  const rec = new VOZ_API(); OUVIR.rec = rec;
-  rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
-  rec.onresult = e => {
-    OUVIR.reinicios = 0;
-    const res = e.results[e.results.length - 1]; if (!res) return;
-    const alts = [...res].map(a => a.transcript).filter(Boolean);
-    OUVIR.ouvido = alts[0] || ''; OUVIR.alternativas = alts;
-    if (OUVIR.aoOuvir) OUVIR.aoOuvir(alts, res.isFinal);
-  };
-  rec.onerror = e => { OUVIR.erro = e.error || 'erro'; if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { OUVIR.ligado = false; if (OUVIR.aoOuvir) OUVIR.aoOuvir(null, true) } };
-  /* o navegador encerra sozinho depois de um silêncio: religa enquanto a partida estiver rolando */
-  rec.onend = () => { if (OUVIR.ligado && OUVIR.rec === rec && OUVIR.reinicios++ < 30) setTimeout(() => { if (OUVIR.ligado && OUVIR.rec === rec) try { rec.start() } catch (e) {} }, 150) };
-  try { rec.start() } catch (e) { OUVIR.ligado = false; return false }
+  OUVIR.ligado = true; OUVIR.falhas = 0;
+  try { vozSessao() } catch (e) { OUVIR.ligado = false; return false }
   return true;
+}
+/* nova rodada: descarta a frase em andamento (nada da rodada anterior aparece nem conta) */
+function vozNovaTentativa() {
+  vozLimpar(); if (!OUVIR.ligado) return;
+  const rec = OUVIR.rec; OUVIR.rec = null;
+  if (rec) try { rec.abort() } catch (e) {}
+  setTimeout(() => { if (OUVIR.ligado && !OUVIR.rec) vozSessao() }, 120);
 }
 function vozLimpar() { OUVIR.ouvido = ''; OUVIR.alternativas = [] }
 function vozDesligar() {

@@ -10,7 +10,7 @@
 
    Regras:
      - Cada aparelho tem UMA linha por jogo: fica a melhor pontuação (e o último apelido usado).
-     - Pontuações impossíveis são recusadas (máx. 100 por acerto, mín. 50 por acerto).
+     - Pontuações impossíveis são recusadas (máx. 100 por acerto, mín. 10 — no "responder falando", o acerto pelas opções vale de 10 a 25).
      - Apelidos com palavrões ou ofensas são recusados.
      - Limite geral de envios por minuto e intervalo mínimo por aparelho.
      - Guarda só: apelido, pontos, acertos, um código aleatório do aparelho e a data. Nada de IP, nome ou e-mail.
@@ -77,7 +77,7 @@ export class Ranking {
       if (apelido.length < 2 || apelido.length > 16) return resposta({ erro: 'O apelido precisa ter de 2 a 16 caracteres.' }, 400);
       if (apelidoOfensivo(apelido)) return resposta({ erro: 'Este apelido não é permitido. Escolha outro.' }, 400);
       const inteiros = [total, acertos, pontos].every(Number.isInteger);
-      if (!inteiros || total < 4 || total > 15 || acertos < 1 || acertos > total || pontos < acertos * 50 || pontos > acertos * 100)
+      if (!inteiros || total < 4 || total > 15 || acertos < 1 || acertos > total || pontos < acertos * 10 || pontos > acertos * 100)
         return resposta({ erro: 'Pontuação inválida.' }, 400);
       const ant = this.sql.exec('SELECT pontos, quando FROM pontos WHERE jogo = ? AND aparelho = ?', jogo, aparelho).toArray()[0];
       if (ant && agora - ant.quando < INTERVALO_APARELHO) return resposta({ erro: 'Aguarde alguns segundos para enviar de novo.' }, 429);
