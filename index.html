@@ -274,6 +274,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
 <script src="js/dados.js?v=2026-12-04b"></script>
+<script src="js/voz.js?v=2026-12-06"></script>
 <script>
 
 /* =========================================================
@@ -789,7 +790,8 @@ const ICO_CFG={
   cheia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
   som:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
-  nar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+  nar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  fala:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10.5v3M12 9v6M15 10.5v3"/></svg>'};
 function renderIntro(){
   const g=S.game, info=INTRO[g.id]||{desc:'',rot:'',qtd:()=>''}, rk=rankingDe(g.id);
   const [n,...rest]=String(info.qtd()).split(' ');
@@ -811,6 +813,7 @@ function renderIntro(){
         ${TELA_CHEIA_OK?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cheia}</span><span class="t">Tela cheia<small>Esconde as barras do navegador durante o jogo</small></span><input type="checkbox" id="cheia" ${S.telaCheia!==false?'checked':''}></label>`:''}
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.som}</span><span class="t">Som<small>Trilha e efeitos</small></span><input type="checkbox" id="som" ${S.som?'checked':''}></label>
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.nar}</span><span class="t">Narração<small id="nar-sub"></small></span><input type="checkbox" id="nar" ${S.narracao?'checked':''}></label>
+        ${OUVIR.ok&&VOZ_JOGOS.includes(g.id)?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.fala}</span><span class="t">Responder falando <span class="selo">teste</span><small>Fale a resposta; as opções aparecem depois de ${VOZ_SEG_SO_FALA} s. A transcrição é feita pelo serviço de voz do navegador (Google ou Apple).</small></span><input type="checkbox" id="fala" ${S.responderFalando?'checked':''}></label>`:''}
       </div>
     </details>
     <div class="box entra" style="--d:.18s"><h3>Ranking${seloRanking(rk)}</h3><div id="tab-rank">${tabelaRanking(rk)}</div></div>
@@ -821,12 +824,12 @@ function renderIntro(){
   const cam=document.getElementById('cam'), nsub=document.getElementById('nar-sub');
   const som=document.getElementById('som'), nar=document.getElementById('nar');
   const res=document.getElementById('cfg-res');
-  const ch=document.getElementById('cheia');
-  const atualiza=()=>{ S.usarCamera=cam.checked; S.som=som.checked; S.narracao=nar.checked; if(ch) S.telaCheia=ch.checked;
+  const ch=document.getElementById('cheia'), fala=document.getElementById('fala');
+  const atualiza=()=>{ S.usarCamera=cam.checked; S.som=som.checked; S.narracao=nar.checked; if(ch) S.telaCheia=ch.checked; if(fala) S.responderFalando=fala.checked;
     nsub.textContent = cam.checked ? 'Com câmera, lê só o nome do desafio' : 'Lê as perguntas e as respostas';
-    res.textContent = [ch&&ch.checked&&'Tela cheia', cam.checked&&'Câmera', som.checked&&'Som', nar.checked&&'Narração'].filter(Boolean).join(' · ') || 'Tudo desligado';
+    res.textContent = [fala&&fala.checked&&'Falando', ch&&ch.checked&&'Tela cheia', cam.checked&&'Câmera', som.checked&&'Som', nar.checked&&'Narração'].filter(Boolean).join(' · ') || 'Tudo desligado';
   };
-  cam.onchange=atualiza; som.onchange=atualiza; nar.onchange=atualiza; if(ch) ch.onchange=atualiza; atualiza();
+  cam.onchange=atualiza; som.onchange=atualiza; nar.onchange=atualiza; if(ch) ch.onchange=atualiza; if(fala) fala.onchange=atualiza; atualiza();
   const bts=[document.getElementById('comecar')];
   bts[0].onclick=()=>iniciar(cam.checked);
   const am=document.getElementById('amigos'); if(am){ bts.push(am); am.onclick=()=>{ G.modo='criar'; G.erro=''; go('grupo') } }
@@ -860,7 +863,7 @@ function renderPlay(){
 }
 function sairDoPalco(){
   sairTelaCheia();
-  clearInterval(tick); cancelAnimationFrame(raf); musicaDesliga(); NARR.id++; pararFala();
+  clearInterval(tick); cancelAnimationFrame(raf); musicaDesliga(); NARR.id++; pararFala(); vozDesligar();
   if(S.recorder&&S.recorder.state!=='inactive'&&S.abortado){ S.recorder.onstop=null; S.recorder.stop(); S.gravando=false }
   if(S.stream&&S.abortado){ S.stream.getTracks().forEach(t=>t.stop()); S.stream=null }
   removeEventListener('resize', posicionarOverlays);
@@ -885,7 +888,11 @@ function reajustarPalco(){
 
 async function iniciar(comCamera, grupo=null){
   S.rankEnviado=false; if(!grupo) carregarRankingOnline();
+  /* responder falando: liga o microfone ainda no clique de "Começar" (alguns navegadores exigem o toque) */
+  S.vozModo = !grupo && !!S.responderFalando && OUVIR.ok && VOZ_JOGOS.includes(S.game.id); S.vozFase=false; S.vozAcerto=false;
+  if(S.vozModo && !vozLigar(vozOuviu)) S.vozModo=false;
   audioInit(); await entrarTelaCheia();
+  if(S.vozModo){ await vozCarregarApelidos(); vozVocabulario(S.game.id==='escudo'?'clube':'jogador') }
   S.grupoJogo=!!grupo;
   S.rodadas=grupo?grupo.rodadas:montarRodadas(S.game.id); S.i=grupo?grupo.respondidas:0; S.pontos=grupo?grupo.pontos:0; S.disp=0; S.log=[]; S.final=false; S.finalAt=0; S.fb=null; S.abortado=false; particulas=[];
   S.camOk=false; S.video=null; if(S.videoUrl){URL.revokeObjectURL(S.videoUrl); S.videoUrl=null}
@@ -918,6 +925,7 @@ async function iniciar(comCamera, grupo=null){
 
 function novaRodada(){
   S.tentativa=1; S.desabilitadas=[]; S.fb=null; S.leaveAt=0; S.enterAt=performance.now(); S.layout=calcularLayout(S.rodadas[S.i]);
+  S.vozAcerto=false; S.vozOuvido=''; S.opcoesAt=0; S.vozFase=!!S.vozModo; S.vozAte=S.enterAt+VOZ_SEG_SO_FALA*1000; vozLimpar();
   posicionarOverlays(); SFX.whoosh(); ligarRelogio();
   const r=S.rodadas[S.i]; sr.textContent=`Rodada ${S.i+1}. ${r.fala}`;
   /* o enunciado do jogo só é lido na primeira rodada; nas demais, apenas o conteúdo (clubes, pergunta do quiz) */
@@ -929,7 +937,19 @@ function novaRodada(){
 }
 function ligarRelogio(){
   S.pausado=false; S.congelado=null; S.fim=performance.now()+S.game.tempo*1000; S.ultimoTick=null;
-  clearInterval(tick); tick=setInterval(()=>{ const l=restante(); const s=Math.ceil(l); if(s<=3&&s>0&&s!==S.ultimoTick){S.ultimoTick=s; SFX.tick()} if(l<=0) responder(null) },100);
+  clearInterval(tick); tick=setInterval(()=>{ const l=restante(); const s=Math.ceil(l); if(s<=3&&s>0&&s!==S.ultimoTick){S.ultimoTick=s; SFX.tick()}
+    if(S.vozFase&&!S.fb&&performance.now()>=S.vozAte) mostrarOpcoes();
+    if(l<=0) responder(null) },100);
+}
+/* responder falando: depois de VOZ_SEG_SO_FALA s (ou de um toque no painel), as opções aparecem e valem como sempre */
+function mostrarOpcoes(){ if(!S.vozFase||S.tela!=='play') return; S.vozFase=false; S.opcoesAt=performance.now(); SFX.whoosh(); posicionarOverlays() }
+function vozOuviu(alts, final){
+  if(alts===null){ S.vozModo=false; S.vozErro=true; mostrarOpcoes(); return }   /* microfone recusado: segue com as opções */
+  if(S.tela!=='play'||!S.vozModo||S.fb||S.pausado||S.final) return;
+  const r=S.rodadas[S.i]; if(!r) return;
+  S.vozOuvido=alts[0]||''; S.vozOuvidoAt=performance.now();
+  const res=vozConfere(alts, r.certa, r.generico==='escudo'?'clube':'jogador');
+  if(res.ok){ S.vozAcerto=true; responder(r.certa) }
 }
 function restante(){ if(S.pausado) return S.congelado ?? S.game.tempo; return Math.max(0,(S.fim-performance.now())/1000) }
 function pararRelogio(){ S.congelado=restante(); S.pausado=true; clearInterval(tick) }
@@ -942,8 +962,8 @@ function responder(valor){
   const now=performance.now();
   if(certo){
     const pts=S.tentativa===1 ? pontosAcerto(left,S.game.tempo) : PONTOS_2A_TENTATIVA;
-    S.pontos+=pts; S.log.push({ok:true, t:S.tentativa, seg:S.game.tempo-left});
-    S.fb={k:'ok', t:'Acertou!', at:now}; S.pop={t:'+'+fmtPts(pts), at:now}; confete(); SFX.acerto(); sr.textContent=`Acertou: ${r.certa}. Mais ${fmtPts(pts)} pontos.`;
+    S.pontos+=pts; S.log.push({ok:true, t:S.tentativa, seg:S.game.tempo-left, voz:!!S.vozAcerto});
+    S.fb={k:'ok', t:S.vozAcerto?'Acertou falando!':'Acertou!', at:now}; S.pop={t:'+'+fmtPts(pts), at:now}; confete(); SFX.acerto(); sr.textContent=`Acertou: ${r.certa}. Mais ${fmtPts(pts)} pontos.`;
     posicionarOverlays();
     /* a próxima rodada só começa depois de o nome ser lido */
     Promise.all([espera(1300), narracaoReduzida() ? 0 : espera(250).then(()=>falar(pronuncia(r.certa),[r.certa]))]).then(proxima);
@@ -954,7 +974,7 @@ function responder(valor){
     setTimeout(()=>{ if(S.tela!=='play') return; S.tentativa=2; S.fb=null; posicionarOverlays(); ligarRelogio() },1100);
   } else {
     if(valor) S.desabilitadas.push(valor);
-    S.log.push({ok:false}); S.fb={k:'miss', t:(valor==null?'Tempo! ':'')+'Era: '+r.certa, at:now}; S.shakeAt=now; SFX.perdeu(); sr.textContent='Resposta: '+r.certa;
+    S.vozFase=false; S.log.push({ok:false}); S.fb={k:'miss', t:(valor==null?'Tempo! ':'')+'Era: '+r.certa, at:now}; S.shakeAt=now; SFX.perdeu(); sr.textContent='Resposta: '+r.certa;
     posicionarOverlays(); setTimeout(proxima,2000);
   }
 }
@@ -968,7 +988,7 @@ function posicaoNoRanking(){ const l=rankingDe(S.game.id); return l.filter(x=>x.
 async function finalizar(){
   /* partida em grupo: vai direto para o ranking da sala (o ranking geral do jogo individual não aparece) */
   if(S.grupoJogo){ S.final=true; clearInterval(tick); musicaDesliga(); SFX.fanfarra(); if(S.tela==='play') go('grupoFim'); return }
-  S.final=true; S.finalAt=performance.now(); S.layout=null; clearInterval(tick); musicaDesliga(); posicionarOverlays();
+  S.final=true; S.finalAt=performance.now(); S.layout=null; clearInterval(tick); musicaDesliga(); vozDesligar(); posicionarOverlays();
   SFX.fanfarra(); const ac=S.log.filter(l=>l.ok).length; linhasRankingFinal().forEach(l=>{ if(l.ficticio) avatarImg(l.nome); else if(l.clube) imgDe('clube:'+slug(l.clube)) });
   falar(`Fim de jogo! Você fez ${fmtPts(S.pontos)} pontos e acertou ${ac} de ${S.rodadas.length}.`, ['Fim de jogo!']);
   const linhas=linhasRankingFinal().length;
@@ -1166,6 +1186,9 @@ function posicionarOverlays(){
   const ov=document.getElementById('ov'); if(!ov) return;
   const r=S.rodadas[S.i], L=S.layout; ov.innerHTML='';
   if(!r||!L||S.final) return;
+  if(S.vozFase){ const P=painelVoz(L); if(!P||S.fb) return; const b=document.createElement('button'); b.className='hit';
+    Object.assign(b.style,{left:P.x/W*100+'%', top:(L.y0+P.y)/H*100+'%', width:P.w/W*100+'%', height:P.h/H*100+'%'});
+    b.textContent='Mostrar as opções'; b.onclick=mostrarOpcoes; ov.appendChild(b); return }
   L.opts.forEach(o=>{ const b=document.createElement('button'); b.className='hit';
     Object.assign(b.style,{left:o.x/W*100+'%', top:(L.y0+o.y)/H*100+'%', width:o.w/W*100+'%', height:o.h/H*100+'%'});
     b.textContent=o.o; b.disabled=!!S.fb||S.desabilitadas.includes(o.o); b.onclick=()=>responder(o.o); ov.appendChild(b) });
@@ -1366,10 +1389,13 @@ function rodada(now){
       g.save(); g.translate(b.cx,b.y+b.b/2); g.scale(p,p); escudo(b.nome,0,-b.b/2,b.b); g.restore();
       g.globalAlpha=clamp01(p); b.linhas.forEach((ln,q)=>txt(ln,b.cx,b.y+b.b+10*L.k+b.lab*(1+q*1.15),b.lab,{w:700,align:'center',cor:C.giz})); g.globalAlpha=1 });
   }
+  // responder falando: painel com o microfone e o que foi ouvido, no lugar das alternativas
+  if(S.vozFase){ desenharPainelVoz(L, r, now); if(fb) faixa(fb, now, W/2, 0, r); g.restore(); return }
   // alternativas
   {
+    const teO = S.opcoesAt ? now-S.opcoesAt+180 : te;
     L.opts.forEach((o,i)=>{
-      const p=RM?1:easeBack((te-260-i*70)/360); if(p<=0) return;
+      const p=RM?1:easeBack((teO-260-i*70)/360); if(p<=0) return;
       const fora=S.desabilitadas.includes(o.o), certa=revela&&o.o===r.certa;
       g.save(); g.translate(o.x+o.w/2,o.y+o.h/2); g.scale(p,p); g.translate(-o.w/2,-o.h/2);
       rr(0,0,o.w,o.h,18); g.fillStyle=certa?C.acerto:fora?'rgba(229,72,77,.38)':'rgba(0,0,100,.55)'; g.fill(); g.lineWidth=2.5; g.strokeStyle=certa?C.acerto:fora?C.erro:'rgba(255,255,255,.4)'; g.stroke();
@@ -1382,6 +1408,28 @@ function rodada(now){
     if(fb) faixa(fb, now, W/2, 0, r);
     else if(S.tentativa>1){ setF(24,800); const tw=g.measureText('Última chance').width+44; rr(W/2-tw/2,-22,tw,44,22); g.fillStyle=C.placar; g.fill(); txt('Última chance',W/2,2,24,{w:800,cor:'#fff',align:'center',base:'middle'}) }
   }
+  g.restore();
+}
+/* painel do "responder falando": ocupa a área das alternativas */
+function painelVoz(L){ if(!L||!L.opts||!L.opts.length) return null;
+  const y=Math.min(...L.opts.map(o=>o.y)), b=Math.max(...L.opts.map(o=>o.y+o.h)); return {x:30, y, w:W-60, h:b-y} }
+function desenharPainelVoz(L, r, now){
+  const P=painelVoz(L); if(!P) return;
+  const fb=S.fb, ok=fb&&fb.k==='ok', a=RM?1:clamp01((now-S.enterAt-200)/300);
+  g.save(); g.globalAlpha=a;
+  rr(P.x,P.y,P.w,P.h,22); g.fillStyle=ok?'rgba(25,227,255,.18)':'rgba(0,0,100,.55)'; g.fill(); g.lineWidth=2.5; g.strokeStyle=ok?C.acerto:'rgba(255,255,255,.4)'; g.stroke();
+  /* microfone pulsando */
+  const R=Math.min(46,P.h*.2), cx=P.x+P.w/2, cy=P.y+Math.max(R+14,P.h*.3);
+  if(!ok&&!RM){ const t=(now%1400)/1400; g.beginPath(); g.arc(cx,cy,R*(1+t*.7),0,Math.PI*2); g.fillStyle=`rgba(255,90,10,${.35*(1-t)})`; g.fill() }
+  g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.fillStyle=ok?C.acerto:C.placar; g.fill();
+  g.save(); g.translate(cx,cy); g.scale(R/24,R/24); g.strokeStyle=ok?C.escuro:'#fff'; g.lineWidth=2.6; g.lineCap='round';
+  rr(-4,-11,8,14,4); g.stroke(); g.beginPath(); g.arc(0,-1,8,0,Math.PI); g.stroke(); g.beginPath(); g.moveTo(0,7); g.lineTo(0,11); g.stroke(); g.restore();
+  /* o que foi ouvido (é isso que aparece no vídeo) */
+  const ouvido=(S.vozOuvido||'').trim(), ty=cy+R+Math.min(56,P.h*.16);
+  if(ouvido){ const t='“'+ouvido+'”'; txt(t,cx,ty,caber(t,P.w-48,40,800),{w:800,align:'center',base:'middle',cor:ok?C.acerto:'#fff'}) }
+  else { const pts='.'.repeat(1+Math.floor(now/400)%3); txt('Fale a resposta'+pts,cx,ty,38,{w:800,align:'center',base:'middle'}) }
+  if(!fb){ const falta=Math.max(0,Math.ceil((S.vozAte-now)/1000));
+    txt(`Opções em ${falta} s · toque para ver agora`,cx,P.y+P.h-Math.min(30,P.h*.12),22,{w:600,align:'center',base:'middle',cor:C.sub}) }
   g.restore();
 }
 /* silhuetas genéricas (até a chegada das imagens licenciadas) */
@@ -1506,7 +1554,7 @@ function renderResult(){
     <h2 class="entra">${g0.nome}</h2>
     <div class="entra" style="--d:.05s"><div class="big" id="big">0</div><p class="lead">pontos${temRank?` · ${posicaoNoRanking()}º no ranking`:''}</p></div>
     ${S.video?`<button class="btn grande pop" style="--d:.15s" id="share">${ICON_SHARE}Compartilhar vídeo</button>`:''}
-    <div class="stats box entra" style="--d:.2s"><div><b>${ac}/${S.rodadas.length}</b><span>acertos</span></div><div><b>${pri}</b><span>de primeira</span></div><div><b>${med} s</b><span>tempo médio</span></div></div>
+    <div class="stats box entra" style="--d:.2s"><div><b>${ac}/${S.rodadas.length}</b><span>acertos</span></div>${S.vozModo||S.log.some(l=>l.voz)?`<div><b>${S.log.filter(l=>l.voz).length}</b><span>falando</span></div>`:`<div><b>${pri}</b><span>de primeira</span></div>`}<div><b>${med} s</b><span>tempo médio</span></div></div>
     ${S.video?`<video class="preview entra" style="--d:.25s" src="${S.videoUrl}" controls playsinline></video>
       <div class="row"><button class="btn sec" id="salvar">Salvar vídeo</button></div>
       <p class="note" id="msg" role="status"></p>`
