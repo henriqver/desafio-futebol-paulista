@@ -85,6 +85,7 @@ Al-Qadsiah,,narracao/al-qadsiah.mp3,ok
 André Ramalho,,narracao/andre-ramalho.mp3,ok
 Red Bull Bragantino,,narracao/red-bull-bragantino.mp3,ok
 Red Bull Salzburg,,narracao/red-bull-salzburg.mp3,ok
+Liefering,,narracao/liefering.mp3,ok
 Bayer Leverkusen,,narracao/bayer-leverkusen.mp3,ok
 Mainz,,narracao/mainz.mp3,ok
 PSV,P S V,narracao/psv.mp3,ok
@@ -100,6 +101,7 @@ Arthur,,narracao/arthur.mp3,ok
 Barcelona,,narracao/barcelona.mp3,ok
 Liverpool,,narracao/liverpool.mp3,ok
 Fiorentina,,narracao/fiorentina.mp3,ok
+Girona,,narracao/girona.mp3,faltando
 Artur Victor,,narracao/artur-victor.mp3,ok
 Novorizontino,,narracao/novorizontino.mp3,ok
 Londrina,,narracao/londrina.mp3,ok
@@ -120,6 +122,8 @@ Boca Juniors,,narracao/boca-juniors.mp3,ok
 Basílio,,narracao/basilio.mp3,ok
 Portuguesa,,narracao/portuguesa.mp3,ok
 Juventus-SP,Juventus da Mooca,narracao/juventus-sp.mp3,ok
+Nacional-SP,Nacional,narracao/nacional-sp.mp3,ok
+Taubaté,,narracao/taubate.mp3,ok
 Belletti,,narracao/belletti.mp3,ok
 Villarreal,,narracao/villarreal.mp3,ok
 Chelsea,,narracao/chelsea.mp3,ok
@@ -127,11 +131,14 @@ Biro-Biro,,narracao/biro-biro.mp3,ok
 Paulista,,narracao/paulista.mp3,ok
 Sport,,narracao/sport.mp3,ok
 Remo,,narracao/remo.mp3,ok
-Anapolina,,narracao/anapolina.mp3,ok
 Borges,,narracao/borges.mp3,ok
 União São João,,narracao/uniao-sao-joao.mp3,ok
 Ponte Preta,,narracao/ponte-preta.mp3,ok
+Inter de Bebedouro,,narracao/inter-de-bebedouro.mp3,ok
+São Caetano,,narracao/sao-caetano.mp3,ok
+Arapongas,,narracao/arapongas.mp3,faltando
 Jataiense,,narracao/jataiense.mp3,ok
+Paysandu,,narracao/paysandu.mp3,ok
 Porto Alegre,,narracao/porto-alegre.mp3,ok
 Vegalta Sendai,,narracao/vegalta-sendai.mp3,ok
 América Mineiro,,narracao/america-mineiro.mp3,ok
@@ -153,7 +160,6 @@ New York Cosmos,,narracao/new-york-cosmos.mp3,ok
 California Surf,,narracao/california-surf.mp3,ok
 Carlos Coronel,,narracao/carlos-coronel.mp3,ok
 Red Bull Brasil,,narracao/red-bull-brasil.mp3,ok
-Liefering,,narracao/liefering.mp3,ok
 Philadelphia Union,,narracao/philadelphia-union.mp3,ok
 New York Red Bulls,,narracao/new-york-red-bulls.mp3,ok
 Carlos Miguel,,narracao/carlos-miguel.mp3,ok
@@ -168,6 +174,8 @@ Godoy Cruz,,narracao/godoy-cruz.mp3,ok
 Monterrey,,narracao/monterrey.mp3,ok
 Puebla,,narracao/puebla.mp3,ok
 Peñarol,,narracao/penarol.mp3,ok
+Uruguay Montevideo,,narracao/uruguay-montevideo.mp3,faltando
+Rentistas,,narracao/rentistas.mp3,faltando
 Carlos Tévez,,narracao/carlos-tevez.mp3,ok
 West Ham,,narracao/west-ham.mp3,ok
 Manchester City,,narracao/manchester-city.mp3,ok
@@ -175,13 +183,15 @@ Shanghai Shenhua,,narracao/shanghai-shenhua.mp3,ok
 Casagrande,,narracao/casagrande.mp3,ok
 Caldense,,narracao/caldense.mp3,ok
 Ascoli,,narracao/ascoli.mp3,ok
-LDU Quito,,narracao/ldu-quito.mp3,ok
+São Francisco-BA,,narracao/sao-francisco-ba.mp3,faltando
 Casemiro,,narracao/casemiro.mp3,ok
 Real Madrid,,narracao/real-madrid.mp3,ok
 Inter Miami,,narracao/inter-miami.mp3,ok
 Cauly,,narracao/cauly.mp3,ok
+Fortuna Köln,,narracao/fortuna-koln.mp3,faltando
 MSV Duisburg,,narracao/msv-duisburg.mp3,ok
 Paderborn,,narracao/paderborn.mp3,ok
+Ludogorets,,narracao/ludogorets.mp3,faltando
 Cássio,,narracao/cassio.mp3,ok
 Sparta Rotterdam,,narracao/sparta-rotterdam.mp3,ok
 César Sampaio,,narracao/cesar-sampaio.mp3,ok
@@ -190,16 +200,18 @@ Deportivo La Coruña,,narracao/deportivo-la-coruna.mp3,ok
 Sanfrecce Hiroshima,,narracao/sanfrecce-hiroshima.mp3,ok
 Persisam Putra,,narracao/persisam-putra.mp3,ok
 Charles,,narracao/charles.mp3,ok
+Midtjylland,,narracao/midtjylland.mp3,ok
 Chicão,,narracao/chicao.mp3,ok
 Mogi Mirim,,narracao/mogi-mirim.mp3,ok
+América-SP,América de Rio Preto,narracao/america-sp.mp3,ok
 Delhi Dynamos,,narracao/delhi-dynamos.mp3,ok
 Cicinho,,narracao/cicinho.mp3,ok
 Sivasspor,,narracao/sivasspor.mp3,ok
 Clebão,,narracao/clebao.mp3,ok
+Logroñés,,narracao/logrones.mp3,faltando
 Yverdon-Sport,,narracao/yverdon-sport.mp3,ok
 Damián Bobadilla,,narracao/damian-bobadilla.mp3,ok
 Danilo,,narracao/danilo.mp3,ok
-Goianésia,,narracao/goianesia.mp3,ok
 Kashima Antlers,,narracao/kashima-antlers.mp3,ok
 Vila Nova,,narracao/vila-nova.mp3,ok
 Danilo Luiz,,narracao/danilo-luiz.mp3,ok
@@ -207,7 +219,7 @@ David Braz,,narracao/david-braz.mp3,ok
 Mirassol,,narracao/mirassol.mp3,ok
 Panathinaikos,,narracao/panathinaikos.mp3,ok
 Deco,,narracao/deco.mp3,ok
-Nacional-SP,Nacional,narracao/nacional-sp.mp3,ok
+CSA,,narracao/csa.mp3,ok
 Alverca,,narracao/alverca.mp3,ok
 Salgueiros,,narracao/salgueiros.mp3,ok
 Denílson,,narracao/denilson.mp3,ok
@@ -220,6 +232,7 @@ Kavala,,narracao/kavala.mp3,ok
 Dentinho,,narracao/dentinho.mp3,ok
 Shakhtar Donetsk,,narracao/shakhtar-donetsk.mp3,ok
 Beşiktaş,,narracao/besiktas.mp3,ok
+Amazonas,,narracao/amazonas.mp3,ok
 Dida,,narracao/dida.mp3,ok
 Lugano,,narracao/lugano.mp3,ok
 Diego,,narracao/diego.mp3,ok
@@ -242,6 +255,7 @@ Barra da Tijuca,,narracao/barra-da-tijuca.mp3,ok
 Domingos Duarte,,narracao/domingos-duarte.mp3,ok
 Estoril,,narracao/estoril.mp3,ok
 Belenenses,,narracao/belenenses.mp3,ok
+Chaves,,narracao/chaves.mp3,ok
 Getafe,,narracao/getafe.mp3,ok
 Doni,,narracao/doni.mp3,ok
 Dudu,,narracao/dudu.mp3,ok
@@ -256,14 +270,13 @@ Durval,,narracao/durval.mp3,ok
 Confiança,,narracao/confianca.mp3,ok
 Unibol,,narracao/unibol.mp3,ok
 Botafogo-PB,,narracao/botafogo-pb.mp3,ok
-Brasil de Pelotas,,narracao/brasil-de-pelotas.mp3,ok
 Edílson,,narracao/edilson.mp3,ok
 Tanabi,,narracao/tanabi.mp3,ok
-São Caetano,,narracao/sao-caetano.mp3,ok
 Taboão da Serra,,narracao/taboao-da-serra.mp3,ok
 Industrial,,narracao/industrial.mp3,ok
 Nagoya Grampus,,narracao/nagoya-grampus.mp3,ok
 Edmílson,,narracao/edmilson.mp3,ok
+XV de Jaú,,narracao/xv-de-jau.mp3,ok
 Lyon,,narracao/lyon.mp3,ok
 Edmundo,,narracao/edmundo.mp3,ok
 Urawa Red Diamonds,,narracao/urawa-red-diamonds.mp3,ok
@@ -275,6 +288,8 @@ Inter de Limeira,,narracao/inter-de-limeira.mp3,ok
 Galatasaray,,narracao/galatasaray.mp3,ok
 Chennaiyin FC,,narracao/chennaiyin-fc.mp3,ok
 Elias,,narracao/elias.mp3,ok
+Náutico-SP,,narracao/nautico-sp.mp3,faltando
+São Bento,,narracao/sao-bento.mp3,ok
 Emerson Leão,,narracao/emerson-leao.mp3,ok
 Comercial-SP,Comercial,narracao/comercial-sp.mp3,ok
 Emerson Sheik,,narracao/emerson-sheik.mp3,ok
@@ -283,7 +298,6 @@ Kawasaki Frontale,,narracao/kawasaki-frontale.mp3,ok
 Al-Sadd,,narracao/al-sadd.mp3,ok
 Rennes,,narracao/rennes.mp3,ok
 Emiliano Martínez,,narracao/emiliano-martinez.mp3,ok
-Midtjylland,,narracao/midtjylland.mp3,ok
 Endrick,,narracao/endrick.mp3,ok
 Evair,,narracao/evair.mp3,ok
 Atalanta,,narracao/atalanta.mp3,ok
@@ -292,9 +306,9 @@ Everton Ribeiro,,narracao/everton-ribeiro.mp3,ok
 Al-Ahli Dubai,,narracao/al-ahli-dubai.mp3,ok
 Éder Militão,,narracao/eder-militao.mp3,ok
 Fabão,,narracao/fabao.mp3,ok
-Lavras,,narracao/lavras.mp3,ok
 Henan Jianye,,narracao/henan-jianye.mp3,ok
-Audax Rio,,narracao/audax-rio.mp3,ok
+Sobradinho,,narracao/sobradinho.mp3,faltando
+Goianésia,,narracao/goianesia.mp3,ok
 Fabián Balbuena,,narracao/fabian-balbuena.mp3,ok
 Cerro Porteño PF,,narracao/cerro-porteno-pf.mp3,ok
 Rubio Ñu,,narracao/rubio-nu.mp3,ok
@@ -332,7 +346,8 @@ Colegiales,,narracao/colegiales.mp3,ok
 Francisco Arce,,narracao/francisco-arce.mp3,ok
 Gamba Osaka,,narracao/gamba-osaka.mp3,ok
 França,,narracao/franca.mp3,ok
-XV de Jaú,,narracao/xv-de-jau.mp3,ok
+Yokohama FC,,narracao/yokohama-fc.mp3,faltando
+Icasa,,narracao/icasa.mp3,faltando
 Freddy Rincón,,narracao/freddy-rincon.mp3,ok
 Atlético Buenaventura,,narracao/atletico-buenaventura.mp3,ok
 Deportes Tolima,,narracao/deportes-tolima.mp3,ok
@@ -349,18 +364,22 @@ Gabriel Sara,,narracao/gabriel-sara.mp3,ok
 Norwich City,,narracao/norwich-city.mp3,ok
 Galeano,,narracao/galeano.mp3,ok
 Sertãozinho,,narracao/sertaozinho.mp3,ok
+Rio Branco-SP,Rio Branco de Americana,narracao/rio-branco-sp.mp3,ok
+Santo André,,narracao/santo-andre.mp3,ok
+Ankaragücü,,narracao/ankaragucu.mp3,faltando
 Fortaleza,,narracao/fortaleza.mp3,ok
+Joinville,,narracao/joinville.mp3,ok
 Gamarra,,narracao/gamarra.mp3,ok
 AEK Atenas,,narracao/aek-atenas.mp3,ok
-Olimpia,,narracao/olimpia.mp3,ok
+Olimpia (PAR),,narracao/olimpia-par.mp3,faltando
 Ganso,,narracao/ganso.mp3,ok
 Amiens,,narracao/amiens.mp3,ok
 Gérson,,narracao/gerson.mp3,ok
 Gil,,narracao/gil.mp3,ok
+Americano,,narracao/americano.mp3,ok
 Gimnàstic,,narracao/gimnastic.mp3,ok
 ABC,,narracao/abc.mp3,ok
 Gil Baloi,,narracao/gil-baloi.mp3,ok
-Americano,,narracao/americano.mp3,ok
 Jaguaré,,narracao/jaguare.mp3,ok
 Atlético Goianiense,,narracao/atletico-goianiense.mp3,ok
 Valenciennes,,narracao/valenciennes.mp3,ok
@@ -370,11 +389,11 @@ Jabaquara,,narracao/jabaquara.mp3,ok
 Giovanni,,narracao/giovanni.mp3,ok
 Sãocarlense,,narracao/saocarlense.mp3,ok
 Tuna Luso,,narracao/tuna-luso.mp3,ok
-Paysandu,,narracao/paysandu.mp3,ok
 Ethnikos Piraeus,,narracao/ethnikos-piraeus.mp3,ok
 Grafite,,narracao/grafite.mp3,ok
 Matonense,,narracao/matonense.mp3,ok
 Ferroviária,,narracao/ferroviaria.mp3,ok
+Anyang LG Cheetahs,,narracao/anyang-lg-cheetahs.mp3,faltando
 Le Mans,,narracao/le-mans.mp3,ok
 Guilherme Arana,,narracao/guilherme-arana.mp3,ok
 Gustavo Gómez,,narracao/gustavo-gomez.mp3,ok
@@ -382,16 +401,13 @@ Gustavo Henrique,,narracao/gustavo-henrique.mp3,ok
 Real Valladolid,,narracao/real-valladolid.mp3,ok
 Gustavo Scarpa,,narracao/gustavo-scarpa.mp3,ok
 Hernanes,,narracao/hernanes.mp3,ok
-Santo André,,narracao/santo-andre.mp3,ok
 Hebei China Fortune,,narracao/hebei-china-fortune.mp3,ok
 Hugo Souza,,narracao/hugo-souza.mp3,ok
-Chaves,,narracao/chaves.mp3,ok
 Iago,,narracao/iago.mp3,ok
 FC Augsburg,,narracao/fc-augsburg.mp3,ok
 Igor Vinícius,,narracao/igor-vinicius.mp3,ok
 Javier Mascherano,,narracao/javier-mascherano.mp3,ok
 Jefferson,,narracao/jefferson.mp3,ok
-América-SP,América de Rio Preto,narracao/america-sp.mp3,ok
 Trabzonspor,,narracao/trabzonspor.mp3,ok
 Konyaspor,,narracao/konyaspor.mp3,ok
 Jesse Lingard,,narracao/jesse-lingard.mp3,ok
@@ -404,6 +420,7 @@ Jhon Arias,,narracao/jhon-arias.mp3,ok
 Patriotas,,narracao/patriotas.mp3,ok
 Wolverhampton,,narracao/wolverhampton.mp3,ok
 Joaquín Piquerez,,narracao/joaquin-piquerez.mp3,ok
+Defensor Sporting,,narracao/defensor-sporting.mp3,faltando
 João Paulo,,narracao/joao-paulo.mp3,ok
 João Schmidt,,narracao/joao-schmidt.mp3,ok
 Vitória de Setúbal,,narracao/vitoria-de-setubal.mp3,ok
@@ -421,7 +438,7 @@ Everton,,narracao/everton.mp3,ok
 Al-Shabab Dubai,,narracao/al-shabab-dubai.mp3,ok
 Jiangsu Suning,,narracao/jiangsu-suning.mp3,ok
 Al-Jabalain,,narracao/al-jabalain.mp3,ok
-Amazonas,,narracao/amazonas.mp3,ok
+Itabirito,,narracao/itabirito.mp3,faltando
 Júlio Baptista,,narracao/julio-baptista.mp3,ok
 Orlando City,,narracao/orlando-city.mp3,ok
 CFR Cluj,,narracao/cfr-cluj.mp3,ok
@@ -452,14 +469,12 @@ Spartak Moscou,,narracao/spartak-moscou.mp3,ok
 Antalyaspor,,narracao/antalyaspor.mp3,ok
 Luizão,,narracao/luizao.mp3,ok
 Guaratinguetá,,narracao/guaratingueta.mp3,ok
-Rio Branco-SP,Rio Branco de Americana,narracao/rio-branco-sp.mp3,ok
 Hertha Berlin,,narracao/hertha-berlin.mp3,ok
 Luís Fabiano,,narracao/luis-fabiano.mp3,ok
 Tianjin Quanjian,,narracao/tianjin-quanjian.mp3,ok
 Luís Pereira,,narracao/luis-pereira.mp3,ok
-São Bento,,narracao/sao-bento.mp3,ok
 São Bernardo,,narracao/sao-bernardo.mp3,ok
-Central,,narracao/central.mp3,ok
+Central de Cotia,,narracao/central-de-cotia.mp3,faltando
 Lúcio,,narracao/lucio.mp3,ok
 Bayern de Munique,,narracao/bayern-de-munique.mp3,ok
 FC Goa,,narracao/fc-goa.mp3,ok
@@ -469,6 +484,7 @@ Marcos,,narracao/marcos.mp3,ok
 Marcos Antônio,,narracao/marcos-antonio.mp3,ok
 PAOK,,narracao/paok.mp3,ok
 Marcos Assunção,,narracao/marcos-assuncao.mp3,ok
+Grêmio Prudente,,narracao/gremio-prudente.mp3,ok
 Criciúma,,narracao/criciuma.mp3,ok
 Sampaio Corrêa,,narracao/sampaio-correa.mp3,ok
 Marcos Rocha,,narracao/marcos-rocha.mp3,ok
@@ -502,6 +518,8 @@ La Equidad,,narracao/la-equidad.mp3,ok
 Livorno,,narracao/livorno.mp3,ok
 Olimpo,,narracao/olimpo.mp3,ok
 Junior Barranquilla,,narracao/junior-barranquilla.mp3,ok
+Al-Wasl,,narracao/al-wasl.mp3,ok
+América-MEX,,narracao/america-mex.mp3,ok
 Mineiro,,narracao/mineiro.mp3,ok
 TuS Koblenz,,narracao/tus-koblenz.mp3,ok
 Miranda,,narracao/miranda.mp3,ok
@@ -524,9 +542,17 @@ Al-Jaish,,narracao/al-jaish.mp3,ok
 Pablo Armero,,narracao/pablo-armero.mp3,ok
 Pablo Maia,,narracao/pablo-maia.mp3,ok
 Palhinha,,narracao/palhinha.mp3,ok
+Marília,,narracao/marilia.mp3,ok
+Bandeirante-SP,,narracao/bandeirante-sp.mp3,faltando
+Guarulhos,,narracao/guarulhos.mp3,ok
+Sporting Cristal,,narracao/sporting-cristal.mp3,faltando
+Khaimah Sports,,narracao/khaimah-sports.mp3,faltando
+Chapecoense,,narracao/chapecoense.mp3,ok
+Farroupilha,,narracao/farroupilha.mp3,faltando
 Paolo Guerrero,,narracao/paolo-guerrero.mp3,ok
 Hamburgo,,narracao/hamburgo.mp3,ok
 Racing,,narracao/racing.mp3,ok
+LDU Quito,,narracao/ldu-quito.mp3,ok
 Universidad César Vallejo,,narracao/universidad-cesar-vallejo.mp3,ok
 Paulinho,,narracao/paulinho.mp3,ok
 Vilnius,,narracao/vilnius.mp3,ok
@@ -547,6 +573,7 @@ Rafael,,narracao/rafael.mp3,ok
 Rafael Cabral,,narracao/rafael-cabral.mp3,ok
 Sampdoria,,narracao/sampdoria.mp3,ok
 Reading,,narracao/reading.mp3,ok
+Real Salt Lake,,narracao/real-salt-lake.mp3,faltando
 Rafael Tolói,,narracao/rafael-toloi.mp3,ok
 Raí,,narracao/rai.mp3,ok
 Ralf,,narracao/ralf.mp3,ok
@@ -555,19 +582,15 @@ Barueri,,narracao/barueri.mp3,ok
 Imperatriz,,narracao/imperatriz.mp3,ok
 Beijing Guoan,,narracao/beijing-guoan.mp3,ok
 Ramires,,narracao/ramires.mp3,ok
-Joinville,,narracao/joinville.mp3,ok
 Raniele,,narracao/raniele.mp3,ok
-Taubaté,,narracao/taubate.mp3,ok
 Penapolense,,narracao/penapolense.mp3,ok
 Jacuipense,,narracao/jacuipense.mp3,ok
 Raphael Veiga,,narracao/raphael-veiga.mp3,ok
-América-MEX,,narracao/america-mex.mp3,ok
 Renato Augusto,,narracao/renato-augusto.mp3,ok
 Ricardinho,,narracao/ricardinho.mp3,ok
 Middlesbrough,,narracao/middlesbrough.mp3,ok
 Ricardo Oliveira,,narracao/ricardo-oliveira.mp3,ok
 Al-Jazira,,narracao/al-jazira.mp3,ok
-Al-Wasl,,narracao/al-wasl.mp3,ok
 Athletic-MG,,narracao/athletic-mg.mp3,ok
 Brasília,,narracao/brasilia.mp3,ok
 Ricardo Rocha,,narracao/ricardo-rocha.mp3,ok
@@ -581,6 +604,8 @@ Robert,,narracao/robert.mp3,ok
 Olaria,,narracao/olaria.mp3,ok
 América-RJ,,narracao/america-rj.mp3,ok
 Robert Arboleda,,narracao/robert-arboleda.mp3,ok
+Grecia,,narracao/grecia.mp3,faltando
+LDU Loja,,narracao/ldu-loja.mp3,faltando
 Universidad Católica (EQU),Universidad Católica,narracao/universidad-catolica-equ.mp3,ok
 Roberto Carlos,,narracao/roberto-carlos.mp3,ok
 Anzhi,,narracao/anzhi.mp3,ok
@@ -607,7 +632,6 @@ Leeds United,,narracao/leeds-united.mp3,ok
 Siena,,narracao/siena.mp3,ok
 Serginho Chulapa,,narracao/serginho-chulapa.mp3,ok
 Atlético Sorocaba,,narracao/atletico-sorocaba.mp3,ok
-Marília,,narracao/marilia.mp3,ok
 Marítimo,,narracao/maritimo.mp3,ok
 Malatyaspor,,narracao/malatyaspor.mp3,ok
 Silas,,narracao/silas.mp3,ok
@@ -616,8 +640,9 @@ Central Español,,narracao/central-espanol.mp3,ok
 Cesena,,narracao/cesena.mp3,ok
 Kyoto Purple Sanga,,narracao/kyoto-purple-sanga.mp3,ok
 Souza,,narracao/souza.mp3,ok
-CSA,,narracao/csa.mp3,ok
 Passo Fundo,,narracao/passo-fundo.mp3,ok
+Bagé,,narracao/bage.mp3,faltando
+Murici,,narracao/murici.mp3,faltando
 Sócrates,,narracao/socrates.mp3,ok
 Garforth Town,,narracao/garforth-town.mp3,ok
 Thiago Maia,,narracao/thiago-maia.mp3,ok
@@ -629,9 +654,15 @@ Luverdense,,narracao/luverdense.mp3,ok
 Querétaro,,narracao/queretaro.mp3,ok
 Toluca,,narracao/toluca.mp3,ok
 Tomás Rincón,,narracao/tomas-rincon.mp3,ok
+Zamora FC,,narracao/zamora-fc.mp3,faltando
 Deportivo Táchira,,narracao/deportivo-tachira.mp3,ok
 Tupãzinho,,narracao/tupazinho.mp3,ok
+XV de Piracicaba,,narracao/xv-de-piracicaba.mp3,ok
 Jaboticabal,,narracao/jaboticabal.mp3,ok
+União Rondonópolis,,narracao/uniao-rondonopolis.mp3,faltando
+CENE,,narracao/cene.mp3,faltando
+Ituiutaba,,narracao/ituiutaba.mp3,faltando
+Paranavaí,,narracao/paranavai.mp3,faltando
 Valdivia,,narracao/valdivia.mp3,ok
 Colo-Colo,,narracao/colo-colo.mp3,ok
 Universidad de Concepción,,narracao/universidad-de-concepcion.mp3,ok
@@ -642,9 +673,12 @@ Necaxa,,narracao/necaxa.mp3,ok
 Vampeta,,narracao/vampeta.mp3,ok
 VVV-Venlo,,narracao/vvv-venlo.mp3,ok
 Victor Ferraz,,narracao/victor-ferraz.mp3,ok
+Iraty,,narracao/iraty.mp3,ok
 Águia de Marabá,,narracao/aguia-de-maraba.mp3,ok
-Chapecoense,,narracao/chapecoense.mp3,ok
+Tacuary,,narracao/tacuary.mp3,faltando
+Serra Branca,,narracao/serra-branca.mp3,faltando
 Viola,,narracao/viola.mp3,ok
+Olímpia,,narracao/olimpia.mp3,ok
 Gaziantepspor,,narracao/gaziantepspor.mp3,ok
 Uberlândia,,narracao/uberlandia.mp3,ok
 Duque de Caxias,,narracao/duque-de-caxias.mp3,ok
@@ -654,7 +688,6 @@ Víctor Aristizábal,,narracao/victor-aristizabal.mp3,ok
 Blackburn Rovers,,narracao/blackburn-rovers.mp3,ok
 Deportivo Cali,,narracao/deportivo-cali.mp3,ok
 Wendell,,narracao/wendell.mp3,ok
-Iraty,,narracao/iraty.mp3,ok
 Weverton,,narracao/weverton.mp3,ok
 Oeste,,narracao/oeste.mp3,ok
 Juventus-AC,,narracao/juventus-ac.mp3,ok
@@ -666,6 +699,7 @@ Metalist,,narracao/metalist.mp3,ok
 Wílson Mano,,narracao/wilson-mano.mp3,ok
 Shonan Bellmare,,narracao/shonan-bellmare.mp3,ok
 Wladimir,,narracao/wladimir.mp3,ok
+Central,,narracao/central.mp3,ok
 Yeferson Soteldo,,narracao/yeferson-soteldo.mp3,ok
 Zamora,,narracao/zamora.mp3,ok
 Huachipato,,narracao/huachipato.mp3,ok
@@ -680,6 +714,7 @@ Zé Carlos,,narracao/ze-carlos.mp3,ok
 Zé Elias,,narracao/ze-elias.mp3,ok
 Bologna,,narracao/bologna.mp3,ok
 Omonia,,narracao/omonia.mp3,ok
+Rheindorf Altach,,narracao/rheindorf-altach.mp3,faltando
 Zé Rafael,,narracao/ze-rafael.mp3,ok
 Novo Hamburgo,,narracao/novo-hamburgo.mp3,ok
 Zé Roberto,,narracao/ze-roberto.mp3,ok
@@ -701,7 +736,6 @@ Audax,,narracao/audax.mp3,ok
 Assisense,,narracao/assisense.mp3,ok
 Água Santa,,narracao/agua-santa.mp3,ok
 Flamengo-SP,Flamengo de Guarulhos,narracao/flamengo-sp.mp3,ok
-XV de Piracicaba,,narracao/xv-de-piracicaba.mp3,ok
 Votuporanguense,,narracao/votuporanguense.mp3,ok
 Votoraty,,narracao/votoraty.mp3,ok
 Vocem,,narracao/vocem.mp3,ok
@@ -729,11 +763,8 @@ Joseense,,narracao/joseense.mp3,ok
 José Bonifácio,,narracao/jose-bonifacio.mp3,ok
 Jacareí,,narracao/jacarei.mp3,ok
 Itaquaquecetuba,,narracao/itaquaquecetuba.mp3,ok
-Inter de Bebedouro,,narracao/inter-de-bebedouro.mp3,ok
 Independente-SP,Independente de Limeira,narracao/independente-sp.mp3,ok
-Guarulhos,,narracao/guarulhos.mp3,ok
 Grêmio Sãocarlense,,narracao/gremio-saocarlense.mp3,ok
-Grêmio Prudente,,narracao/gremio-prudente.mp3,ok
 Catanduvense,,narracao/catanduvense.mp3,ok
 Ferroviário,,narracao/ferroviario.mp3,ok
 Operário,,narracao/operario.mp3,ok
@@ -741,6 +772,7 @@ Retrô,,narracao/retro.mp3,ok
 Volta Redonda,,narracao/volta-redonda.mp3,ok
 Al-Shabab,,narracao/al-shabab.mp3,ok
 Apollon Limassol,,narracao/apollon-limassol.mp3,ok
+Brasil de Pelotas,,narracao/brasil-de-pelotas.mp3,ok
 Dijon,,narracao/dijon.mp3,ok
 Eibar,,narracao/eibar.mp3,ok
 Eintracht Frankfurt,,narracao/eintracht-frankfurt.mp3,ok
@@ -750,6 +782,9 @@ Oxford United,,narracao/oxford-united.mp3,ok
 Rotherham United,,narracao/rotherham-united.mp3,ok
 Sheffield Wednesday,,narracao/sheffield-wednesday.mp3,ok
 Sint-Truiden,,narracao/sint-truiden.mp3,ok
+Anapolina,,narracao/anapolina.mp3,ok
+Audax Rio,,narracao/audax-rio.mp3,ok
+Lavras,,narracao/lavras.mp3,ok
 campeão de 2026,,narracao/campeao-de-2026.mp3,ok
 Khellven,,narracao/khellven.mp3,ok
 Mauricio,,narracao/mauricio.mp3,ok
