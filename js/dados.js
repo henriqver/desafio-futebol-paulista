@@ -22,9 +22,11 @@ const CONFIG = {
 };
 /* como a voz do navegador deve pronunciar alguns nomes (a narração gravada usa a mesma lista) */
 const PRONUNCIA = {'Botafogo-SP':'Botafogo de Ribeirão Preto','Juventus-SP':'Juventus da Mooca','Nacional-SP':'Nacional','Comercial-SP':'Comercial',
-  'River Plate (URU)':'River Plate','Universidad Católica (EQU)':'Universidad Católica','PSV':'P S V','CSKA Moscou':'CSKA de Moscou',
+  'River Plate (URU)':'River Plate','Olimpia (PAR)':'Olimpia','Nacional (PAR)':'Nacional','Universidad Católica (EQU)':'Universidad Católica','PSV':'P S V','CSKA Moscou':'CSKA de Moscou',
   'Barcelona-SP':'Barcelona','Flamengo-SP':'Flamengo de Guarulhos','América-SP':'América de Rio Preto','Rio Branco-SP':'Rio Branco de Americana','Independente-SP':'Independente de Limeira','ECUS':'E C U S','USAC':'U S A C'};
 const pronuncia = t => PRONUNCIA[t]||t;
+/* nome exibido: sem o sufixo "-SP" (o nome interno continua com ele, para não confundir com Botafogo, Juventus, Nacional etc.) */
+const semSP = t => String(t).replace(/-SP\b/g,'');
 /* grafias diferentes do mesmo clube na coluna de times paulistas */
 const ALIAS_CLUBE = {'S. Caetano':'São Caetano', 'Sao Paulo':'São Paulo', 'Bragantino':'Red Bull Bragantino'};
 const ARTIGO_NA = ['Ponte Preta','Portuguesa','Ferroviária','Inter de Limeira','Francana','Matonense','Internacional de Limeira'];

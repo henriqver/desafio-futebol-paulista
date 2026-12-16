@@ -8,6 +8,10 @@
      POST /api/salas/:codigo/entrar  {apelido} | {token}  -> {token}
      GET  /api/salas/:codigo/ws?token=...                 -> WebSocket da sala
 
+   Páginas dos clubes (CLUBES no wrangler.toml, ex.: "juventus"):
+     GET/POST /api/ranking?clube=juventus        -> ranking do clube, uma linha por partida (ver ranking.js)
+     POST     /api/ranking/admin?clube=juventus  -> listar/apagar/renomear/zerar (página ranking-clubes.html)
+
    Mensagens do jogo -> servidor: {tipo:'ping'} {tipo:'comecar', rodadas} {tipo:'resposta', i, valor, ms} {tipo:'sair'}
                                   {tipo:'proxima', jogo}  (quem criou a sala, depois do fim: nova partida na mesma sala,
                                                            com o placar geral somando as partidas)
@@ -91,13 +95,16 @@ export default {
     /* ranking de teste do jogo individual (ver ranking.js); RANKING_ATIVO = "nao" desliga sem apagar nada */
     const mr = url.pathname.match(/^\/api\/ranking(\/admin)?\/?$/);
     if (mr) {
-      if (String(env.RANKING_ATIVO || 'sim') === 'nao' && !mr[1]) return json({ ativo: false, jogos: {} }, 200, h);
-      const rk = env.RANKING.get(env.RANKING.idFromName('geral'));
-      if (req.method === 'GET' && !mr[1]) return comCabecalhos(await rk.fetch('https://ranking/topo'), { ...h, 'Cache-Control': 'no-store' });
+      /* ?clube=juventus: ranking da página do clube (uma linha por partida); sem clube: ranking de teste do site principal */
+      const clube = url.searchParams.get('clube');
+      if (clube && !clubeValido(clube, env)) return json({ erro: 'Clube desconhecido.' }, 404, h);
+      if (!clube && String(env.RANKING_ATIVO || 'sim') === 'nao' && !mr[1]) return json({ ativo: false, jogos: {} }, 200, h);
+      const rk = env.RANKING.get(env.RANKING.idFromName(clube ? 'clube:' + clube : 'geral')), q = clube ? '?modo=partida' : '';
+      if (req.method === 'GET' && !mr[1]) return comCabecalhos(await rk.fetch('https://ranking/topo' + q), { ...h, 'Cache-Control': 'no-store' });
       if (req.method !== 'POST') return json({ erro: 'Use POST.' }, 405, h);
       const t = await req.text();
       if (t.length > 2000) return json({ erro: 'Pedido inválido.' }, 400, h);
-      return comCabecalhos(await rk.fetch(mr[1] ? 'https://ranking/admin' : 'https://ranking/enviar', { method: 'POST', body: t }), h);
+      return comCabecalhos(await rk.fetch((mr[1] ? 'https://ranking/admin' : 'https://ranking/enviar') + q, { method: 'POST', body: t }), h);
     }
     const m = url.pathname.match(/^\/api\/salas(?:\/([A-Za-z0-9]{5}))?(\/entrar|\/ws)?\/?$/);
     if (!m) return json({ erro: 'Endereço não encontrado.' }, 404, h);
@@ -128,6 +135,8 @@ export default {
     return comCabecalhos(await sala(codigo).fetch('https://sala/info'), h);
   },
 };
+
+const clubeValido = (c, env) => /^[a-z0-9-]{2,30}$/.test(c) && String(env.CLUBES || '').split(',').map(s => s.trim()).includes(c);
 
 /* ---------- Durable Object do ranking de teste ---------- */
 export { Ranking } from './ranking.js';

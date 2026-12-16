@@ -84,3 +84,17 @@ Para testar no computador, crie `servidor-salas/.dev.vars` com `RANKING_CHAVE=um
 A pontuação é calculada no servidor (acerto: 50 a 100 pontos, conforme a rapidez; erro: 0), com a mesma
 fórmula do jogo. Quem cai da internet volta para a mesma sala pelo link; quem some no meio da partida não
 trava o ranking dos outros (há um prazo máximo para a partida).
+
+## Rankings dos clubes (media day)
+
+As páginas dos clubes (ex.: `/juventus/`) têm ranking próprio na nuvem, neste mesmo servidor, sem custo adicional:
+
+- **Uma linha por partida**, com nome ou apelido de até 24 caracteres. Todos os celulares que abrirem a página do clube
+  gravam no mesmo ranking.
+- **Internet instável:** o jogo guarda a partida no celular e reenvia depois; a mesma partida nunca entra duas vezes.
+- **Revisão:** `https://henriqver.github.io/desafio-futebol-paulista/ranking-clubes.html`, com a chave `RANKING_CHAVE`:
+  ver as partidas de cada jogo, corrigir nomes, apagar linhas e baixar a planilha (CSV) para levar ao ranking do site principal.
+- **Novo clube:** acrescente o nome da pasta em `CLUBES` (ex.: `CLUBES = "juventus,palmeiras"`) e rode `npx wrangler deploy`.
+
+Para ativar: `npx wrangler deploy` nesta pasta (uma vez). Até lá, a página do clube guarda as partidas no celular e avisa
+que o servidor ainda não foi atualizado; elas são enviadas assim que o servidor novo estiver no ar.

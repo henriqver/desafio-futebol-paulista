@@ -10,6 +10,8 @@ compatibility_date = "2026-11-01"
 [vars]
 ORIGENS = "https://henriqver.github.io"
 RANKING_ATIVO = "sim"
+# Páginas dos clubes do media day (pastas do site com ranking próprio, uma linha por partida), separadas por vírgula
+CLUBES = "juventus"
 
 [[durable_objects.bindings]]
 name = "SALAS"

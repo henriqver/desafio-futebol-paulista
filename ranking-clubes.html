@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revisão dos rankings</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<style>
+:root{--fundo:#00003D; --laranja:#FF5A0A; --rosa:#FF2476; --muted:rgba(255,255,255,.7); --borda:rgba(255,255,255,.18); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0; background:var(--fundo); color:#fff; font:15px/1.5 "Montserrat",system-ui,sans-serif}
+main{max-width:960px; margin:0 auto; padding:24px 16px 60px}
+h1{font-size:24px; margin:0 0 4px} h2{font-size:17px; margin:26px 0 8px} p{margin:0} .muted{color:var(--muted)}
+form{display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; align-items:end}
+label{display:flex; flex-direction:column; gap:4px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.04em}
+input,select{font:600 16px "Montserrat",sans-serif; padding:10px 12px; border-radius:10px; border:1.5px solid var(--borda); background:rgba(255,255,255,.06); color:#fff; min-width:0}
+button{font:700 14px "Montserrat",sans-serif; padding:9px 15px; border-radius:999px; border:0; background:var(--laranja); color:#fff; cursor:pointer}
+button.sec{background:rgba(255,255,255,.12)} button.perigo{background:var(--rosa)} button:disabled{opacity:.5}
+.barra{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+table{width:100%; border-collapse:collapse}
+th{text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:6px 8px; border-bottom:1px solid var(--borda)}
+td{padding:8px; border-bottom:1px solid rgba(255,255,255,.08)} td.n{font-variant-numeric:tabular-nums} td.acoes{text-align:right; white-space:nowrap} td.acoes button{padding:6px 11px; margin-left:4px}
+.aviso{color:#FFB199; font-weight:700; margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Revisão dos rankings dos clubes</h1>
+  <p class="muted">Uso interno da equipe da FPF. Todas as partidas das páginas dos clubes, para revisar, corrigir nomes e exportar para o ranking do site principal.</p>
+  <form id="f">
+    <label>Clube<select id="clube"><option value="juventus">Juventus</option></select></label>
+    <label style="flex:1 1 220px">Chave de administração<input id="chave" type="password" autocomplete="off"></label>
+    <button>Ver ranking</button>
+  </form>
+  <p class="aviso" id="erro" hidden></p>
+  <div id="lista"></div>
+</main>
+<script>
+/* mesmo endereço de SERVIDOR_SALAS no index.html */
+const SERVIDOR = 'https://desafio-fut-paulista-salas.henriqver.workers.dev';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOMES = {carreira:'Adivinhe pela carreira','dois-clubes':'Jogou em todos',intruso:'Quem é o intruso?',escudo:'Adivinhe o escudo',escalacao:'Escalação campeã',quiz:'Quiz'};
+const data = q => new Date(q).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+let LINHAS = [];
+try { $('chave').value = sessionStorage.getItem('chave-ranking') || ''; } catch (e) {}
+const q = new URLSearchParams(location.search).get('clube'); if (q) { if (![...$('clube').options].some(o => o.value === q)) $('clube').add(new Option(q, q)); $('clube').value = q; }
+
+async function api(corpo) {
+  const r = await fetch(SERVIDOR + '/api/ranking/admin?clube=' + encodeURIComponent($('clube').value), {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({chave: $('chave').value, ...corpo})});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) throw new Error(d.erro || 'Não foi possível falar com o servidor.');
+  return d;
+}
+const erro = m => { $('erro').textContent = m; $('erro').hidden = !m; };
+async function carregar() {
+  erro(''); $('lista').innerHTML = '<p class="muted">Carregando…</p>';
+  try { LINHAS = (await api({acao:'listar'})).linhas; try { sessionStorage.setItem('chave-ranking', $('chave').value); } catch (e) {} desenhar(); }
+  catch (e) { $('lista').innerHTML = ''; erro(e.message); }
+}
+function desenhar() {
+  if (!LINHAS.length) { $('lista').innerHTML = '<p class="muted">Nenhuma partida ainda.</p>'; return; }
+  const jogos = [...new Set(LINHAS.map(l => l.jogo))];
+  $('lista').innerHTML = `<div class="barra"><b>${LINHAS.length} partida(s)</b><button class="sec" id="csv">Baixar planilha (CSV)</button></div>` +
+    jogos.map(j => `<h2>${esc(NOMES[j] || j)}</h2><table><thead><tr><th>#</th><th>Jogador</th><th>Pontos</th><th>Acertos</th><th>Quando</th><th></th></tr></thead><tbody>
+    ${LINHAS.filter(l => l.jogo === j).map((l, k) => `<tr><td class="n">${k + 1}</td><td><b>${esc(l.apelido)}</b></td><td class="n">${l.pontos}</td><td class="n">${l.acertos}/${l.total}</td><td class="n">${data(l.quando)}</td>
+      <td class="acoes"><button class="sec" data-r="${l.id}">Renomear</button><button class="sec" data-a="${l.id}">Apagar</button></td></tr>`).join('')}</tbody></table>`).join('');
+  $('csv').onclick = () => {
+    const linhas = [['Jogo','Posição','Jogador','Pontos','Acertos','Rodadas','Quando']];
+    jogos.forEach(j => LINHAS.filter(l => l.jogo === j).forEach((l, k) => linhas.push([NOMES[j] || j, k + 1, l.apelido, l.pontos, l.acertos, l.total, data(l.quando)])));
+    const csv = '﻿' + linhas.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = `ranking-${$('clube').value}.csv`; a.click();
+  };
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    const td = b.closest('tr').children[1], atual = LINHAS.find(l => l.id == b.dataset.r).apelido;
+    td.innerHTML = `<input maxlength="24" value="${esc(atual)}" style="width:100%">`; const inp = td.querySelector('input'); inp.focus();
+    b.textContent = 'Salvar'; b.onclick = async () => { try { await api({acao:'renomear', id: Number(b.dataset.r), apelido: inp.value}); LINHAS.find(l => l.id == b.dataset.r).apelido = inp.value.trim(); desenhar(); } catch (e) { erro(e.message); } };
+  });
+  /* apagar pede confirmação no próprio botão (dois toques) */
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    if (!b.classList.contains('perigo')) { b.classList.replace('sec', 'perigo'); b.textContent = 'Confirmar'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.replace('perigo', 'sec'); b.textContent = 'Apagar'; } }, 4000); return; }
+    b.disabled = true;
+    try { await api({acao:'apagar', id: Number(b.dataset.a)}); LINHAS = LINHAS.filter(l => l.id != b.dataset.a); desenhar(); } catch (e) { erro(e.message); b.disabled = false; }
+  });
+}
+$('f').onsubmit = e => { e.preventDefault(); carregar(); };
+</script>
+</body>
+</html>

@@ -14,6 +14,13 @@
      - Apelidos com palavrões ou ofensas são recusados.
      - Limite geral de envios por minuto e intervalo mínimo por aparelho.
      - Guarda só: apelido, pontos, acertos, um código aleatório do aparelho e a data. Nada de IP, nome ou e-mail.
+
+   Ranking por CLUBE (páginas dos clubes do media day, ex.: /juventus/): um Durable Object por clube ("clube:juventus"),
+   chamado com ?modo=partida. Diferenças:
+     - CADA PARTIDA é uma linha (não fica só a melhor do aparelho): vários atletas jogam no mesmo celular,
+       e vários celulares podem jogar ao mesmo tempo, todos no mesmo ranking.
+     - Nome ou apelido de até 24 caracteres; partidas com 0 acertos também entram.
+     - A listagem da administração (acao:'listar') serve para revisar e levar o ranking ao site principal.
    ========================================================= */
 
 const JOGOS = ['carreira', 'dois-clubes', 'intruso', 'escudo', 'escalacao', 'quiz'];
@@ -21,6 +28,8 @@ const TOP = 10;                    // linhas devolvidas por jogo
 const GUARDA = 300;                // linhas guardadas por jogo (o resto é apagado)
 const ENVIOS_POR_MINUTO = 120;     // limite geral
 const INTERVALO_APARELHO = 20000;  // ms entre dois envios do mesmo aparelho, no mesmo jogo
+const INTERVALO_PARTIDA = 5000;    // modo partida (clubes): ms entre dois envios do mesmo aparelho
+const GUARDA_PARTIDAS = 5000;      // modo partida: linhas guardadas por jogo
 
 /* palavrões/ofensas (comparados sem acento, com números trocados por letras e sem espaços/pontuação) */
 const PROIBIDAS = ['porra', 'caralh', 'merda', 'puta', 'puto', 'buceta', 'boceta', 'xoxota', 'xereca', 'foder', 'fodase', 'foda',
@@ -49,6 +58,69 @@ export class Ranking {
       id INTEGER PRIMARY KEY AUTOINCREMENT, jogo TEXT NOT NULL, aparelho TEXT NOT NULL, apelido TEXT NOT NULL,
       pontos INTEGER NOT NULL, acertos INTEGER NOT NULL, total INTEGER NOT NULL, quando INTEGER NOT NULL, UNIQUE(jogo, aparelho))`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS por_jogo ON pontos (jogo, pontos DESC)');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS partidas (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, jogo TEXT NOT NULL, aparelho TEXT NOT NULL, apelido TEXT NOT NULL,
+      pontos INTEGER NOT NULL, acertos INTEGER NOT NULL, total INTEGER NOT NULL, ref TEXT, quando INTEGER NOT NULL)`);
+    this.sql.exec('CREATE INDEX IF NOT EXISTS partidas_jogo ON partidas (jogo, pontos DESC)');
+    this.sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS partidas_ref ON partidas (ref)');
+  }
+
+  topoPartidas() {
+    const jogos = {};
+    for (const j of JOGOS)
+      jogos[j] = this.sql.exec('SELECT apelido, pontos FROM partidas WHERE jogo = ? ORDER BY pontos DESC, quando ASC LIMIT ?', j, TOP).toArray();
+    return jogos;
+  }
+
+  /* modo partida: cada envio vira uma linha. "ref" é um código único da partida gerado pelo jogo:
+     se o celular reenviar (internet instável), a mesma partida não entra duas vezes */
+  enviarPartida(b) {
+    const agora = Date.now();
+    this.envios = this.envios.filter(t => agora - t < 60000);
+    if (this.envios.length >= ENVIOS_POR_MINUTO) return resposta({ erro: 'Muitos envios agora. Tente daqui a pouco.' }, 429);
+    const jogo = String(b.jogo || ''), aparelho = String(b.aparelho || ''), ref = String(b.ref || '');
+    const apelido = String(b.apelido ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, '').replace(/\s+/g, ' ').trim();
+    const total = Number(b.total), acertos = Number(b.acertos), pontos = Number(b.pontos);
+    if (!JOGOS.includes(jogo) || !/^[a-z0-9]{16,40}$/.test(aparelho) || !/^[a-z0-9]{12,40}$/.test(ref)) return resposta({ erro: 'Pedido inválido.' }, 400);
+    if (apelido.length < 2 || apelido.length > 24) return resposta({ erro: 'O nome precisa ter de 2 a 24 caracteres.' }, 400);
+    if (apelidoOfensivo(apelido)) return resposta({ erro: 'Este nome não é permitido. Escolha outro.' }, 400);
+    const inteiros = [total, acertos, pontos].every(Number.isInteger);
+    if (!inteiros || total < 4 || total > 15 || acertos < 0 || acertos > total || pontos < acertos * 10 || pontos > acertos * 100)
+      return resposta({ erro: 'Pontuação inválida.' }, 400);
+    let linha = this.sql.exec('SELECT id, jogo, pontos FROM partidas WHERE ref = ?', ref).toArray()[0];
+    if (!linha) {
+      const ult = this.sql.exec('SELECT MAX(quando) AS q FROM partidas WHERE aparelho = ?', aparelho).one().q;
+      if (ult && agora - ult < INTERVALO_PARTIDA) return resposta({ erro: 'Aguarde alguns segundos para enviar de novo.' }, 429);
+      this.envios.push(agora);
+      const id = this.sql.exec('INSERT INTO partidas (jogo, aparelho, apelido, pontos, acertos, total, ref, quando) VALUES (?,?,?,?,?,?,?,?) RETURNING id',
+        jogo, aparelho, apelido, pontos, acertos, total, ref, agora).one().id;
+      this.sql.exec('DELETE FROM partidas WHERE jogo = ? AND id NOT IN (SELECT id FROM partidas WHERE jogo = ? ORDER BY pontos DESC, quando ASC LIMIT ?)', jogo, jogo, GUARDA_PARTIDAS);
+      linha = { id, jogo, pontos };
+    }
+    /* empate: quem jogou antes fica na frente */
+    const posicao = this.sql.exec('SELECT COUNT(*) AS n FROM partidas WHERE jogo = ? AND (pontos > ? OR (pontos = ? AND id < ?))', linha.jogo, linha.pontos, linha.pontos, linha.id).one().n + 1;
+    return resposta({ ok: true, id: linha.id, posicao, jogos: this.topoPartidas() });
+  }
+
+  adminPartidas(b) {
+    const jogo = b.jogo ? String(b.jogo) : null;
+    if (jogo && !JOGOS.includes(jogo)) return resposta({ erro: 'Jogo desconhecido.' }, 400);
+    const campos = 'id, jogo, apelido, pontos, acertos, total, quando';
+    const conta = () => this.sql.exec('SELECT COUNT(*) AS n FROM partidas').one().n;
+    if (b.acao === 'listar') {
+      const linhas = jogo
+        ? this.sql.exec(`SELECT ${campos} FROM partidas WHERE jogo = ? ORDER BY pontos DESC, quando ASC`, jogo).toArray()
+        : this.sql.exec(`SELECT ${campos} FROM partidas ORDER BY jogo, pontos DESC, quando ASC`).toArray();
+      return resposta({ ok: true, total: linhas.length, linhas: linhas.map(l => ({ ...l, quando: new Date(l.quando).toISOString() })) });
+    }
+    if (b.acao === 'apagar') { const a = conta(); this.sql.exec('DELETE FROM partidas WHERE id = ?', Number(b.id) | 0); return resposta({ ok: true, apagadas: a - conta() }); }
+    if (b.acao === 'renomear') {
+      const novo = String(b.apelido ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, '').replace(/\s+/g, ' ').trim();
+      if (novo.length < 2 || novo.length > 24) return resposta({ erro: 'O nome precisa ter de 2 a 24 caracteres.' }, 400);
+      this.sql.exec('UPDATE partidas SET apelido = ? WHERE id = ?', novo, Number(b.id) | 0); return resposta({ ok: true });
+    }
+    if (b.acao === 'zerar') { const a = conta(); if (jogo) this.sql.exec('DELETE FROM partidas WHERE jogo = ?', jogo); else this.sql.exec('DELETE FROM partidas'); return resposta({ ok: true, apagadas: a - conta() }); }
+    return resposta({ erro: 'Ação desconhecida (use listar, apagar, renomear ou zerar).' }, 400);
   }
 
   topo() {
@@ -59,13 +131,19 @@ export class Ranking {
   }
 
   async fetch(req) {
-    const p = new URL(req.url).pathname;
-    if (p === '/topo') return resposta({ ativo: true, jogos: this.topo() });
+    const u = new URL(req.url), p = u.pathname, partida = u.searchParams.get('modo') === 'partida';
+    if (p === '/topo') return resposta({ ativo: true, jogos: partida ? this.topoPartidas() : this.topo() });
 
     let b = null;
     try { b = JSON.parse(await req.text()); } catch (e) { return resposta({ erro: 'Pedido inválido.' }, 400); }
     if (!b || typeof b !== 'object') return resposta({ erro: 'Pedido inválido.' }, 400);
 
+    if (p === '/enviar' && partida) return this.enviarPartida(b);
+    if (p === '/admin' && partida) {
+      const chave = this.env.RANKING_CHAVE;
+      if (!chave || String(b.chave || '') !== chave) return resposta({ erro: 'Chave inválida.' }, 403);
+      return this.adminPartidas(b);
+    }
     if (p === '/enviar') {
       const agora = Date.now();
       this.envios = this.envios.filter(t => agora - t < 60000);
