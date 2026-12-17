@@ -6,6 +6,7 @@ window.EDICAO = {
   titulo: 'Ranking Juventus SAF',
   jogos: ['carreira', 'dois-clubes', 'intruso', 'escudo'],
   destaque: [3, 5],                          // de 3 a 5 rodadas por partida com quem passou pelo clube
+  videos: true,                              // envia o vídeo de cada partida para a nuvem (R2, pelo servidor)
   /* grandes nomes, intercalados com os atletas dos elencos atuais (dados/elencos-atuais.csv) */
   estrelas: ['Pelé', 'Ronaldo', 'Neymar', 'Kaká', 'Cafu', 'Rivaldo', 'Roberto Carlos', 'Rogério Ceni', 'Sócrates', 'Marcos',
     'Carlos Tévez', 'Casemiro', 'Gabriel Jesus', 'Endrick', 'Lucas Moura', 'Raí', 'Careca', 'Rivellino', 'Marcelinho Carioca',

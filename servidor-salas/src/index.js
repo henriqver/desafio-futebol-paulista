@@ -10,6 +10,12 @@
 
    Páginas dos clubes (CLUBES no wrangler.toml, ex.: "juventus"):
      GET/POST /api/ranking?clube=juventus        -> ranking do clube, uma linha por partida (ver ranking.js)
+     Vídeos das partidas (R2 privado, binding VIDEOS; VIDEOS_ATIVO = "nao" recusa novos envios):
+     POST /api/video/iniciar   {arquivo}                          -> {chave, uploadId}   (envio em partes)
+     PUT  /api/video/parte?chave=..&uploadId=..&n=1  (bytes)     -> {n, etag}
+     POST /api/video/concluir  {chave, uploadId, partes:[{n,etag}]} -> {ok}
+     POST /api/video/admin     {chave, clube, acao:'listar'|'apagar', arquivo?}   (página videos.html da equipe)
+     GET  /api/video/baixar?arquivo=..   cabeçalho x-chave: <RANKING_CHAVE>
      POST     /api/ranking/admin?clube=juventus  -> listar/apagar/renomear/zerar (página ranking-clubes.html)
 
    Mensagens do jogo -> servidor: {tipo:'ping'} {tipo:'comecar', rodadas} {tipo:'resposta', i, valor, ms} {tipo:'sair'}
@@ -30,6 +36,8 @@ const ESPERA_MAX = 2 * 60 * 60 * 1000;         // sala que não começa em 2 h �
 const APAGA_DEPOIS_DO_FIM = 30 * 60 * 1000;    // ranking fica disponível por 30 min (se ninguém começar outra partida)
 const FOLGA_POR_RODADA = 6000;                 // animações entre rodadas
 const JOGOS = ['carreira', 'dois-clubes', 'intruso', 'escudo', 'escalacao', 'quiz'];
+const PARTE_MAX = 25 * 1024 * 1024;           // vídeos: tamanho máximo de cada parte
+const PARTES_MAX = 40;                         // vídeos: até ~1 GB por arquivo
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sem 0/O e 1/I, que confundem
 
 /* ---------- utilitários ---------- */
@@ -39,8 +47,8 @@ function cors(req, env) {
   const ok = permitidas.includes('*') ? '*' : (permitidas.includes(origem) ? origem : permitidas[0] || '');
   return {
     'Access-Control-Allow-Origin': ok,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'content-type',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'content-type, x-chave',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
   };
@@ -106,6 +114,7 @@ export default {
       if (t.length > 2000) return json({ erro: 'Pedido inválido.' }, 400, h);
       return comCabecalhos(await rk.fetch((mr[1] ? 'https://ranking/admin' : 'https://ranking/enviar') + q, { method: 'POST', body: t }), h);
     }
+    if (url.pathname.startsWith('/api/video/')) return comCabecalhos(await rotaVideo(req, env, url), h);
     const m = url.pathname.match(/^\/api\/salas(?:\/([A-Za-z0-9]{5}))?(\/entrar|\/ws)?\/?$/);
     if (!m) return json({ erro: 'Endereço não encontrado.' }, 404, h);
     const codigo = m[1] && m[1].toUpperCase(), acao = m[2] || '';
@@ -135,6 +144,76 @@ export default {
     return comCabecalhos(await sala(codigo).fetch('https://sala/info'), h);
   },
 };
+
+/* ---------- Páginas dos clubes: vídeos das partidas no R2 (bucket privado) ---------- */
+const ARQUIVO_OK = /^([a-z0-9-]{2,30})\/(carreira|dois-clubes|intruso|escudo|escalacao|quiz)\/(\d{13}-[a-z0-9]{6})\.(webm|mp4)$/;
+const chaveAdminOk = (v, env) => !!env.RANKING_CHAVE && String(v || '') === env.RANKING_CHAVE;
+async function rotaVideo(req, env, url) {
+  if (!env.VIDEOS) return json({ erro: 'Armazenamento de vídeos não configurado.' }, 503);
+  const acao = url.pathname.replace(/^\/api\/video\//, '').replace(/\/$/, '');
+  const enviosOk = String(env.VIDEOS_ATIVO || 'sim') !== 'nao';
+
+  if (acao === 'parte' && req.method === 'PUT') {
+    if (!enviosOk) return json({ erro: 'Envio de vídeos desligado.' }, 403);
+    const arq = url.searchParams.get('chave') || '', up = url.searchParams.get('uploadId') || '', n = Number(url.searchParams.get('n'));
+    const tam = Number(req.headers.get('content-length') || 0);
+    if (!ARQUIVO_OK.test(arq) || !up || !Number.isInteger(n) || n < 1 || n > PARTES_MAX) return json({ erro: 'Pedido inválido.' }, 400);
+    if (!tam || tam > PARTE_MAX) return json({ erro: 'Parte grande demais.' }, 413);
+    try { const parte = await env.VIDEOS.resumeMultipartUpload(arq, up).uploadPart(n, req.body); return json({ n: parte.partNumber, etag: parte.etag }); }
+    catch (e) { return json({ erro: 'Falha ao gravar a parte.' }, 500); }
+  }
+  if (req.method === 'GET' && acao === 'baixar') {
+    if (!chaveAdminOk(req.headers.get('x-chave'), env)) return json({ erro: 'Chave inválida.' }, 403);
+    const arq = url.searchParams.get('arquivo') || '';
+    if (!ARQUIVO_OK.test(arq)) return json({ erro: 'Pedido inválido.' }, 400);
+    const o = await env.VIDEOS.get(arq);
+    if (!o) return json({ erro: 'Vídeo não encontrado.' }, 404);
+    return new Response(o.body, { headers: { 'content-type': o.httpMetadata?.contentType || 'video/webm', 'content-length': String(o.size), 'cache-control': 'no-store' } });
+  }
+  if (req.method !== 'POST') return json({ erro: 'Use POST.' }, 405);
+  const b = await lerCorpo(req);
+  if (!b) return json({ erro: 'Pedido inválido.' }, 400);
+
+  if (acao === 'iniciar') {
+    if (!enviosOk) return json({ erro: 'Envio de vídeos desligado.' }, 403);
+    const arq = String(b.arquivo || ''), m = arq.match(ARQUIVO_OK);
+    if (!m || !clubeValido(m[1], env)) return json({ erro: 'Pedido inválido.' }, 400);
+    const up = await env.VIDEOS.createMultipartUpload(arq, {
+      httpMetadata: { contentType: m[4] === 'mp4' ? 'video/mp4' : 'video/webm' }, customMetadata: { clube: m[1], jogo: m[2] } });
+    return json({ chave: arq, uploadId: up.uploadId });
+  }
+  if (acao === 'concluir') {
+    const arq = String(b.chave || ''), up = String(b.uploadId || '');
+    const partes = Array.isArray(b.partes) ? b.partes.slice(0, PARTES_MAX).map(p => ({ partNumber: Number(p.n), etag: String(p.etag || '') })) : [];
+    if (!ARQUIVO_OK.test(arq) || !up || !partes.length) return json({ erro: 'Pedido inválido.' }, 400);
+    try { await env.VIDEOS.resumeMultipartUpload(arq, up).complete(partes); return json({ ok: true }); }
+    catch (e) { return json({ erro: 'Falha ao concluir o envio.' }, 500); }
+  }
+  if (acao === 'admin') {
+    if (!chaveAdminOk(b.chave, env)) return json({ erro: 'Chave inválida.' }, 403);
+    const clube = String(b.clube || '');
+    if (!clubeValido(clube, env)) return json({ erro: 'Clube desconhecido.' }, 400);
+    if (b.acao === 'listar') {
+      const objs = []; let cursor;
+      do { const r = await env.VIDEOS.list({ prefix: clube + '/', cursor, limit: 1000 }); objs.push(...r.objects); cursor = r.truncated ? r.cursor : null; } while (cursor && objs.length < 5000);
+      /* junta com o ranking do clube: nome e pontos de cada vídeo */
+      const rk = env.RANKING.get(env.RANKING.idFromName('clube:' + clube));
+      const d = await (await rk.fetch('https://ranking/admin?modo=partida', { method: 'POST', body: JSON.stringify({ chave: b.chave, acao: 'videos' }) })).json();
+      const porVideo = new Map((d.linhas || []).map(l => [l.video, l]));
+      const lista = objs.map(o => { const l = porVideo.get(o.key) || {}, m = o.key.match(ARQUIVO_OK);
+        return { arquivo: o.key, jogo: m ? m[2] : '', tamanho: o.size, quando: o.uploaded, apelido: l.apelido || null, pontos: l.pontos ?? null, acertos: l.acertos ?? null, total: l.total ?? null }; })
+        .sort((a, b) => String(b.quando).localeCompare(String(a.quando)));
+      return json({ ok: true, videos: lista });
+    }
+    if (b.acao === 'apagar') {
+      const arq = String(b.arquivo || '');
+      if (!ARQUIVO_OK.test(arq) || !arq.startsWith(clube + '/')) return json({ erro: 'Pedido inválido.' }, 400);
+      await env.VIDEOS.delete(arq); return json({ ok: true });
+    }
+    return json({ erro: 'Ação desconhecida.' }, 400);
+  }
+  return json({ erro: 'Endereço não encontrado.' }, 404);
+}
 
 const clubeValido = (c, env) => /^[a-z0-9-]{2,30}$/.test(c) && String(env.CLUBES || '').split(',').map(s => s.trim()).includes(c);
 

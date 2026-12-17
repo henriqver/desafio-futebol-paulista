@@ -259,6 +259,10 @@ h1,h2,h3{font-family:"Montserrat",sans-serif; line-height:1.05; margin:0; text-t
 .placar-ed .rot{display:block; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:13px; margin-top:4px}
 .placar-ed .sub-ed{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px}
 .placar-ed .sub-ed span{background:rgba(255,255,255,.1); border:1px solid var(--vidro-borda); border-radius:999px; padding:6px 14px; font-weight:800; font-size:16px}
+.nuvem{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; margin:0; flex-wrap:wrap}
+.nuvem i{width:10px; height:10px; border-radius:50%; background:#FFC233; flex:none}
+.nuvem.ok i{background:#2BD47D} .nuvem.erro i{background:#FF2476}
+.nuvem button{margin-left:auto; padding:8px 14px; font-size:14px}
 video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16; max-height:68vh; object-fit:contain; display:block}
 
 /* PALCO (tela de jogo) */
@@ -280,7 +284,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <body>
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
-<script src="juventus/config.js?v=1797458320"></script>
+<script src="juventus/config.js?v=1797510959"></script>
 <script src="js/dados.js?v=2026-12-04b"></script>
 <script src="js/voz.js?v=2026-12-06b"></script>
 <script>
@@ -964,7 +968,7 @@ async function iniciar(comCamera, grupo=null){
   if(S.vozModo){ await vozCarregarApelidos(); vozVocabulario(S.game.id==='escudo'?'clube':'jogador') }
   S.grupoJogo=!!grupo;
   S.rodadas=grupo?grupo.rodadas:montarRodadas(S.game.id); S.i=grupo?grupo.respondidas:0; S.pontos=grupo?grupo.pontos:0; S.disp=0; S.log=[]; S.final=false; S.finalAt=0; S.fb=null; S.abortado=false; particulas=[];
-  S.camOk=false; S.video=null; S.apelidoPartida=''; S.refPartida=null; if(S.videoUrl){URL.revokeObjectURL(S.videoUrl); S.videoUrl=null}
+  S.camOk=false; S.video=null; S.apelidoPartida=''; S.refPartida=null; S.arquivoNuvem=null; if(S.videoUrl){URL.revokeObjectURL(S.videoUrl); S.videoUrl=null}
   if(comCamera){
     try{ S.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:true}); S.camOk=true }
     catch(e){ try{ S.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}); S.camOk=true }catch(e2){ S.stream=null } }
@@ -1658,6 +1662,8 @@ function renderResult(){
 const ICO_BAIXAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>';
 function renderResultEdicao(){
   const g0=S.game, ac=S.log.filter(l=>l.ok).length, n=S.rodadas.length;
+  /* cada partida ganha um nome de arquivo único na nuvem; o ranking guarda esse nome junto com o do jogador */
+  if(S.video&&!S.arquivoNuvem) S.arquivoNuvem=`${EDICAO.chave}/${g0.id}/${Date.now()}-${[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')}.${S.ext==='mp4'?'mp4':'webm'}`;
   app.innerHTML=`<div class="page">
     <h2 class="entra">${g0.nome}</h2>
     <div class="box placar-ed entra" style="--d:.05s"><div class="big" id="big">0</div><span class="rot">pontos</span>
@@ -1668,7 +1674,8 @@ function renderResultEdicao(){
       <div class="linha"><input id="ap-rank" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="Ex.: Gabriel"><button class="btn" id="enviar-rank">Salvar</button></div>
       <p class="erro-ap" id="erro-rank" role="alert" hidden></p>
     </section>
-    ${S.video?`<video class="preview entra" style="--d:.2s" src="${S.videoUrl}" controls playsinline></video>
+    ${S.video?`${EDICAO.videos&&SERVIDOR_SALAS?`<div class="box entra" style="--d:.15s"><p class="nuvem" id="nuvem" role="status"><i></i><span>Preparando o envio do vídeo…</span></p></div>`:''}
+      <video class="preview entra" style="--d:.2s" src="${S.videoUrl}" controls playsinline></video>
       <div class="row"><button class="btn grande" id="salvar">${ICO_BAIXAR}Salvar vídeo</button></div>
       <p class="note" id="msg" role="status"></p>`
       :`<p class="note">Este navegador não permitiu gravar o vídeo.</p>`}
@@ -1678,7 +1685,7 @@ function renderResultEdicao(){
   const big=document.getElementById('big'), t0=performance.now(), alvo=S.pontos;
   const conta=now=>{ const p=RM?1:ease((now-t0)/1200); big.textContent=fmtPts(alvo*p); if(p<1) requestAnimationFrame(conta) }; requestAnimationFrame(conta);
   const msg=m=>{ const e=document.getElementById('msg'); if(e) e.textContent=m };
-  if(S.video) document.getElementById('salvar').onclick=()=>salvarNoCelular(msg);
+  if(S.video){ document.getElementById('salvar').onclick=()=>salvarNoCelular(msg); if(EDICAO.videos&&SERVIDOR_SALAS) videoParaNuvem() }
   document.getElementById('denovo').onclick=()=>go('intro');
   document.getElementById('inicio').onclick=()=>go('home');
   const inp=document.getElementById('ap-rank');
@@ -1692,7 +1699,7 @@ async function enviarRankingEdicao(g0, ac){
   b.disabled=true; b.textContent='Salvando…'; er.hidden=true;
   /* a partida entra primeiro na fila do aparelho: não se perde se a internet cair */
   if(!S.refPartida) S.refPartida=[...crypto.getRandomValues(new Uint8Array(20))].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
-  const p={ref:S.refPartida, jogo:g0.id, apelido, pontos:S.pontos, acertos:ac, total:S.rodadas.length};
+  const p={ref:S.refPartida, jogo:g0.id, apelido, pontos:S.pontos, acertos:ac, total:S.rodadas.length, video:S.arquivoNuvem||null};
   gravarFila([...lerFila().filter(x=>x.ref!==p.ref), p]);
   const d=await enviarPartidaNuvem(p);
   if(S.tela!=='result') return;
@@ -1707,6 +1714,44 @@ async function enviarRankingEdicao(g0, ac){
   document.getElementById('tab-rank').innerHTML=tabelaRanking(lista);
   const pos=document.getElementById('pos-ed'); if(pos) pos.textContent=`${d.posicao}º no ranking`;
   document.getElementById('envio').innerHTML=`<h3>Entrar no ranking</h3><p class="ok-envio">Pronto! ${esc(apelido)} está em ${d.posicao}º lugar.</p>`;
+}
+/* vídeo para a nuvem (R2, pelo servidor), em partes de 8 MB, com até 3 tentativas por parte.
+   Continua mesmo se a pessoa começar outra partida (só não pode fechar a página). */
+const PARTE_VIDEO = 8*1024*1024;
+async function enviarVideoNuvem(blob, arquivo, prog){
+  const base=SERVIDOR_SALAS.replace(/\/$/,'')+'/api/video/';
+  const post=async(u,b)=>{ const r=await fetch(base+u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.erro||'Falha no envio'); return d };
+  const ini=await post('iniciar',{arquivo});
+  const partes=[], total=Math.max(1,Math.ceil(blob.size/PARTE_VIDEO));
+  for(let i=0;i<total;i++){
+    const pedaco=blob.slice(i*PARTE_VIDEO, Math.min(blob.size,(i+1)*PARTE_VIDEO)); let ok=null;
+    for(let t=0;t<3&&!ok;t++){
+      try{ const r=await fetch(`${base}parte?chave=${encodeURIComponent(ini.chave)}&uploadId=${encodeURIComponent(ini.uploadId)}&n=${i+1}`,{method:'PUT',body:pedaco});
+        if(r.ok) ok=await r.json() }catch(e){}
+      if(!ok) await espera(1500*(t+1));
+    }
+    if(!ok) throw new Error('Falha no envio');
+    partes.push({n:ok.n, etag:ok.etag}); prog((i+1)/total);
+  }
+  await post('concluir',{chave:ini.chave, uploadId:ini.uploadId, partes});
+}
+function videoParaNuvem(){
+  const el=()=>document.getElementById('nuvem');
+  const mostra=(cls,t,retry)=>{ const e=el(); if(!e) return; e.className='nuvem '+cls; e.innerHTML=`<i></i><span>${t}</span>${retry?'<button class="btn sec" id="reenviar">Tentar de novo</button>':''}`;
+    const rb=document.getElementById('reenviar'); if(rb) rb.onclick=()=>{ S.nuvem=null; videoParaNuvem() } };
+  const FALHOU='Não foi possível enviar o vídeo para a nuvem. Toque em “Salvar vídeo” para guardar no celular.';
+  /* uma vez por partida: ao voltar a esta tela, só mostra o andamento */
+  if(!S.nuvem||S.nuvem.arquivo!==S.arquivoNuvem){
+    const n={arquivo:S.arquivoNuvem, estado:'enviando', p:0}; S.nuvem=n;
+    const atual=()=>S.nuvem===n&&S.tela==='result';
+    enviarVideoNuvem(S.video, n.arquivo, p=>{ n.p=p; if(atual()) mostra('',`Enviando o vídeo para a nuvem… ${Math.round(p*100)}% (não feche esta página)`) })
+      .then(()=>{ n.estado='ok'; if(atual()) mostra('ok','Vídeo salvo na nuvem.') })
+      .catch(()=>{ n.estado='erro'; if(atual()) mostra('erro',FALHOU,true) });
+  }
+  const n=S.nuvem;
+  if(n.estado==='ok') mostra('ok','Vídeo salvo na nuvem.');
+  else if(n.estado==='erro') mostra('erro',FALHOU,true);
+  else mostra('',`Enviando o vídeo para a nuvem… ${Math.round(n.p*100)}% (não feche esta página)`);
 }
 /* no iPhone abre o menu do sistema (opção "Salvar vídeo", vai para Fotos); no Android e no computador, baixa o arquivo */
 async function salvarNoCelular(msg){

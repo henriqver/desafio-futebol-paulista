@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vídeos das partidas</title>
+<link rel="stylesheet" href="fontes/fontes.css">
+<style>
+:root{--fundo:#00003D; --laranja:#FF5A0A; --rosa:#FF2476; --muted:rgba(255,255,255,.7); --borda:rgba(255,255,255,.18); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0; background:var(--fundo); color:#fff; font:15px/1.5 "Montserrat",system-ui,sans-serif}
+main{max-width:960px; margin:0 auto; padding:24px 16px 60px}
+h1{font-size:24px; margin:0 0 4px} p{margin:0} .muted{color:var(--muted)}
+form{display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; align-items:end}
+label{display:flex; flex-direction:column; gap:4px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.04em}
+input,select{font:600 16px "Montserrat",sans-serif; padding:10px 12px; border-radius:10px; border:1.5px solid var(--borda); background:rgba(255,255,255,.06); color:#fff; min-width:0}
+button{font:700 14px "Montserrat",sans-serif; padding:10px 16px; border-radius:999px; border:0; background:var(--laranja); color:#fff; cursor:pointer}
+button.sec{background:rgba(255,255,255,.12)} button.perigo{background:var(--rosa)} button:disabled{opacity:.5; cursor:default}
+.barra{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:8px 0 14px}
+.tabela{width:100%; border-collapse:collapse}
+.tabela th{text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:8px; border-bottom:1px solid var(--borda)}
+.tabela td{padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.08); vertical-align:middle}
+.tabela td.acoes{white-space:nowrap; text-align:right} .tabela td.acoes button{padding:7px 12px; margin-left:6px}
+.num{font-variant-numeric:tabular-nums}
+.aviso{color:#FFB199; font-weight:700; margin-top:8px}
+@media (max-width:640px){ .tabela thead{display:none} .tabela tr{display:grid; grid-template-columns:1fr auto; padding:8px 0; border-bottom:1px solid var(--borda)} .tabela td{border:0; padding:2px 0} .tabela td.acoes{grid-column:1/-1; text-align:left} .tabela td.acoes button{margin:6px 6px 0 0} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vídeos das partidas</h1>
+  <p class="muted">Uso interno da equipe da FPF. Os vídeos ficam em um armazenamento privado e só aparecem aqui com a chave de administração. Depois de baixar, apague-os.</p>
+  <form id="f">
+    <label>Clube<select id="clube"><option value="juventus">Juventus</option></select></label>
+    <label style="flex:1 1 220px">Chave de administração<input id="chave" type="password" autocomplete="off"></label>
+    <button>Ver vídeos</button>
+  </form>
+  <p class="aviso" id="erro" hidden></p>
+  <div id="lista"></div>
+</main>
+<script>
+/* mesmo endereço de SERVIDOR_SALAS no index.html */
+const SERVIDOR = 'https://desafio-fut-paulista-salas.henriqver.workers.dev';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOMES = {carreira:'Adivinhe pela carreira','dois-clubes':'Jogou em todos',intruso:'Quem é o intruso?',escudo:'Adivinhe o escudo',escalacao:'Escalação campeã',quiz:'Quiz'};
+const mb = b => (b/1048576).toFixed(1).replace('.', ',') + ' MB';
+const data = q => new Date(q).toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+const slug = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let VIDEOS = [];
+try { $('chave').value = sessionStorage.getItem('chave-videos') || ''; } catch (e) {}
+const q = new URLSearchParams(location.search).get('clube'); if (q) { if (![...$('clube').options].some(o => o.value === q)) $('clube').add(new Option(q, q)); $('clube').value = q; }
+
+async function api(corpo) {
+  const r = await fetch(SERVIDOR + '/api/video/admin', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({chave: $('chave').value, clube: $('clube').value, ...corpo})});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) throw new Error(d.erro || 'Não foi possível falar com o servidor.');
+  return d;
+}
+const erro = m => { $('erro').textContent = m; $('erro').hidden = !m; };
+async function carregar() {
+  erro(''); $('lista').innerHTML = '<p class="muted">Carregando…</p>';
+  try { const d = await api({acao:'listar'}); VIDEOS = d.videos; try { sessionStorage.setItem('chave-videos', $('chave').value); } catch (e) {} desenhar(); }
+  catch (e) { $('lista').innerHTML = ''; erro(e.message); }
+}
+const nomeArquivo = v => `${slug(v.apelido || 'sem-nome')}-${v.jogo}-${v.pontos ?? 0}pts-${slug(data(v.quando))}.${v.arquivo.split('.').pop()}`;
+function desenhar() {
+  if (!VIDEOS.length) { $('lista').innerHTML = '<p class="muted">Nenhum vídeo ainda.</p>'; return; }
+  const total = VIDEOS.reduce((a, v) => a + v.tamanho, 0);
+  $('lista').innerHTML = `<div class="barra"><b>${VIDEOS.length} vídeo(s)</b><span class="muted">${mb(total)}</span><button class="sec" id="todos">Baixar todos</button></div>
+    <table class="tabela"><thead><tr><th>Quando</th><th>Jogador</th><th>Jogo</th><th>Pontos</th><th>Tamanho</th><th></th></tr></thead><tbody>
+    ${VIDEOS.map((v, i) => `<tr><td class="num">${data(v.quando)}</td><td><b>${esc(v.apelido || '(sem nome)')}</b></td><td>${esc(NOMES[v.jogo] || v.jogo)}</td>
+      <td class="num">${v.pontos ?? '–'}${v.total ? ` <span class="muted">(${v.acertos}/${v.total})</span>` : ''}</td><td class="num">${mb(v.tamanho)}</td>
+      <td class="acoes"><button data-b="${i}">Baixar</button><button class="sec" data-a="${i}">Apagar</button></td></tr>`).join('')}
+    </tbody></table>`;
+  $('todos').onclick = async e => { e.target.disabled = true; for (let i = 0; i < VIDEOS.length; i++) { e.target.textContent = `Baixando ${i + 1} de ${VIDEOS.length}…`; await baixar(VIDEOS[i]); } e.target.textContent = 'Baixar todos'; e.target.disabled = false; };
+  document.querySelectorAll('[data-b]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Baixando…'; await baixar(VIDEOS[b.dataset.b]); b.textContent = 'Baixar'; b.disabled = false; });
+  /* apagar pede confirmação no próprio botão (dois toques) */
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    if (!b.classList.contains('perigo')) { b.classList.replace('sec', 'perigo'); b.textContent = 'Confirmar exclusão'; setTimeout(() => { if (b.isConnected && !b.disabled) { b.classList.replace('perigo', 'sec'); b.textContent = 'Apagar'; } }, 4000); return; }
+    b.disabled = true; b.textContent = 'Apagando…';
+    try { await api({acao:'apagar', arquivo: VIDEOS[b.dataset.a].arquivo}); VIDEOS.splice(Number(b.dataset.a), 1); desenhar(); } catch (e) { erro(e.message); b.disabled = false; b.textContent = 'Apagar'; }
+  });
+}
+async function baixar(v) {
+  try {
+    const r = await fetch(SERVIDOR + '/api/video/baixar?arquivo=' + encodeURIComponent(v.arquivo), {headers:{'x-chave': $('chave').value}});
+    if (!r.ok) throw new Error('Não foi possível baixar o vídeo.');
+    const u = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+    a.href = u; a.download = nomeArquivo(v); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch (e) { erro(e.message); }
+}
+$('f').onsubmit = e => { e.preventDefault(); carregar(); };
+</script>
+</body>
+</html>

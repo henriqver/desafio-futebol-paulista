@@ -98,3 +98,15 @@ As páginas dos clubes (ex.: `/juventus/`) têm ranking próprio na nuvem, neste
 
 Para ativar: `npx wrangler deploy` nesta pasta (uma vez). Até lá, a página do clube guarda as partidas no celular e avisa
 que o servidor ainda não foi atualizado; elas são enviadas assim que o servidor novo estiver no ar.
+
+## Vídeos das partidas dos clubes (R2)
+
+Na página do clube (ex.: `/juventus/`), o vídeo de cada partida é enviado sozinho, no fim, para o bucket **privado**
+`desafio-videos` do Cloudflare R2 (criado no painel: classe Standard, acesso público desabilitado). O nome do jogador
+digitado para o ranking fica ligado ao vídeo. Se a internet falhar, a tela avisa e o botão "Salvar vídeo" guarda no celular.
+
+- **Equipe:** `https://henriqver.github.io/desafio-futebol-paulista/videos.html`, com a chave `RANKING_CHAVE`:
+  ver, baixar (um a um ou todos) e apagar os vídeos.
+- **Custo:** até 10 GB guardados por mês não há cobrança (cada vídeo tem de 10 a 40 MB). Baixe e apague depois de cada media day.
+- **LGPD:** os vídeos não têm endereço público; guarde-os só pelo tempo necessário.
+- **Desligar novos envios:** `VIDEOS_ATIVO = "nao"` no `wrangler.toml` + `npx wrangler deploy`.

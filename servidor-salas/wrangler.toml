@@ -12,6 +12,13 @@ ORIGENS = "https://henriqver.github.io"
 RANKING_ATIVO = "sim"
 # Páginas dos clubes do media day (pastas do site com ranking próprio, uma linha por partida), separadas por vírgula
 CLUBES = "juventus"
+# VIDEOS_ATIVO = "nao" recusa novos vídeos das páginas dos clubes (os já gravados continuam no R2)
+VIDEOS_ATIVO = "sim"
+
+# Vídeos das partidas das páginas dos clubes: bucket R2 PRIVADO "desafio-videos" (criado no painel da Cloudflare)
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "desafio-videos"
 
 [[durable_objects.bindings]]
 name = "SALAS"

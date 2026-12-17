@@ -63,6 +63,9 @@ export class Ranking {
       pontos INTEGER NOT NULL, acertos INTEGER NOT NULL, total INTEGER NOT NULL, ref TEXT, quando INTEGER NOT NULL)`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS partidas_jogo ON partidas (jogo, pontos DESC)');
     this.sql.exec('CREATE UNIQUE INDEX IF NOT EXISTS partidas_ref ON partidas (ref)');
+    /* vídeo da partida (arquivo no R2): coluna acrescentada depois; em rankings já criados, é incluída aqui */
+    if (!this.sql.exec("SELECT name FROM pragma_table_info('partidas') WHERE name = 'video'").toArray().length)
+      this.sql.exec('ALTER TABLE partidas ADD COLUMN video TEXT');
   }
 
   topoPartidas() {
@@ -81,6 +84,7 @@ export class Ranking {
     const jogo = String(b.jogo || ''), aparelho = String(b.aparelho || ''), ref = String(b.ref || '');
     const apelido = String(b.apelido ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, '').replace(/\s+/g, ' ').trim();
     const total = Number(b.total), acertos = Number(b.acertos), pontos = Number(b.pontos);
+    const video = /^[a-z0-9-]{2,30}\/[a-z-]{4,12}\/\d{13}-[a-z0-9]{6}\.(webm|mp4)$/.test(String(b.video || '')) ? String(b.video) : null;
     if (!JOGOS.includes(jogo) || !/^[a-z0-9]{16,40}$/.test(aparelho) || !/^[a-z0-9]{12,40}$/.test(ref)) return resposta({ erro: 'Pedido inválido.' }, 400);
     if (apelido.length < 2 || apelido.length > 24) return resposta({ erro: 'O nome precisa ter de 2 a 24 caracteres.' }, 400);
     if (apelidoOfensivo(apelido)) return resposta({ erro: 'Este nome não é permitido. Escolha outro.' }, 400);
@@ -92,8 +96,8 @@ export class Ranking {
       const ult = this.sql.exec('SELECT MAX(quando) AS q FROM partidas WHERE aparelho = ?', aparelho).one().q;
       if (ult && agora - ult < INTERVALO_PARTIDA) return resposta({ erro: 'Aguarde alguns segundos para enviar de novo.' }, 429);
       this.envios.push(agora);
-      const id = this.sql.exec('INSERT INTO partidas (jogo, aparelho, apelido, pontos, acertos, total, ref, quando) VALUES (?,?,?,?,?,?,?,?) RETURNING id',
-        jogo, aparelho, apelido, pontos, acertos, total, ref, agora).one().id;
+      const id = this.sql.exec('INSERT INTO partidas (jogo, aparelho, apelido, pontos, acertos, total, ref, video, quando) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id',
+        jogo, aparelho, apelido, pontos, acertos, total, ref, video, agora).one().id;
       this.sql.exec('DELETE FROM partidas WHERE jogo = ? AND id NOT IN (SELECT id FROM partidas WHERE jogo = ? ORDER BY pontos DESC, quando ASC LIMIT ?)', jogo, jogo, GUARDA_PARTIDAS);
       linha = { id, jogo, pontos };
     }
@@ -112,6 +116,10 @@ export class Ranking {
         ? this.sql.exec(`SELECT ${campos} FROM partidas WHERE jogo = ? ORDER BY pontos DESC, quando ASC`, jogo).toArray()
         : this.sql.exec(`SELECT ${campos} FROM partidas ORDER BY jogo, pontos DESC, quando ASC`).toArray();
       return resposta({ ok: true, total: linhas.length, linhas: linhas.map(l => ({ ...l, quando: new Date(l.quando).toISOString() })) });
+    }
+    if (b.acao === 'videos') {
+      /* nome e pontos de cada vídeo (página videos.html da equipe) */
+      return resposta({ ok: true, linhas: this.sql.exec('SELECT id, jogo, apelido, pontos, acertos, total, video FROM partidas WHERE video IS NOT NULL').toArray() });
     }
     if (b.acao === 'apagar') { const a = conta(); this.sql.exec('DELETE FROM partidas WHERE id = ?', Number(b.id) | 0); return resposta({ ok: true, apagadas: a - conta() }); }
     if (b.acao === 'renomear') {
