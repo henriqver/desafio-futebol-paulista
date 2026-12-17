@@ -280,7 +280,7 @@ video.preview{width:100%; border-radius:18px; background:#000; aspect-ratio:9/16
 <body>
 <div class="app" id="app"></div>
 <div class="sr" aria-live="polite" id="sr"></div>
-<script src="juventus/config.js?v=1797386881"></script>
+<script src="juventus/config.js?v=1797458320"></script>
 <script src="js/dados.js?v=2026-12-04b"></script>
 <script src="js/voz.js?v=2026-12-06b"></script>
 <script>
@@ -498,8 +498,11 @@ function rodadasDois(){
   for(let t=0;t<800&&out.length<10;t++){
     if(out.length!==slotAnt){ slotAnt=out.length; tentSlot=0 } tentSlot++;
     /* edição de clube: até 150 tentativas com o tipo de jogador pedido para a rodada; depois, qualquer um */
-    const bt=plano&&tentSlot<=150?base.filter(d=>tipoJog(d)===plano[out.length]):base, b0=bt.length?bt:base;
-    const j=b0[Math.random()*b0.length|0], A=j.paulistas[Math.random()*j.paulistas.length|0];
+    /* nas rodadas que não são do clube, quem passou pelo clube fica de fora (assim são sempre de 3 a 5 rodadas do clube) */
+    const tp=plano?plano[out.length]:null, semClube=tp&&tp!=='clube'?base.filter(d=>tipoJog(d)!=='clube'):base;
+    const bt=plano&&tentSlot<=150?base.filter(d=>tipoJog(d)===tp):semClube, b0=bt.length?bt:semClube;
+    /* edição de clube: se o jogador passou pelo clube, um dos dois times mostrados é sempre o clube */
+    const j=b0[Math.random()*b0.length|0], A=(EDICAO&&tipoJog(j)==='clube')?EDICAO.clube:j.paulistas[Math.random()*j.paulistas.length|0];
     const Bs=[...new Set(j.carreira)].filter(c=>c!==A&&(freq.get(c)||0)>=2); if(!Bs.length) continue;
     const B=Bs[Math.random()*Bs.length|0], chave=[A,B].sort().join('|'); if(usados.has(chave)||out.some(o=>o.certa===j.nome)) continue;
     /* fixa o time mais conhecido (mais jogadores na base); sem 3 boas erradas, a dupla é descartada */
@@ -879,7 +882,7 @@ function renderIntro(){
         ${TELA_CHEIA_OK?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.cheia}</span><span class="t">Tela cheia<small>Esconde as barras do navegador durante o jogo</small></span><input type="checkbox" id="cheia" ${S.telaCheia!==false?'checked':''}></label>`:''}
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.som}</span><span class="t">Som<small>Trilha e efeitos</small></span><input type="checkbox" id="som" ${S.som?'checked':''}></label>
         <label class="op-cfg"><span class="ic-cfg">${ICO_CFG.nar}</span><span class="t">Narração<small id="nar-sub"></small></span><input type="checkbox" id="nar" ${S.narracao?'checked':''}></label>
-        ${OUVIR.ok&&VOZ_JOGOS.includes(g.id)?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.fala}</span><span class="t">Responder falando <span class="selo">teste</span><small>Fale a resposta (pode tentar mais de uma vez). As opções só aparecem depois de ${VOZ_SEG_SO_FALA} s e valem bem menos pontos. A transcrição é feita pelo serviço de voz do navegador (Google ou Apple).</small></span><input type="checkbox" id="fala" ${S.responderFalando?'checked':''}></label>`:''}
+        ${!EDICAO&&OUVIR.ok&&VOZ_JOGOS.includes(g.id)?`<label class="op-cfg"><span class="ic-cfg">${ICO_CFG.fala}</span><span class="t">Responder falando <span class="selo">teste</span><small>Fale a resposta (pode tentar mais de uma vez). As opções só aparecem depois de ${VOZ_SEG_SO_FALA} s e valem bem menos pontos. A transcrição é feita pelo serviço de voz do navegador (Google ou Apple).</small></span><input type="checkbox" id="fala" ${S.responderFalando?'checked':''}></label>`:''}
       </div>
     </details>
     <div class="box entra" style="--d:.18s"><h3>${tituloRanking()}${seloRanking(rk)}</h3><div id="tab-rank">${tabelaRanking(rk)}</div></div>
@@ -955,7 +958,7 @@ function reajustarPalco(){
 async function iniciar(comCamera, grupo=null){
   S.rankEnviado=false; if(!grupo) carregarRankingOnline();
   /* responder falando: liga o microfone ainda no clique de "Começar" (alguns navegadores exigem o toque) */
-  S.vozModo = !grupo && !!S.responderFalando && OUVIR.ok && VOZ_JOGOS.includes(S.game.id); S.vozFase=false; S.vozAcerto=false;
+  S.vozModo = !EDICAO && !grupo && !!S.responderFalando && OUVIR.ok && VOZ_JOGOS.includes(S.game.id); S.vozFase=false; S.vozAcerto=false;
   if(S.vozModo && !vozLigar(vozOuviu)) S.vozModo=false;
   audioInit(); await entrarTelaCheia();
   if(S.vozModo){ await vozCarregarApelidos(); vozVocabulario(S.game.id==='escudo'?'clube':'jogador') }
