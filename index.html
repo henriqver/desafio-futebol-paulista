@@ -762,7 +762,18 @@ async function enviarPartidaNuvem(p){
 }
 let enviandoFila=false;
 async function enviarFila(){ if(!EDICAO||enviandoFila) return; enviandoFila=true; try{ for(const p of lerFila()){ const d=await enviarPartidaNuvem(p); if(d.rede) break; await espera(5200) } } finally{ enviandoFila=false } }
-if(EDICAO) addEventListener('online', ()=>enviarFila());
+if(EDICAO) addEventListener('online', ()=>{ verificarRede(); enviarFila() });
+/* edição de clube: confere a cada 20 s, sem mostrar nada na tela, se esta rede alcança o servidor
+   (algumas redes bloqueiam o endereço *.workers.dev); quando alcança, envia as partidas guardadas no celular */
+async function verificarRede(){
+  if(!EDICAO||!SERVIDOR_SALAS) return;
+  let ok=false;
+  try{ const c=new AbortController(), t=setTimeout(()=>c.abort(),8000);
+    const r=await fetch(SERVIDOR_SALAS.replace(/\/$/,'')+'/api/ranking?clube=verificacao-servidor',{cache:'no-store',signal:c.signal}); clearTimeout(t);
+    ok=r.status===404; if(ok) SERVIDOR_OK=true; else if(r.ok) SERVIDOR_OK=false }catch(e){}
+  if(ok) enviarFila();
+}
+if(EDICAO){ setTimeout(verificarRede,1500); setInterval(verificarRede,20000) }
 async function carregarRankingOnline(){
   if((!RANKING_REAL&&!EDICAO)||!SERVIDOR_SALAS) return;
   try{
