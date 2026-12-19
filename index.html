@@ -439,10 +439,11 @@ function tipoJog(j){
   return 'outro';
 }
 function planoTipos(n=10){
-  const [a,b]=EDICAO.destaque||[3,5], k=a+Math.floor(Math.random()*(b-a+1)), plano=new Array(n).fill(null);
+  const [a,b]=EDICAO.destaque||[3,5], k=Math.min(n,a+Math.floor(Math.random()*(b-a+1))), plano=new Array(n).fill(null);
   /* espalha as rodadas do clube pela partida (nunca duas seguidas), com um pequeno sorteio */
-  const passo=n/k; for(let i=0;i<k;i++){ let p=Math.min(n-1,Math.floor(i*passo+Math.random()*Math.max(1,passo-1))); while(plano[p]) p=(p+1)%n; plano[p]='clube' }
-  let alt=Math.random()<.5; for(let i=0;i<n;i++) if(!plano[i]){ plano[i]=alt?'estrela':'atual'; alt=!alt }
+  const passo=n/Math.max(k,1); for(let i=0;i<k;i++){ let p=Math.min(n-1,Math.floor(i*passo+Math.random()*Math.max(1,passo-1))); while(plano[p]) p=(p+1)%n; plano[p]='clube' }
+  /* demais rodadas: alterna os tipos de EDICAO.alternar (padrão: grandes nomes e elencos atuais) */
+  const L=EDICAO.alternar||['estrela','atual']; let q=Math.random()*L.length|0; for(let i=0;i<n;i++) if(!plano[i]){ plano[i]=L[q%L.length]; q++ }
   return plano;
 }
 /* escolhe da lista quem é do tipo pedido; se não houver, qualquer um */

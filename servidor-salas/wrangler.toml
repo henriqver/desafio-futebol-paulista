@@ -11,7 +11,7 @@ compatibility_date = "2026-11-01"
 ORIGENS = "https://henriqver.github.io"
 RANKING_ATIVO = "sim"
 # Páginas dos clubes do media day (pastas do site com ranking próprio, uma linha por partida), separadas por vírgula
-CLUBES = "juventus,bragantino"
+CLUBES = "juventus,bragantino,primavera"
 # VIDEOS_ATIVO = "nao" recusa novos vídeos das páginas dos clubes (os já gravados continuam no R2)
 VIDEOS_ATIVO = "sim"
 
